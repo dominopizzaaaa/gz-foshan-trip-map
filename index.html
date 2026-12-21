@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>广州 · 佛山 — Trip Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#0f1220; --panel:#171a2e; --panel2:#1f2340; --ink:#eef0ff; --muted:#9aa0c3;
+  --line:rgba(255,255,255,.08); --accent:#6c8cff; --shadow:0 10px 40px rgba(0,0,0,.45);
+  --c-sights:#4f9dff; --c-parks:#34c759; --c-activities:#ff9f0a; --c-food:#ff4d6d;
+  --c-shopping:#bf5af2; --c-spas:#64d2ff; --c-daytrips:#ffd60a; --c-base:#ffffff;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Inter','Noto Sans SC',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+#app{display:grid;grid-template-columns:390px 1fr;height:100vh}
+/* top bar */
+header{position:fixed;top:0;left:390px;right:0;height:62px;z-index:1000;display:flex;align-items:center;gap:10px;
+  padding:0 16px;background:linear-gradient(180deg,rgba(15,18,32,.92),rgba(15,18,32,.55));backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#6c8cff,#bf5af2);display:grid;place-items:center;font-size:14px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.3px}
+.spacer{flex:1}
+.search{position:relative}
+.search input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px 9px 34px;width:240px;font-size:13px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.6}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 13px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#6c8cff,#8a5cf6);border:none}
+.btn.ghost{background:transparent}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:10px}
+/* mode segmented */
+.modes{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.modes button{background:transparent;border:none;color:var(--muted);padding:6px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600}
+.modes button.active{background:var(--accent);color:#fff}
+/* sidebar */
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:14px 14px 8px}
+.tabs button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.tabs button.active{background:var(--panel2);color:var(--ink);border-color:var(--accent)}
+.tabbody{flex:1;overflow-y:auto;padding:6px 14px 140px;scrollbar-width:thin}
+.tabbody::-webkit-scrollbar{width:8px}
+.tabbody::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.hidden{display:none!important}
+/* map */
+#map{height:100vh;width:100%;background:#0b0e1a}
+.leaflet-container{background:#0b0e1a;font-family:inherit}
+#map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.92)}
+#map.dark .leaflet-control-attribution{background:rgba(15,18,32,.75)!important;color:#9aa0c3!important}
+#map.dark .leaflet-control-attribution a{color:#6c8cff!important}
+/* place / leg cards */
+.group-h{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px;display:flex;align-items:center;gap:7px}
+.group-h i{width:9px;height:9px;border-radius:3px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:7px;cursor:pointer;transition:.15s;position:relative}
+.card:hover{border-color:var(--accent);transform:translateX(2px)}
+.card .nm{font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;gap:6px}
+.card .zh{font-size:11.5px;color:var(--muted);margin-top:1px}
+.card .meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.card .yes{background:rgba(52,199,89,.18);color:#5fe08a;padding:1px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.card .row{display:flex;gap:6px;margin-top:7px}
+.mini{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px;font-size:11px;cursor:pointer;text-align:center;font-weight:600}
+.mini:hover{color:var(--ink);border-color:var(--accent)}
+.mini.active{color:#fff;border-color:var(--accent);background:var(--accent)}
+.summary{background:linear-gradient(135deg,rgba(108,140,255,.18),rgba(191,90,242,.14));border:1px solid rgba(108,140,255,.35);border-radius:14px;padding:14px;margin:8px 0 14px}
+.summary h3{margin:0 0 8px;font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:80px}
+.stat .v{font-size:20px;font-weight:800}
+.stat .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.leg{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.leg:hover .leg-nm{color:var(--accent)}
+.leg .n{width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.leg .mid{flex:1;min-width:0}
+.leg .leg-nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .leg-sub{font-size:10.5px;color:var(--muted)}
+.leg .dur{font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap}
+/* route tab */
+.routebox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0}
+.routebox label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.routebox select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font-size:12.5px;margin-top:4px;margin-bottom:9px;outline:none}
+.mode-result{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+.mode-result.best{border-color:var(--accent);background:linear-gradient(135deg,rgba(108,140,255,.15),transparent)}
+.mode-result .top{display:flex;justify-content:space-between;align-items:center}
+.mode-result .ic{font-size:16px}
+.mode-result .d{font-weight:700;font-size:15px}
+.mode-result .sub{font-size:11px;color:var(--muted);margin-top:2px}
+/* info card popup */
+#infoCard{position:absolute;z-index:1200;right:16px;top:78px;width:330px;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:none}
+#infoCard.open{display:block;animation:pop .2s ease}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+#infoCard h2{margin:0;font-size:16px}
+#infoCard .zh{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
+#infoCard .desc{font-size:12.5px;line-height:1.5;color:#cfd3ee}
+#infoCard .kv{font-size:11.5px;color:var(--muted);margin-top:8px}
+#infoCard .kv b{color:var(--ink)}
+#infoCard .tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+.tag{background:var(--panel2);border:1px solid var(--line);padding:2px 8px;border-radius:20px;font-size:10.5px;color:var(--muted)}
+#infoCard .actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+/* toast */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--accent);padding:10px 16px;border-radius:10px;font-size:12.5px;opacity:0;transition:.25s;z-index:2000;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* banner */
+.banner{position:absolute;left:16px;bottom:16px;z-index:1100;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;max-width:280px;box-shadow:var(--shadow)}
+.banner b{color:var(--accent)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:3000;place-items:center}
+.modal-bg.open{display:grid}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;width:420px;max-width:92vw;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 6px}
+.modal p{color:var(--muted);font-size:12.5px;margin:6px 0 14px}
+.modal input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px;font-size:13px;outline:none;margin-bottom:12px}
+.modal input:focus{border-color:var(--accent)}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.85)}
+.pin span{transform:rotate(45deg)}
+.legend{position:absolute;right:16px;bottom:16px;z-index:1100;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11px;box-shadow:var(--shadow);min-width:150px}
+.legend .i{display:flex;align-items:center;gap:7px;margin:3px 0}
+.legend .sw{width:11px;height:11px;border-radius:3px}
+/* mobile */
+@media(max-width:860px){
+  #app{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;bottom:0;width:86%;max-width:360px;z-index:1300;transform:translateX(-100%);transition:.25s}
+  aside.open{transform:none}
+  header{left:0}
+  #infoCard{right:8px;left:8px;width:auto;top:72px}
+  .search input{width:140px}
+}
+.menu-btn{display:none}
+@media(max-width:860px){.menu-btn{display:grid}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand" style="padding:16px 16px 8px">
+      <div class="dot">📍</div>
+      <div>广州 · 佛山 <small>Trip Map · 112 places</small></div>
+    </div>
+    <div class="tabs">
+      <button class="active" data-tab="itin">✨ Highlights</button>
+      <button data-tab="places">All Places</button>
+      <button data-tab="route">Route</button>
+    </div>
+    <div class="tabbody" id="tab-itin"></div>
+    <div class="tabbody hidden" id="tab-places"></div>
+    <div class="tabbody hidden" id="tab-route">
+      <div class="routebox">
+        <label>From</label>
+        <select id="fromSel"><option value="">— select —</option></select>
+        <label>To</label>
+        <select id="toSel"><option value="">— select —</option></select>
+        <div id="routeResults" style="margin-top:4px"></div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);padding:0 4px">💡 Or click <b>“Route from here”</b> / <b>“Route to here”</b> on any pin. Switch transport modes in the top bar.</p>
+    </div>
+  </aside>
+  <div style="position:relative">
+    <header>
+      <button class="btn ghost iconbtn menu-btn" id="menuBtn">☰</button>
+      <div class="brand"><div class="dot">🗺️</div><div>GZ & Foshan Trip<small>112 curated spots · drive / transit / walk / bike</small></div></div>
+      <div class="modes" id="modeSwitch">
+        <button data-mode="DRIVING" class="active">🚗 Drive</button>
+        <button data-mode="TRANSIT">🚇 Transit</button>
+        <button data-mode="WALKING">🚶 Walk</button>
+        <button data-mode="BICYCLING">🚲 Bike</button>
+      </div>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="search" placeholder="Search places…"></div>
+      <button class="btn primary" id="playBtn">▶ Play route</button>
+      <button class="btn ghost iconbtn" id="themeBtn" title="Toggle dark/light">🌙</button>
+      <button class="btn ghost iconbtn" id="keyBtn" title="Google Maps API key">🔑</button>
+    </header>
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div id="infoCard">
+      <button class="btn ghost iconbtn" onclick="closeInfo()" style="position:absolute;right:8px;top:8px">✕</button>
+      <div id="infoBody"></div>
+    </div>
+    <div class="banner" id="banner"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div class="modal-bg" id="keyModal">
+  <div class="modal">
+    <h2>🔑 Google Maps API key</h2>
+    <p>Add a free Google Maps key to unlock the real Google basemap, live transit times and Google Directions on the map. Without one, the map uses OpenStreetMap + free routing (still fully works).</p>
+    <input id="keyInput" placeholder="AIza…">
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" onclick="saveKey()">Save & reload</button>
+      <button class="btn ghost" onclick="closeKeyModal()">Later</button>
+    </div>
+    <p style="margin-top:12px"><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" style="color:var(--accent)">How to get a free key →</a> (enable Maps JavaScript API + Directions API)</p>
+  </div>
+</div>
+
+<script>const PLACES = [{"name": "Canton Tower", "name_zh": "广州塔", "category": "Sights", "description": "The city's 600 m icon, steps from your hotel. Observation decks, the glass Sky Walk and the 'bubble tram' that rides the rim. Best at sunset into night when the tower lights up. Details and tips", "getting_there": "10–15 min walk or short taxi", "booking": "Book ahead", "cost": "", "tags": ["Iconic", "Night", "Kids"], "yes": 8, "maybe": 1, "skip": 0, "lat": 23.10882, "lon": 113.31797, "src": "photon", "match": "广州塔", "ok": true, "query": "广州塔 广州", "id": 0}, {"name": "Chen Clan Ancestral Hall", "name_zh": "陈家祠", "category": "Sights", "description": "An 1890s academy covered in intricate wood, stone, brick and ceramic carvings. The best single showcase of Lingnan folk art. Closed Tuesdays. Details and tips", "getting_there": "~30 min metro", "booking": "Walk in (~¥10)", "cost": "", "tags": ["Culture", "Architecture"], "yes": 0, "maybe": 2, "skip": 5, "lat": 23.12983, "lon": 113.24013, "src": "photon", "match": "陈家祠", "ok": true, "query": "陈家祠 广州", "id": 1}, {"name": "Shamian Island", "name_zh": "沙面岛", "category": "Sights", "description": "Leafy former concession island of European colonial buildings, banyan-lined boulevards, cafés and riverside walks. Relaxed and very photogenic. Details and tips", "getting_there": "~30 min metro or taxi", "booking": "Free, walk in", "cost": "", "tags": ["Stroll", "Photos", "Free"], "yes": 5, "maybe": 4, "skip": 0, "lat": 23.10947, "lon": 113.23931, "src": "photon", "match": "沙面", "ok": true, "query": "沙面岛 广州", "id": 2}, {"name": "Dafo Temple (Big Buddha Temple)", "name_zh": "大佛寺", "category": "Sights", "description": "A 1,000-year-old temple just off Beijing Road with giant golden Buddhas. Go after dark, when it glows orange. Details and tips", "getting_there": "~30 min metro, by Beijing Road", "booking": "Free", "cost": "", "tags": ["Night", "Free", "Near Beijing Rd"], "yes": 0, "maybe": 1, "skip": 6, "lat": 23.12493, "lon": 113.26265, "src": "photon", "match": "大佛寺", "ok": true, "query": "大佛寺 广州", "id": 3}, {"name": "Yuexiu Park and Five Rams", "name_zh": "越秀公园 · 五羊石像", "category": "Sights", "description": "The city's largest central park, with the Five Rams statue (the legend of Guangzhou's founding), the Ming-era Zhenhai Tower and lakes. Details and tips", "getting_there": "~35 min metro", "booking": "Free", "cost": "", "tags": ["Park", "Legend", "Free"], "yes": 0, "maybe": 0, "skip": 8, "lat": 23.14245, "lon": 113.25608, "src": "photon", "match": "越秀公园", "ok": true, "query": "越秀公园 · 五羊石像 广州", "id": 4}, {"name": "Pearl River night cruise", "name_zh": "珠江夜游", "category": "Sights", "description": "An hour-ish boat ride past the lit-up skyline, Haixinsha and the bridges. Easy for all ages and pairs well with Canton Tower on the same evening. Details and tips", "getting_there": "10 min (Canton Tower / Dashatou wharf)", "booking": "Book ahead", "cost": "", "tags": ["Night", "Easy", "All ages"], "yes": 0, "maybe": 3, "skip": 5, "lat": 23.1066, "lon": 113.3245, "src": "override", "match": "广州塔码头", "ok": true, "query": "manual", "id": 5}, {"name": "Huacheng Square skyline walk", "name_zh": "花城广场 · 珠江新城", "category": "Sights", "description": "The modern CBD's central axis between the IFC towers, facing Canton Tower across the river. Lovely after dark, and a likely New Year's Eve gathering spot. Details and tips", "getting_there": "10 min taxi, across the river", "booking": "Free", "cost": "", "tags": ["Night", "Skyline", "Free"], "yes": 5, "maybe": 4, "skip": 0, "lat": 23.12198, "lon": 113.3158, "src": "photon", "match": "珠江新城", "ok": true, "query": "花城广场 · 珠江新城 广州", "id": 6}, {"name": "Sacred Heart Cathedral", "name_zh": "石室圣心大教堂", "category": "Sights", "description": "A granite Gothic cathedral nicknamed the 'Stone House', near Yide Road's dried-seafood street. Short opening windows, and closed Mondays. Details and tips", "getting_there": "~30 min metro", "booking": "Free, limited hours", "cost": "", "tags": ["Architecture", "Free"], "yes": 9, "maybe": 0, "skip": 0, "lat": 23.1174, "lon": 113.25473, "src": "photon", "match": "石室圣心大教堂", "ok": true, "query": "石室圣心大教堂 广州", "id": 7}, {"name": "Guangdong Museum and Opera House", "name_zh": "广东省博物馆 · 广州大剧院", "category": "Sights", "description": "Striking 'treasure box' museum on Huacheng Square, opposite Zaha Hadid's pebble-shaped Opera House. Free entry but needs a reservation on WeChat. Details and tips", "getting_there": "~15 min taxi", "booking": "Free, reserve online", "cost": "", "tags": ["Museum", "Architecture", "Free"], "yes": 0, "maybe": 0, "skip": 7, "lat": 23.1174, "lon": 113.32142, "src": "photon", "match": "广东省博物馆", "ok": true, "query": "广东省博物馆 · 广州大剧院 广州", "id": 8}, {"name": "Temple of the Six Banyan Trees", "name_zh": "六榕寺", "category": "Sights", "description": "1,400-year-old Buddhist temple with the colourful nine-storey Flower Pagoda. Nearby Guangxiao Temple is even older. Details and tips", "getting_there": "~30 min metro", "booking": "Walk in (small fee)", "cost": "", "tags": ["Temple", "Quick"], "yes": 1, "maybe": 0, "skip": 6, "lat": 23.13047, "lon": 113.25454, "src": "photon", "match": "六榕寺", "ok": true, "query": "六榕寺 广州", "id": 9}, {"name": "Nanyue King Museum", "name_zh": "西汉南越王博物馆", "category": "Sights", "description": "A 2,000-year-old royal tomb found under a hillside, with the famous jade burial suit made of 2,291 jade pieces. Compact and impressive. Details and tips", "getting_there": "~35 min metro", "booking": "Walk in (~¥10)", "cost": "", "tags": ["History", "Museum"], "yes": 0, "maybe": 0, "skip": 7, "lat": 23.14069, "lon": 113.25563, "src": "photon", "match": "南越王博物院王墓展区", "ok": true, "query": "Nanyue King Museum Guangzhou China", "id": 10}, {"name": "Sun Yat-sen Memorial Hall", "name_zh": "中山纪念堂", "category": "Sights", "description": "Elegant octagonal hall with a sapphire-tiled roof honouring the founder of modern China. Quick visit, combine with Yuexiu Park. Details and tips", "getting_there": "~30 min metro", "booking": "Walk in (small fee)", "cost": "", "tags": ["History", "Quick"], "yes": 0, "maybe": 3, "skip": 4, "lat": 23.1302, "lon": 113.2652, "src": "override", "match": "中山纪念堂", "ok": true, "query": "中山纪念堂 广州", "id": 11}, {"name": "Whampoa Military Academy", "name_zh": "黄埔军校旧址", "category": "Sights", "description": "Historic 1924 academy on Changzhou Island where many famous generals trained. Good for history buffs; the ferry ride is part of the fun. History Ferry", "getting_there": "~50 min metro + ferry", "booking": "Free, ID needed", "cost": "", "tags": [], "yes": 0, "maybe": 1, "skip": 6, "lat": 23.08869, "lon": 113.41946, "src": "photon", "match": "黄埔军校旧址纪念馆", "ok": true, "query": "黄埔军校旧址 广州", "id": 12}, {"name": "Museum of Modern History, Martyrs Park", "name_zh": "广州近代史博物馆", "category": "Sights", "description": "Free museum on 1840–1949, from the Opium Wars to the civil war, set inside the leafy Martyrs Park. Good English labels. Details and tips", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": ["History", "Free"], "yes": 0, "maybe": 1, "skip": 6, "lat": 23.1256, "lon": 113.2819, "src": "override", "match": "广州近代史博物馆 烈士陵园", "ok": true, "query": "manual", "id": 13}, {"name": "Lychee Bay canal and Yongqing Fang", "name_zh": "荔枝湾 · 永庆坊", "category": "Parks and mountains", "description": "Old Xiguan's canal with Lingnan houses, small boats and stone bridges, leading into Yongqing Fang's restored arcade streets and Cantonese Opera Museum. Details and tips", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": ["Old town", "Stroll", "Free"], "yes": 3, "maybe": 4, "skip": 1, "lat": 23.1175, "lon": 113.2329, "src": "photon", "match": "永庆坊", "ok": true, "query": "荔枝湾 · 永庆坊 广州", "id": 14}, {"name": "Baiyun Mountain", "name_zh": "白云山", "category": "Parks and mountains", "description": "Your must-do. 'White Cloud Mountain' rises over the city with forest trails, Moxing Ridge views, a cable car up and a summer toboggan/zipline. Go early on a clear day; half a day is plenty. Details and tips", "getting_there": "~45 min taxi or metro", "booking": "Walk in (¥5); cable car on the day", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 0, "lat": 23.1836, "lon": 113.3016, "src": "override", "match": "白云山", "ok": true, "query": "白云山 广州", "id": 15}, {"name": "Haizhu National Wetland Park", "name_zh": "海珠国家湿地公园", "category": "Parks and mountains", "description": "A huge green lung right in Haizhu: boardwalks, fruit orchards, birdlife and bike paths. A calm morning or afternoon near the hotel. Near hotel Bikes Free", "getting_there": "~20 min taxi, same district", "booking": "Free", "cost": "", "tags": [], "yes": 4, "maybe": 4, "skip": 1, "lat": 23.07565, "lon": 113.33151, "src": "photon", "match": "海珠湿地公园", "ok": true, "query": "海珠国家湿地公园 广州", "id": 16}, {"name": "South China Botanical Garden", "name_zh": "华南国家植物园", "category": "Parks and mountains", "description": "One of China's great botanical gardens: palm and bamboo collections, glasshouses and lakes. Good winter weather for a slow walk. Garden Easy", "getting_there": "~40 min taxi", "booking": "Walk in (~¥20)", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 7, "lat": 23.18502, "lon": 113.3634, "src": "photon", "match": "华南国家植物园", "ok": true, "query": "华南国家植物园 广州", "id": 17}, {"name": "Baomo Garden", "name_zh": "宝墨园", "category": "Parks and mountains", "description": "A lavish Lingnan garden of lotus ponds, carved bridges and koi. Pair with Shawan ancient town nearby for a slow half day. Details and tips", "getting_there": "~1 hr (Panyu)", "booking": "Walk in (~¥30)", "cost": "", "tags": ["Garden", "Photos"], "yes": 0, "maybe": 0, "skip": 7, "lat": 22.8931, "lon": 113.3428, "src": "override", "match": "宝墨园 番禺", "ok": true, "query": "宝墨园 广州", "id": 18}, {"name": "Yuyin Mountain House", "name_zh": "余荫山房", "category": "Parks and mountains", "description": "One of Guangdong's four great classical gardens: tiny, exquisite and very peaceful. Garden Quiet", "getting_there": "~45 min (Panyu)", "booking": "Walk in", "cost": "", "tags": [], "yes": 2, "maybe": 2, "skip": 4, "lat": 22.9476, "lon": 113.366, "src": "override", "match": "余荫山房 番禺南村", "ok": true, "query": "余荫山房 广州", "id": 19}, {"name": "Ersha Island riverside", "name_zh": "二沙岛", "category": "Parks and mountains", "description": "A quiet green island with riverside lawns, the Xinghai Concert Hall and art museums. A gentle walk with views of Canton Tower. Stroll Free", "getting_there": "~15 min taxi", "booking": "Free", "cost": "", "tags": [], "yes": 0, "maybe": 1, "skip": 6, "lat": 23.11261, "lon": 113.29807, "src": "photon", "match": "二沙岛", "ok": true, "query": "二沙岛 广州", "id": 20}, {"name": "Chimelong Safari Park", "name_zh": "长隆野生动物世界", "category": "Activities and shows", "description": "Huge drive-through safari plus walking zones with koalas, pandas and white tigers. A full, fun day for both families, especially with kids. Details and tips", "getting_there": "~40 min metro or taxi (Panyu)", "booking": "Book ahead, busy on holidays", "cost": "¥300 adult, ¥210 child or senior (≈S$54 / S$38)", "tags": ["Kids", "Full day", "Animals"], "yes": 1, "maybe": 4, "skip": 2, "lat": 23.00531, "lon": 113.3093, "src": "photon", "match": "长隆野生动物世界", "ok": true, "query": "长隆野生动物世界 广州", "id": 21}, {"name": "Chimelong International Circus", "name_zh": "长隆国际大马戏", "category": "Activities and shows", "description": "A big-top evening show with acrobats and animal acts from around the world. Often paired with the Safari Park on the same day. Details and tips", "getting_there": "~40 min (Panyu)", "booking": "Book ahead", "cost": "¥350–450 ordinary seat; ¥430–610 first class; ¥550–730 VIP (≈S$63–130)", "tags": ["Evening", "Show", "Kids"], "yes": 4, "maybe": 2, "skip": 1, "lat": 23.00603, "lon": 113.32581, "src": "photon", "match": "长隆国际大马戏", "ok": true, "query": "长隆国际大马戏 广州", "id": 22}, {"name": "Canton Tower thrill rides", "name_zh": "广州塔极速云霄 · 阿尔法乐园", "category": "Activities and shows", "description": "For the brave: the Sky Drop free-fall near the top, or Landmark α, an obstacle course on levels 32–58 (188–325 m up). Details and tips", "getting_there": "10–15 min walk", "booking": "Book ahead", "cost": "About ¥290 (US$41) for the bubble tram combo; deck-only from ~¥120 (≈S$53)", "tags": ["Thrills", "Teens"], "yes": 2, "maybe": 1, "skip": 4, "lat": 23.1066, "lon": 113.3245, "src": "override", "match": "广州塔", "ok": true, "query": "manual", "id": 23}, {"name": "Cantonese opera night", "name_zh": "粤剧", "category": "Activities and shows", "description": "Catch a performance or the free Cantonese Opera Art Museum in Yongqing Fang. Elaborate costumes and music unique to the region. Details and tips", "getting_there": "~30 min", "booking": "Book a show", "cost": "Free museum stage; ¥50–150 teahouse show; ¥80–480 theatre seats", "tags": ["Culture", "Evening"], "yes": 0, "maybe": 0, "skip": 7, "lat": 23.11817, "lon": 113.23299, "src": "nominatim", "match": "粤剧艺术博物馆, 127, 恩宁路, 多宝街道, 荔湾区, 广州市, 广东省, 510140, 中国", "ok": true, "query": "粤剧 广州", "id": 24}, {"name": "Guangzhou Ocean World aquarium", "name_zh": "广州海洋馆", "category": "Activities and shows", "description": "A big aquarium inside Guangzhou Zoo with a coral tunnel, a 10 m deep-sea tank, sharks, penguins and seals, plus sea lion, dolphin and mermaid shows. A good half-day with kids; a zoo combo ticket is available. Details and tips", "getting_there": "~35 min, Guangzhou Zoo", "booking": "Buy tickets online", "cost": "¥160 adult; ¥110 for kids 1.2–1.5 m, teens and seniors (≈S$29)", "tags": ["Kids", "Indoor", "Animals"], "yes": 1, "maybe": 2, "skip": 4, "lat": 23.14638, "lon": 113.29928, "src": "photon", "match": "广州海洋馆", "ok": true, "query": "广州海洋馆 广州", "id": 25}, {"name": "Chimelong Paradise", "name_zh": "长隆欢乐世界", "category": "Activities and shows", "description": "The main roller-coaster theme park: a 10-inversion coaster, drop towers and water rides. For the thrill-seekers in the group. Details and tips", "getting_there": "~40 min (Panyu)", "booking": "Book ahead", "cost": "¥250 adult; ¥280–350 on peak days; ¥188 after 4pm (≈S$45)", "tags": ["Thrills", "Full day"], "yes": 2, "maybe": 3, "skip": 2, "lat": 23.00246, "lon": 113.32529, "src": "photon", "match": "长隆欢乐世界", "ok": true, "query": "长隆欢乐世界 广州", "id": 26}, {"name": "Xiaozhou Village", "name_zh": "小洲村", "category": "Activities and shows", "description": "A 700-year-old water village of oyster-shell walls, canals and banyans, now an artists' enclave with studios, cafés and craft shops. Details and tips", "getting_there": "~35 min taxi, in Haizhu", "booking": "Free", "cost": "Free to wander", "tags": ["Arts", "Old village", "Free"], "yes": 3, "maybe": 3, "skip": 2, "lat": 23.034, "lon": 113.348, "src": "override", "match": "小洲村 海珠", "ok": true, "query": "小洲村 广州", "id": 27}, {"name": "Chimelong Birds Park", "name_zh": "长隆飞鸟乐园", "category": "Activities and shows", "description": "A gentler Chimelong park: feed flamingos and pelicans, see bird shows and reptiles. Half a day, ideal for young kids. Details and tips", "getting_there": "~50 min (Panyu)", "booking": "Book ahead", "cost": "¥95–100 adult; under 1 m free (≈S$18)", "tags": ["Kids", "Half day", "Animals"], "yes": 0, "maybe": 0, "skip": 7, "lat": 22.9584, "lon": 113.324, "src": "override", "match": "长隆飞鸟乐园 番禺", "ok": true, "query": "长隆飞鸟乐园 广州", "id": 28}, {"name": "Haizhu Tram Line 1", "name_zh": "海珠有轨电车", "category": "Activities and shows", "description": "A cheap, scenic 7 km tram ride along the river from Canton Tower past Liede Bridge and the Canton Fair Complex. Easy and right by the hotel. Details and tips", "getting_there": "Starts near Canton Tower", "booking": "Pay by card or app", "cost": "About ¥7 (US$1) for an unlimited day pass", "tags": ["Near hotel", "Easy", "Kids"], "yes": 0, "maybe": 4, "skip": 3, "lat": 23.10912, "lon": 113.32606, "src": "nominatim", "match": "广州海珠有轨电车1号线, 阅江西路, 赤岗街道, 海珠区, 广州市, 广东省, 510655, 中国", "ok": true, "query": "海珠有轨电车", "id": 29}, {"name": "Guangdong Science Center", "name_zh": "广东科学中心", "category": "Activities and shows", "description": "One of the world's largest science museums: seven themed zones, a hands-on kids' zone with water cannons and trike circuits, and VR. A great half day for children. Details and tips", "getting_there": "~40 min taxi (University Town)", "booking": "Walk in", "cost": "¥60 adult; ¥30 student or 60+; free under 1.2 m (≈S$11)", "tags": ["Kids", "Rainy day", "Half day"], "yes": 1, "maybe": 0, "skip": 6, "lat": 23.0326, "lon": 113.3843, "src": "override", "match": "广东科学中心 大学城", "ok": true, "query": "广东科学中心 广州", "id": 30}, {"name": "New Year's Eve by the river", "name_zh": "跨年夜 · 广州塔灯光秀", "category": "Activities and shows", "description": "31 Dec falls mid-trip. Canton Tower and the CBD usually run a light show, and hotels host countdown dinners. Some cities limited public countdown crowds in recent years, so confirm closer to the date. 31 Dec Night Seasonal", "getting_there": "On your doorstep", "booking": "Check plans late Dec", "cost": "Free (riverside viewing)", "tags": [], "yes": 8, "maybe": 1, "skip": 0, "lat": 23.1066, "lon": 113.3245, "src": "override", "match": "广州塔", "ok": true, "query": "manual", "id": 31}, {"name": "Tao Tao Ju", "name_zh": "陶陶居", "category": "Food", "description": "Historic teahouse founded in 1880, a top name for yum cha. The Liwan flagship is the classic; the Beijing Road branch is handy for shopping. Details and tips", "getting_there": "~30 min, Liwan or Beijing Road", "booking": "Reserve", "cost": "", "tags": ["Dim sum", "Mum's pick", "Historic"], "yes": 8, "maybe": 0, "skip": 0, "lat": 23.1216, "lon": 113.2474, "src": "override", "match": "陶陶居 荔湾第十甫", "ok": true, "query": "陶陶居 广州", "id": 32}, {"name": "Dian Dou De", "name_zh": "点都德 (聚福楼)", "category": "Food", "description": "Popular dim sum chain that serves dim sum all day, so it works for dinner too. Famous for the crispy red rice roll with shrimp inside. Details and tips", "getting_there": "Many branches, incl. Beijing Road", "booking": "Walk in or queue", "cost": "", "tags": ["Dim sum", "Mum's pick", "All day", "Value"], "yes": 7, "maybe": 1, "skip": 0, "lat": 23.12911, "lon": 113.26612, "src": "photon", "match": "点都德", "ok": true, "query": "点都德 (聚福楼) 广州", "id": 33}, {"name": "Bingsheng (Haizhu)", "name_zh": "炳胜", "category": "Food", "description": "A beloved local Cantonese chain born in Haizhu, known for sliced raw fish, crispy pork and seafood. Its vegetarian Zen tea house sits by Xiaogang Park. Details and tips", "getting_there": "Near hotel, in Haizhu", "booking": "Reserve", "cost": "", "tags": ["Fine dining", "Near hotel", "Dinner"], "yes": 1, "maybe": 4, "skip": 0, "lat": 23.094, "lon": 113.317, "src": "override", "match": "炳胜 海珠", "ok": true, "query": "炳胜 广州", "id": 34}, {"name": "Guangzhou Restaurant (dim sum)", "name_zh": "广州酒家 (文昌总店)", "category": "Food", "description": "One of the oldest and most famous dim sum halls in the city, at the same spot since 1935. Food Ranger's #1 pick for a classic yum cha morning: har gow, siu mai, char siu bao and rice rolls. Details and tips", "getting_there": "~30 min, Shangxiajiu (Liwan)", "booking": "Go before 11am", "cost": "", "tags": ["Dim sum", "Classic", "Must-eat"], "yes": 2, "maybe": 3, "skip": 0, "lat": 23.116, "lon": 113.243, "src": "override", "match": "广州酒家 文昌总店", "ok": true, "query": "广州酒家 (文昌总店) 广州", "id": 35}, {"name": "Min Ji Claypot Rice", "name_zh": "民记煲仔饭", "category": "Food", "description": "Locals' claypot rice shop since 1979: rice cooked in clay until the bottom turns into a crunchy crust. Try beef with egg or ginger pigeon. Details and tips", "getting_there": "~30 min, Huifu East Rd (Beijing Road)", "booking": "Walk in", "cost": "", "tags": ["Claypot rice", "Mum's pick", "Dinner", "Cheap"], "yes": 4, "maybe": 1, "skip": 2, "lat": 23.128, "lon": 113.262, "src": "override", "match": "民记煲仔饭 惠福东路", "ok": true, "query": "Min Ji Claypot Rice Guangzhou China", "id": 36}, {"name": "Panxi Restaurant", "name_zh": "泮溪酒家", "category": "Food", "description": "Grand garden restaurant famed for dim sum and Cantonese banquets, beside Liwan Lake. Great for a big two-family meal. Details and tips", "getting_there": "~30 min, by Lychee Bay", "booking": "Reserve for groups", "cost": "", "tags": ["Dim sum", "Group meal", "Garden"], "yes": 2, "maybe": 0, "skip": 4, "lat": 23.124, "lon": 113.23072, "src": "photon", "match": "泮溪酒家", "ok": true, "query": "泮溪酒家 广州", "id": 37}, {"name": "Xiajiao Night Market", "name_zh": "厦滘夜市", "category": "Food", "description": "A huge open-air market of 100+ stalls in Panyu, open until 3 am. Charcoal-grilled oysters, beef balls, Chaoshan claypot congee, sea snails and sweet soups, with photo spots and weekend performances. Just a few stops down Line 3 from Canton Tower. Details and tips", "getting_there": "~20 min, Line 3 south (Panyu)", "booking": "Walk in", "cost": "", "tags": ["Night market", "Late night", "Big"], "yes": 6, "maybe": 0, "skip": 1, "lat": 23.0276, "lon": 113.3328, "src": "override", "match": "厦滘夜市 番禺", "ok": true, "query": "厦滘夜市 广州", "id": 38}, {"name": "Longdong Pedestrian Street", "name_zh": "龙洞步行街", "category": "Food", "description": "A cheap, young, student-heavy snack street in north Tianhe with food from all over China: grilled squid, fried skewers, stinky tofu, luosifen, wheel cakes and bubble tea. Best on weekend evenings; pairs with the nearby South China Botanical Garden. Details and tips", "getting_there": "~50 min, north Tianhe (Line 6)", "booking": "Walk in", "cost": "", "tags": ["Night market", "Cheap", "Students"], "yes": 4, "maybe": 0, "skip": 1, "lat": 23.204, "lon": 113.361, "src": "override", "match": "龙洞步行街 天河", "ok": true, "query": "龙洞步行街 广州", "id": 39}, {"name": "Nanxin dessert shop", "name_zh": "南信牛奶甜品店", "category": "Food", "description": "80-year-old dessert shop famous for double-skin milk, the silky steamed milk pudding. Easy stop on a Shangxiajiu walk. Details and tips", "getting_there": "~30 min, Shangxiajiu", "booking": "Walk in", "cost": "", "tags": ["Desserts and drinks", "Kids", "Cheap"], "yes": 3, "maybe": 0, "skip": 3, "lat": 23.11615, "lon": 113.23757, "src": "photon", "match": "南信牛奶甜品专家", "ok": true, "query": "南信牛奶甜品店 广州", "id": 40}, {"name": "Da Ge Fan roast squab", "name_zh": "大鸽饭", "category": "Food", "description": "Michelin Bib Gourmand pigeon specialist: crispy roast squab, braised 'pigeon king' and truffle pigeon rice. Details and tips", "getting_there": "~30 min, Beijing Road area", "booking": "Go early", "cost": "", "tags": ["Roast meats", "Mum's pick", "Must-eat"], "yes": 5, "maybe": 1, "skip": 2, "lat": 23.128, "lon": 113.262, "src": "override", "match": "大鸽饭 北京路", "ok": true, "query": "大鸽饭 广州", "id": 41}, {"name": "Xihua Road Night Market", "name_zh": "西华路夜市", "category": "Food", "description": "Old-Guangzhou food street in Liwan: beef offal, sampan congee, rice rolls, double-skin milk and fried wontons, with stir-fried noodles and skewer stalls after dark. Good for a casual grazing dinner near the old town. Details and tips", "getting_there": "~30 min, Liwan (old Xiguan)", "booking": "Walk in", "cost": "", "tags": ["Night market", "Old town", "Cheap"], "yes": 5, "maybe": 1, "skip": 1, "lat": 23.1257, "lon": 113.245, "src": "override", "match": "西华路 荔湾", "ok": true, "query": "西华路夜市 广州", "id": 42}, {"name": "White Swan Hotel dim sum", "name_zh": "白天鹅宾馆", "category": "Food", "description": "Food Ranger's pick for the best dim sum in Guangzhou, inside the riverside White Swan Hotel on Shamian Island. Pricey but worth it; pairs well with a Shamian walk. Details and tips", "getting_there": "~30 min, Shamian Island", "booking": "Queue in the morning", "cost": "", "tags": ["Dim sum", "Splurge", "Shamian"], "yes": 0, "maybe": 1, "skip": 3, "lat": 23.10851, "lon": 113.23738, "src": "photon", "match": "白天鹅宾馆", "ok": true, "query": "白天鹅宾馆 广州", "id": 43}, {"name": "Yin Deng Shi Fu", "name_zh": "银灯食府", "category": "Food", "description": "An affordable old-style dim sum hall on the 3rd floor of the Guangzhou Hotel, with a big range of dishes from 7am. Details and tips", "getting_there": "~25 min, Haizhu Square", "booking": "Get a WeChat queue number", "cost": "", "tags": ["Dim sum", "Value", "Early"], "yes": 2, "maybe": 1, "skip": 2, "lat": 23.11876, "lon": 113.26014, "src": "nominatim", "match": "銀灯食府, 2, 广州起义路, 人民街道, 越秀区, 广州市, 广东省, 510115, 中国", "ok": true, "query": "银灯食府 广州", "id": 44}, {"name": "Dongshan Xiaochu", "name_zh": "东山小厨 (富邦中心店)", "category": "Food", "description": "Locals' favourite for crispy roast goose and roast duck, plus white-cut chicken and beef hor fun. A chain, but this branch is the one people rate. Details and tips", "getting_there": "~30 min, Liwan", "booking": "Walk in", "cost": "", "tags": ["Roast meats", "Must-eat"], "yes": 3, "maybe": 1, "skip": 1, "lat": 23.12759, "lon": 113.24739, "src": "photon", "match": "富邦中心", "ok": true, "query": "东山小厨 (富邦中心店) 广州", "id": 45}, {"name": "Yin Ji Cheung Fun", "name_zh": "银记肠粉店", "category": "Food", "description": "Classic rice-roll shop for silky shrimp and pork cheung fun in sweet soy. A cheap local breakfast near Beijing Road. Details and tips", "getting_there": "~30 min, Huifu East Rd (Beijing Road)", "booking": "Go early", "cost": "", "tags": ["Noodles and rolls", "Breakfast", "Cheap"], "yes": 2, "maybe": 1, "skip": 2, "lat": 23.128, "lon": 113.262, "src": "override", "match": "银记肠粉 惠福东路", "ok": true, "query": "银记肠粉店 广州", "id": 46}, {"name": "Zhicun Night Market", "name_zh": "植村夜市", "category": "Food", "description": "A busy Panyu night market of about 70 stalls, one stop past Xiajiao on Line 3, so the two can be done in one evening. Grilled oysters, crawfish, Guangxi rice rolls, Fuding pork slices, egg waffles and lamb skewers. Details and tips", "getting_there": "~25 min, Line 3 south (Panyu)", "booking": "Walk in", "cost": "", "tags": ["Night market", "Cheap", "Late night"], "yes": 3, "maybe": 1, "skip": 1, "lat": 22.999, "lon": 113.333, "src": "override", "match": "植村夜市 番禺", "ok": true, "query": "植村夜市", "id": 47}, {"name": "Lian Xiang Lou", "name_zh": "莲香楼", "category": "Food", "description": "Teahouse dating from 1889, famous for its lotus-seed-paste pastries and mooncakes. Old-school yum cha on Shangxiajiu, and a good place to buy boxed pastries as gifts. Details and tips", "getting_there": "~30 min, Shangxiajiu (Liwan)", "booking": "Walk in", "cost": "", "tags": ["Dim sum", "Historic", "Gifts"], "yes": 1, "maybe": 1, "skip": 2, "lat": 23.116, "lon": 113.243, "src": "override", "match": "莲香楼 上下九", "ok": true, "query": "莲香楼 广州", "id": 48}, {"name": "Beiyuan Restaurant", "name_zh": "北园酒家", "category": "Food", "description": "Garden restaurant from 1928, set around a Lingnan courtyard with ponds and carved wood. One of Guangzhou's 'big three' old garden restaurants with Panxi and Nan Yuan. Details and tips", "getting_there": "~30 min, Xiaobei Rd (Yuexiu)", "booking": "Reserve for dinner", "cost": "", "tags": ["Dim sum", "Historic", "Garden setting"], "yes": 2, "maybe": 1, "skip": 1, "lat": 23.13916, "lon": 113.26711, "src": "photon", "match": "北园酒家", "ok": true, "query": "北园酒家 广州", "id": 49}, {"name": "Lei Garden", "name_zh": "利苑酒家", "category": "Food", "description": "Hong Kong's Michelin-starred Cantonese group. Polished dim sum at lunch and double-boiled soups and roast meats at dinner. Good for a smarter family meal. Details and tips", "getting_there": "~25 min, Yuexiu or Zhujiang New Town", "booking": "Reserve", "cost": "", "tags": ["Fine dining", "Michelin", "Dim sum"], "yes": 2, "maybe": 1, "skip": 1, "lat": 23.119, "lon": 113.26, "src": "override", "match": "利苑酒家 越秀", "ok": true, "query": "利苑酒家 广州", "id": 50}, {"name": "Jiang by Chef Fei", "name_zh": "江 (广州文华东方)", "category": "Food", "description": "Two-Michelin-star Cantonese restaurant in the Mandarin Oriental, held since 2019. Modern takes on Cantonese classics; the splurge meal of the trip. Details and tips", "getting_there": "~25 min taxi, Tianhe", "booking": "Reserve well ahead", "cost": "¥¥¥ (top Michelin price tier)", "tags": ["Fine dining", "Michelin", "Splurge"], "yes": 2, "maybe": 2, "skip": 0, "lat": 23.13719, "lon": 113.32771, "src": "photon", "match": "广州文华东方酒店", "ok": true, "query": "江 (广州文华东方) 广州", "id": 51}, {"name": "Nan Yuan Restaurant", "name_zh": "南园酒家", "category": "Food", "description": "Dim sum in a Lingnan-style garden with ponds and pavilions, in Haizhu near your hotel. Go as much for the setting as the food. Details and tips", "getting_there": "~15 min taxi, in Haizhu", "booking": "Reserve for groups", "cost": "", "tags": ["Dim sum", "Garden", "Near hotel"], "yes": 0, "maybe": 3, "skip": 1, "lat": 23.094, "lon": 113.31, "src": "override", "match": "南园酒家 海珠", "ok": true, "query": "南园酒家 广州", "id": 52}, {"name": "Guan Lv Cha Ju", "name_zh": "观绿茶居 (观绿路店)", "category": "Food", "description": "A no-frills neighbourhood teahouse where the uncles and aunties do their morning yum cha. Dim sum carts, sugar-dusted fried dough and braised chicken feet at local prices. Details and tips", "getting_there": "~25 min taxi, Haizhu Square (Yuexiu)", "booking": "Walk in, go early", "cost": "About ¥40–70 a head", "tags": ["Dim sum", "Breakfast", "Local", "Value"], "yes": 1, "maybe": 2, "skip": 0, "lat": 23.1281, "lon": 113.23435, "src": "photon", "match": "观绿茶居", "ok": true, "query": "观绿茶居 (观绿路店) 广州", "id": 53}, {"name": "Tao Heung (Canton Tower)", "name_zh": "稻香饭店 (广州塔店)", "category": "Food", "description": "Big, busy Cantonese restaurant a short hop from the hotel. A Rednote local says the roast goose rice rolls are a must, plus molten taro sha weng (fried puffs) made by hand. Details and tips", "getting_there": "~5 min taxi, Four Seasons Tiandi (Haizhu)", "booking": "Book for weekends", "cost": "About ¥100 a head", "tags": ["Dim sum", "Near hotel", "Roast meats", "Group meal"], "yes": 2, "maybe": 1, "skip": 0, "lat": 23.11007, "lon": 113.32146, "src": "photon", "match": "广州塔", "ok": true, "query": "稻香饭店 (广州塔店) 广州", "id": 54}, {"name": "Lingnan Haiyanlou", "name_zh": "岭南海晏楼 (滨江东路)", "category": "Food", "description": "Riverside Cantonese restaurant run by two ex-hotel chefs. Try the 'premium trio' of foie gras, crispy plum squab and marinated goose webs. Roast meats are made in small batches daily. Details and tips", "getting_there": "~10 min taxi, Binjiang East Rd (Haizhu)", "booking": "Book ahead, hard to get a table", "cost": "About ¥100–120 a head", "tags": ["Dim sum", "Near hotel", "Michelin Bib", "Group meal"], "yes": 0, "maybe": 1, "skip": 2, "lat": 23.099, "lon": 113.321, "src": "override", "match": "岭南海晏楼 滨江东路", "ok": true, "query": "岭南海晏楼 (滨江东路) 广州", "id": 55}, {"name": "Fa Sing Garden", "name_zh": "花城苑 (金穗路)", "category": "Food", "description": "Smart hotel restaurant in Zhujiang New Town for home-style Cantonese and dim sum. Must-order: fried pork ribs in Worcestershire sauce; also double-steamed chicken. Details and tips", "getting_there": "~15 min taxi, Zhujiang New Town (Tianhe)", "booking": "Book ahead", "cost": "About ¥215 a head", "tags": ["Dim sum", "Michelin Bib", "Tianhe", "Group meal"], "yes": 0, "maybe": 1, "skip": 2, "lat": 23.121, "lon": 113.322, "src": "override", "match": "花城苑 珠江新城", "ok": true, "query": "花城苑 (金穗路) 广州", "id": 56}, {"name": "Gwongsam Kei Leun Gok", "name_zh": "广沁麒麟阁 (江南西店)", "category": "Food", "description": "Traditional Cantonese spot in Haizhu for white-cut chicken, roast goose with sweet sauce and salted-egg-yolk squash. Works for a small group or late dinner. Details and tips", "getting_there": "~15 min taxi, Jiangnanxi (Haizhu)", "booking": "Walk in", "cost": "", "tags": ["Roast meats", "Near hotel"], "yes": 0, "maybe": 0, "skip": 4, "lat": 23.106, "lon": 113.317, "src": "override", "match": "广沁麒麟阁 江南西", "ok": true, "query": "广沁麒麟阁 (江南西店) 广州", "id": 57}, {"name": "East Lake Restaurant, Yongqing Fang", "name_zh": "东湖酒家 (永庆坊店)", "category": "Food", "description": "A traditional Cantonese restaurant right inside Yongqing Fang, good for lunch between Shamian and the old town. About ¥80–120 a head. Details and tips", "getting_there": "~30 min, Yongqing Fang", "booking": "Queue or reserve", "cost": "", "tags": ["Roast meats", "Cantonese", "Old town"], "yes": 0, "maybe": 1, "skip": 2, "lat": 23.1175, "lon": 113.2329, "src": "photon", "match": "永庆坊", "ok": true, "query": "东湖酒家 (永庆坊店) 广州", "id": 58}, {"name": "Houjie roast goose lai fen", "name_zh": "正宗厚街烧鹅濑粉 (雄伟美食, 西华路)", "category": "Food", "description": "Cantonese roast goose with crisp skin and tender meat, on a bowl of slippery lai fen rice noodles with sweet-sour plum sauce on the side. Details and tips", "getting_there": "~30 min taxi, Xihua Rd (Yuexiu)", "booking": "Walk in", "cost": "About ¥25–40 a head", "tags": ["Roast meats", "Cheap", "Old town", "Noodles"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.1257, "lon": 113.245, "src": "override", "match": "厚街烧鹅濑粉 西华路", "ok": true, "query": "manual", "id": 59}, {"name": "Zhu Zai Ji Shi Fu", "name_zh": "朱仔记食府 (江南大道)", "category": "Food", "description": "Hawker stall turned three-storey restaurant, famous for 20 years for its juicy roast goose. Also salted pork trotters, Zhu Ji steamed chicken and charred char siu. Details and tips", "getting_there": "~15 min taxi, Jiangnan Ave South (Haizhu)", "booking": "Walk in; busy", "cost": "About ¥100 a head", "tags": ["Roast meats", "Near hotel", "Michelin Bib", "Cantonese"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.106, "lon": 113.317, "src": "override", "match": "朱仔记食府 江南大道", "ok": true, "query": "朱仔记食府 (江南大道) 广州", "id": 60}, {"name": "Wu Ji goose and duck", "name_zh": "吴记鹅前鸭后", "category": "Food", "description": "Chaozhou-style braised goose and duck, with Chenghai goose chosen for its meaty flavour. Pair with wok-fried flat rice noodles made fresh each day. Details and tips", "getting_there": "~10 min taxi, Yile Rd (Haizhu)", "booking": "Walk in", "cost": "About ¥35 a head", "tags": ["Roast meats", "Near hotel", "Michelin Bib", "Chaoshan", "Cheap"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.094, "lon": 113.31, "src": "override", "match": "吴记鹅前鸭后 海珠怡乐路", "ok": true, "query": "manual", "id": 61}, {"name": "Wen Ji Yixin chicken", "name_zh": "文记壹心鸡", "category": "Food", "description": "Silky white-cut chicken: Qingyuan birds poached slowly in a herb and dried-scallop stock. Also try the rare osmanthus roll glazed in honey. Details and tips", "getting_there": "~30 min taxi, Baohua Rd (Liwan)", "booking": "Walk in", "cost": "About ¥60–85 a head", "tags": ["Roast meats", "Michelin Bib", "Old town", "Sightseeing combo"], "yes": 0, "maybe": 0, "skip": 2, "lat": 23.11684, "lon": 113.23659, "src": "photon", "match": "文记壹心鸡", "ok": true, "query": "文记壹心鸡 广州", "id": 62}, {"name": "Enning Liu Fu Ji wonton noodles", "name_zh": "恩宁刘福记云吞面", "category": "Food", "description": "Michelin Bib Gourmand noodle shop, founded on Enning Road in the 1940s. Duck-egg noodles and shrimp wontons in a clear broth of dried plaice and shrimp. Details and tips", "getting_there": "~25 min taxi, Dongshankou (Yuexiu)", "booking": "Walk in", "cost": "¥ (cheapest Michelin tier)", "tags": ["Noodles and rolls", "Mum's pick", "Michelin"], "yes": 3, "maybe": 2, "skip": 0, "lat": 23.1235, "lon": 113.2365, "src": "override", "match": "恩宁刘福记", "ok": true, "query": "manual", "id": 63}, {"name": "Haichuang Ruifang wonton noodles", "name_zh": "海幢瑞芳饮食店", "category": "Food", "description": "A no-sign local noodle stall near your hotel, barely changed in 25 years. Wonton noodles with beef brisket sauce for ¥16. Details and tips", "getting_there": "~10 min taxi, Shi'er Gong (Haizhu)", "booking": "Walk in", "cost": "", "tags": ["Noodles and rolls", "Near hotel", "Cheap"], "yes": 0, "maybe": 3, "skip": 1, "lat": 23.1, "lon": 113.3, "src": "override", "match": "海幢瑞芳 海珠十二宫", "ok": true, "query": "manual", "id": 64}, {"name": "Yuan Ji Cheung Fun", "name_zh": "源记肠粉 (华贵路店)", "category": "Food", "description": "Old-school rice-roll shop where silk-thin cheung fun is steamed to order in front of you, a recipe going since 1958. Get egg and beef rolls with a bowl of congee. Details and tips", "getting_there": "~25 min taxi, Huagui Rd (Liwan)", "booking": "Walk in", "cost": "About ¥15–25 a head", "tags": ["Noodles and rolls", "Breakfast", "Cheap", "Michelin-listed"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.12522, "lon": 113.23655, "src": "photon", "match": "源记肠粉", "ok": true, "query": "源记肠粉 (华贵路店) 广州", "id": 65}, {"name": "Gwong Gau cha chaan teng", "name_zh": "广九餐室 (白云路店)", "category": "Food", "description": "Hong Kong-style diner chain. Go for the pork chop bun, ginger-and-scallion noodles and yuenyeung (coffee mixed with milk tea). An easy, kid-friendly lunch. Details and tips", "getting_there": "~25 min taxi, Baiyun Rd (Yuexiu); many branches", "booking": "Walk in", "cost": "About ¥40–60 a head", "tags": ["Noodles and rolls", "Cha chaan teng", "Kids", "Cheap"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.12235, "lon": 113.27963, "src": "photon", "match": "白云路", "ok": true, "query": "广九餐室 (白云路店) 广州", "id": 66}, {"name": "Jian Ji noodles", "name_zh": "坚记 (荔湾)", "category": "Food", "description": "50-year-old noodle shop making its own springy egg noodles and e-fu noodles in a dace and dried-shrimp broth. Toppings: beef brisket, pork hock or zhajiang. Details and tips", "getting_there": "~30 min taxi, Changshou East Rd (Liwan)", "booking": "Walk in", "cost": "About ¥25 a head", "tags": ["Noodles and rolls", "Michelin Bib", "Cheap", "Old town"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.122, "lon": 113.244, "src": "override", "match": "坚记面店 长寿东路", "ok": true, "query": "坚记 (荔湾) 广州", "id": 67}, {"name": "Xiguan Zhuyuan (Lizhiwan)", "name_zh": "西关竹园 (荔枝湾)", "category": "Food", "description": "Noodle shop and factory in Lizhiwan park; you can see its duck-egg noodles drying outside. Try the flying fish roe wontons. Easy to pair with a Lizhiwan walk. Details and tips", "getting_there": "~30 min taxi, Lizhiwan scenic area (Liwan)", "booking": "Walk in", "cost": "About ¥25 a head", "tags": ["Noodles and rolls", "Michelin Bib", "Cheap", "Sightseeing combo"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.1235, "lon": 113.2365, "src": "override", "match": "西关竹园 荔枝湾", "ok": true, "query": "西关竹园 (荔枝湾) 广州", "id": 68}, {"name": "Chao Ji Claypot Rice", "name_zh": "超记煲仔饭 (陈家祠店)", "category": "Food", "description": "Michelin-selected claypot rice right by the Chen Clan Ancestral Hall, so it pairs with a sightseeing morning. Chinese sausage or pork rib, cooked to order. Details and tips", "getting_there": "~30 min, by Chen Clan Hall", "booking": "Walk in, ~20 min wait", "cost": "", "tags": ["Claypot rice", "Sightseeing combo"], "yes": 0, "maybe": 3, "skip": 1, "lat": 23.12983, "lon": 113.24013, "src": "photon", "match": "陈家祠", "ok": true, "query": "超记煲仔饭 (陈家祠店) 广州", "id": 69}, {"name": "Ze 8 sizzling claypots", "name_zh": "啫八 (海珠)", "category": "Food", "description": "About 30 dishes served sizzling in claypots (ze ze bao) with house sauces. Try the rice-paddy eel. Save room for the ginger milk curd ice cream. Details and tips", "getting_there": "~15 min taxi, Binjiang West Rd (Haizhu)", "booking": "Walk in; busy at dinner", "cost": "About ¥120 a head", "tags": ["Claypot rice", "Michelin Bib", "Dinner"], "yes": 0, "maybe": 1, "skip": 2, "lat": 23.086, "lon": 113.31199, "src": "photon", "match": "海珠区", "ok": true, "query": "啫八 (海珠) 广州", "id": 70}, {"name": "Temple Street claypot rice", "name_zh": "香港庙街煲仔饭", "category": "Food", "description": "Tiny, packed Hong Kong dai pai dong-style shop with nearly 30 claypot rices. Get the preserved-meats one for the crispy crust. Details and tips", "getting_there": "~20 min taxi, Dongdi 2nd Rd (Yuexiu)", "booking": "Walk in; expect to share tables", "cost": "About ¥30 a head", "tags": ["Claypot rice", "Michelin Bib", "Cheap"], "yes": 1, "maybe": 2, "skip": 0, "lat": 23.112, "lon": 113.262, "src": "override", "match": "香港庙街煲仔饭 东堤二马路", "ok": true, "query": "香港庙街煲仔饭", "id": 71}, {"name": "Wu Zhan Ji congee", "name_zh": "伍湛记", "category": "Food", "description": "Old Liwan congee shop for sampan congee (艇仔粥) and 'jidi' pork-offal congee. Cheap and comforting. Details and tips", "getting_there": "~30 min, Longjin Rd (Liwan)", "booking": "Walk in", "cost": "", "tags": ["Congee and soup", "Comfort", "Cheap"], "yes": 0, "maybe": 0, "skip": 4, "lat": 23.122, "lon": 113.244, "src": "override", "match": "伍湛记 龙津路", "ok": true, "query": "伍湛记 广州", "id": 72}, {"name": "Dayang Original Stewed Soups", "name_zh": "达扬原味炖品", "category": "Food", "description": "40-year-old soup house serving Cantonese double-boiled soups in coconut shells. Signature: silkie chicken. Michelin Bib Gourmand. Details and tips", "getting_there": "~25 min, Wenming Rd (Yuexiu)", "booking": "Walk in", "cost": "", "tags": ["Congee and soup", "Michelin Bib"], "yes": 1, "maybe": 1, "skip": 2, "lat": 23.12522, "lon": 113.26875, "src": "nominatim", "match": "达杨原味炖品, 160号-1铺, 文明路, 珠光街道, 越秀区, 广州市, 广东省, 510110, 中国", "ok": true, "query": "达扬原味炖品 广州", "id": 73}, {"name": "Taishan salty rice balls", "name_zh": "台山老表咸汤圆 (西华路)", "category": "Food", "description": "Tiny spotless shop cooking Taishan home food. The draw is savoury glutinous rice balls in broth with oysters; also oysters with ginger and scallion and smoky eel rice. Details and tips", "getting_there": "~30 min taxi, Xihua Rd (Yuexiu)", "booking": "Walk in", "cost": "About ¥33 a head", "tags": ["Congee and soup", "Michelin Bib", "Cheap", "Old town"], "yes": 0, "maybe": 0, "skip": 3, "lat": 23.13879, "lon": 113.23697, "src": "photon", "match": "西华路", "ok": true, "query": "台山老表咸汤圆 (西华路) 广州", "id": 74}, {"name": "Hui Cheng Chaoshan (Haizhu)", "name_zh": "潮汕菜 · 敦和路", "category": "Food", "description": "Michelin Bib Gourmand Chaoshan restaurant near your hotel. No printed menu: you pick ingredients on display. Known for soy-marinated pork trotter and threadfin with sour plums. Details and tips", "getting_there": "~10 min taxi, Dunhe Rd (Haizhu)", "booking": "Walk in", "cost": "", "tags": ["Regional Chinese", "Chaoshan", "Near hotel", "Michelin Bib"], "yes": 2, "maybe": 0, "skip": 2, "lat": 23.09464, "lon": 113.30672, "src": "photon", "match": "敦和路", "ok": true, "query": "潮汕菜 · 敦和路 广州", "id": 75}, {"name": "Fei Da Chu chilli pork", "name_zh": "费大厨辣椒炒肉", "category": "Food", "description": "Hunan chain famous for one dish: chilli stir-fried pork, wok-fried at your table. Spicy, rice-friendly and very popular. Details and tips", "getting_there": "Many malls", "booking": "Queue", "cost": "", "tags": ["Regional Chinese", "Hunan", "Spicy", "Chain"], "yes": 6, "maybe": 0, "skip": 0, "lat": 23.13, "lon": 113.32, "src": "override", "match": "费大厨 天河", "ok": true, "query": "费大厨辣椒炒肉", "id": 76}, {"name": "A Qiang's Sichuan pickled fish", "name_zh": "阿强家川菜 (北京路)", "category": "Food", "description": "A 29-year-old Sichuan restaurant near Beijing Road famous for suan cai yu, fish in tangy pickled-mustard broth. About ¥87 a head; rated 4.6 on Dianping. Details and tips", "getting_there": "~30 min, Beijing Road", "booking": "Queue", "cost": "", "tags": ["Regional Chinese", "Sichuan", "Spicy", "Value"], "yes": 0, "maybe": 3, "skip": 1, "lat": 23.12164, "lon": 113.26502, "src": "photon", "match": "北京路", "ok": true, "query": "阿强家川菜 (北京路) 广州", "id": 77}, {"name": "Feng Yuan coconut chicken", "name_zh": "凤园椰珍", "category": "Food", "description": "Chicken simmered in fresh coconut water, a light, sweet hotpot that's great for a big table. Feng Yuan 凤园椰珍 is a favourite for taking out-of-town guests. Details and tips", "getting_there": "Several branches", "booking": "Queue or reserve", "cost": "", "tags": ["Hotpot and seafood", "Group meal", "Mild"], "yes": 0, "maybe": 3, "skip": 1, "lat": 23.128, "lon": 113.262, "src": "override", "match": "凤园椰珍", "ok": true, "query": "manual", "id": 78}, {"name": "Seafood dai pai dong near Beijing Road", "name_zh": "等我餸上门海鲜大排档", "category": "Food", "description": "A retro-style seafood street-stall restaurant serving Cantonese comfort food. Order the creamy butter prawns and salt-and-pepper corn. Details and tips", "getting_there": "~30 min, Beijing Road area", "booking": "Walk in", "cost": "", "tags": ["Hotpot and seafood", "Seafood", "Casual", "Dinner"], "yes": 0, "maybe": 1, "skip": 3, "lat": 23.1289, "lon": 113.262, "src": "override", "match": "等我餸上门 北京路", "ok": true, "query": "manual", "id": 79}, {"name": "Chi Shu Hong Kong-style Restaurant", "name_zh": "翅叔港式酒家 (文明路旗舰店)", "category": "Food", "description": "Hong Kong-style restaurant known for rich seafood soups simmered in stone pots, oyster claypots and crispy whole fried fish. Signature is a fin soup, but plenty of seafood dishes skip it. Details and tips", "getting_there": "~25 min taxi, Wenming Rd (Yuexiu)", "booking": "Walk in; busy at dinner", "cost": "About ¥100–150 a head", "tags": ["Hotpot and seafood", "Seafood", "Dinner"], "yes": 0, "maybe": 0, "skip": 2, "lat": 23.128, "lon": 113.262, "src": "override", "match": "翅叔港式酒家 文明路", "ok": true, "query": "Chi Shu Hong Kong-style Restaurant Guangzhou China", "id": 80}, {"name": "Kwonglong Egg Tart King", "name_zh": "广隆蛋挞王 (江南西店)", "category": "Food", "description": "Fresh Portuguese-style egg tarts in Haizhu for ¥2 each. Eat them warm on the spot; Jiangnanxi Rd has several dessert shops to crawl. Details and tips", "getting_there": "~15 min taxi, Jiangnanxi (Haizhu)", "booking": "Walk in", "cost": "", "tags": ["Desserts and drinks", "Near hotel", "Cheap"], "yes": 2, "maybe": 1, "skip": 1, "lat": 23.106, "lon": 113.317, "src": "override", "match": "广隆蛋挞王 江南西", "ok": true, "query": "广隆蛋挞王 (江南西店) 广州", "id": 81}, {"name": "Mr Q hand-pounded lemon tea", "name_zh": "丘大叔柠檬茶", "category": "Food", "description": "Guangzhou's cult drink: lemon pounded into strong iced tea. Mr Q 丘大叔 is the local name to look for. Details and tips", "getting_there": "Many shops", "booking": "Walk in", "cost": "", "tags": ["Desserts and drinks", "Snack"], "yes": 0, "maybe": 3, "skip": 1, "lat": 23.128, "lon": 113.262, "src": "override", "match": "丘大叔柠檬茶", "ok": true, "query": "丘大叔柠檬茶 广州", "id": 82}, {"name": "Xiang Jie coconut fried ice", "name_zh": "香姐招牌椰子炒冰 (昌岗店)", "category": "Food", "description": "Coconut ice scraped and stir-fried on a cold plate, then piled with fresh mango or durian. Plain shop, huge portions; the poster says the coconut flavour blew them away. Details and tips", "getting_there": "~15 min taxi, Xiaogang (Haizhu)", "booking": "Walk in", "cost": "About ¥15–25 a cup", "tags": ["Desserts and drinks", "Near hotel", "Snack", "Cheap"], "yes": 1, "maybe": 0, "skip": 1, "lat": 23.094, "lon": 113.31, "src": "override", "match": "香姐招牌椰子炒冰 晓港", "ok": true, "query": "香姐招牌椰子炒冰 (昌岗店) 广州", "id": 83}, {"name": "Luoxi Food Street", "name_zh": "洛溪美食街", "category": "Food", "description": "A food street in Luoxi New Town, just across the river from Haizhu, with 50+ restaurants and snack stalls. A local supper spot, handy as a short hop from the hotel. Less detail online than the others. Details and tips", "getting_there": "~20 min, just south of Haizhu (Line 2)", "booking": "Walk in", "cost": "", "tags": ["Night market", "Supper"], "yes": 1, "maybe": 2, "skip": 1, "lat": 23.03255, "lon": 113.30766, "src": "photon", "match": "百乐门食街", "ok": true, "query": "Luoxi Food Street Guangzhou China", "id": 84}, {"name": "Beijing Road Pedestrian Street", "name_zh": "北京路步行街", "category": "Shopping", "description": "The city's busiest shopping street for 2,000 years; you can see Song-to-Ming road layers under glass. Brands, snacks and bright lights at night. Details and tips", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": ["Night", "Snacks", "Brands"], "yes": 4, "maybe": 1, "skip": 1, "lat": 23.13791, "lon": 113.2562, "src": "photon", "match": "", "ok": true, "query": "Beijing Road Pedestrian Street Guangzhou China", "id": 85}, {"name": "Shangxiajiu Street", "name_zh": "上下九步行街", "category": "Shopping", "description": "Arcaded Xiguan shophouses full of bargain clothes, snack stalls and old-name bakeries. Combine with Chen Clan Hall and Yongqing Fang. Details and tips", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": ["Bargains", "Snacks", "Old town"], "yes": 0, "maybe": 4, "skip": 1, "lat": 23.11977, "lon": 113.24157, "src": "photon", "match": "下九路（上下九步行街）", "ok": true, "query": "上下九步行街 广州", "id": 86}, {"name": "Tianhe malls (Taikoo Hui, Teemall)", "name_zh": "太古汇 · 天河城", "category": "Shopping", "description": "Glossy malls clustered around Tianhe Sports Centre for international brands, cafés, bookshops and dining. A good rainy-day fallback. Details and tips", "getting_there": "~20 min metro", "booking": "Free", "cost": "", "tags": ["Brands", "Rainy day"], "yes": 4, "maybe": 1, "skip": 2, "lat": 23.13692, "lon": 113.32712, "src": "photon", "match": "太古汇", "ok": true, "query": "太古汇 · 天河城 广州", "id": 87}, {"name": "Dongshankou", "name_zh": "东山口", "category": "Shopping", "description": "A leafy old district of 1920s red-brick villas, now full of indie boutiques, cafés and stylish locals. Quieter and more relaxed than the big malls. Details and tips", "getting_there": "~25 min metro", "booking": "Free", "cost": "", "tags": ["Cafés", "Boutiques", "Stroll"], "yes": 0, "maybe": 4, "skip": 1, "lat": 23.12709, "lon": 113.29109, "src": "photon", "match": "东山口", "ok": true, "query": "东山口 广州", "id": 88}, {"name": "Qingping and Yide Road markets", "name_zh": "清平市场 · 一德路", "category": "Shopping", "description": "Wholesale streets of dried seafood, Chinese herbs, mushrooms and snacks. The place to buy gifts and New Year goodies to take home. Gifts Local life", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": [], "yes": 0, "maybe": 1, "skip": 4, "lat": 23.11549, "lon": 113.25211, "src": "photon", "match": "一德路", "ok": true, "query": "清平市场 · 一德路 广州", "id": 89}, {"name": "Fangcun Tea Market", "name_zh": "芳村茶叶市场", "category": "Shopping", "description": "One of China's biggest tea markets: hundreds of shops where you can taste pu'er, oolong and more before buying. Tea Gifts", "getting_there": "~25 min metro", "booking": "Free", "cost": "", "tags": [], "yes": 1, "maybe": 1, "skip": 3, "lat": 23.1065, "lon": 113.21786, "src": "nominatim", "match": "茶叶市场, 洞企石路, 石围塘, 石围塘街道, 荔湾区, 广州市, 广东省, 510140, 中国", "ok": true, "query": "芳村茶叶市场", "id": 90}, {"name": "Grandview Mall", "name_zh": "正佳广场", "category": "Shopping", "description": "A giant Tianhe mall with an indoor rainforest hall, aquarium, ice rink and snow world. A good rainy-day option with kids. Details and tips", "getting_there": "~20 min metro", "booking": "Extra tickets for attractions", "cost": "", "tags": ["Kids", "Rainy day"], "yes": 0, "maybe": 1, "skip": 4, "lat": 23.13464, "lon": 113.3216, "src": "photon", "match": "正佳广场", "ok": true, "query": "正佳广场 广州", "id": 91}, {"name": "Wholesale fashion markets", "name_zh": "十三行 · 白马服装市场", "category": "Shopping", "description": "Floors of cheap clothing at Shisanhang, Baima and APM near the railway station. Many sell single pieces; go in the morning. Details and tips", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": ["Bargains", "Fashion"], "yes": 5, "maybe": 0, "skip": 1, "lat": 23.142, "lon": 113.256, "src": "override", "match": "十三行 白马服装市场", "ok": true, "query": "十三行 · 白马服装市场 广州", "id": 92}, {"name": "Harmay beauty store", "name_zh": "HARMAY话梅", "category": "Shopping", "description": "'The Sephora of China': a warehouse-style beauty store full of mini-sized and sample products from big brands. Fun to browse and good for gifts. Details and tips", "getting_there": "~25 min, Wanlinghui mall", "booking": "Free", "cost": "", "tags": ["Beauty", "Gifts"], "yes": 0, "maybe": 3, "skip": 2, "lat": 23.129, "lon": 113.262, "src": "override", "match": "话梅 万菱汇", "ok": true, "query": "manual", "id": 93}, {"name": "Hualin jade street", "name_zh": "华林玉器街", "category": "Shopping", "description": "Rows of jade and antique stalls by the old Hualin Temple, near Shangxiajiu. Fun to browse; bargain hard and buy only what you love. Browse Bargain", "getting_there": "~30 min metro", "booking": "Free", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 5, "lat": 23.11786, "lon": 113.23963, "src": "photon", "match": "华林玉器大楼", "ok": true, "query": "华林玉器街 广州", "id": 94}, {"name": "Wanguo Outlets (sportswear deals)", "name_zh": "万国奥特莱斯", "category": "Shopping", "description": "A big discount outlet mall in Haizhu, close to your hotel. Nike and Adidas on B1 have the deepest cuts (Nike: extra 40% off 2 items; Adidas: 4 items 50% off), plus PUMA, FILA and Under Armour. 133 Jiangnan Dadao Zhong; Line 2 Jiangnanxi, Exit E. Daily 10am–10pm. Outlet Sportswear Near hotel", "getting_there": "~15 min taxi or Line 2 to Jiangnanxi (Haizhu)", "booking": "Walk in", "cost": "", "tags": [], "yes": 7, "maybe": 0, "skip": 0, "lat": 23.106, "lon": 113.317, "src": "override", "match": "万国奥特莱斯 江南西", "ok": true, "query": "万国奥特莱斯 广州", "id": 95}, {"name": "Pazhou MixC Mall (Baietan area)", "name_zh": "广州万象城 / 白鹅潭 (琶洲万象城)", "category": "Shopping", "description": "Guangzhou has no single 'Baietan MixC', so the best match is Pazhou MixC in Haizhu District, a large mall with international brands, family dining and kids' play areas. Baietan (White Swan Pond) is on the western Pearl River, so pair this with a riverside stroll or check the opening hours of the specific mall before you go. mall family-friendly dining", "getting_there": "~20 min metro/taxi", "booking": "Walk in", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 2, "lat": 23.098, "lon": 113.35, "src": "override", "match": "琶洲万象城", "ok": true, "id": 96}, {"name": "Conghua hot springs", "name_zh": "从化温泉", "category": "Spas", "description": "Soda hot springs in the hills north of the city. Resorts like Bishuiwan (30+ outdoor pools) or Dusit Devarana make a perfect winter day, or a one-night escape.", "getting_there": "~1 hr drive, 1.5 hr metro", "booking": "Book ahead (holiday rates)", "cost": "", "tags": ["Winter", "Day or overnight"], "yes": 0, "maybe": 0, "skip": 3, "lat": 23.56, "lon": 113.58, "src": "override", "match": "从化温泉", "ok": true, "id": 97}, {"name": "YOMA Space 24-hour spa", "name_zh": "YOMA Space 悠玛", "category": "Spas", "description": "A luxe 24-hour bathhouse in Haizhu: thermal pools, saunas, massage, cinema and gaming rooms, and an unlimited seafood buffet. Families stay for hours. Details and tips", "getting_there": "~15 min taxi, Pazhou (Haizhu)", "booking": "Book ahead", "cost": "", "tags": ["24 hours", "Near hotel", "Buffet"], "yes": 3, "maybe": 0, "skip": 3, "lat": 23.098, "lon": 113.35, "src": "override", "match": "YOMA 悠玛 琶洲", "ok": true, "query": "manual", "id": 98}, {"name": "No.9 Spa Club", "name_zh": "九号行馆", "category": "Spas", "description": "A popular, better-value 24-hour bathhouse by Guangzhou East station with hot and cold pools, saunas, a movie lounge, sleeping area and buffet plus late-night supper. Details and tips", "getting_there": "~25 min metro, Tianhe", "booking": "Arrive by 4pm on weekends", "cost": "", "tags": ["24 hours", "Buffet", "Value"], "yes": 0, "maybe": 1, "skip": 3, "lat": 23.145, "lon": 113.319, "src": "override", "match": "九号行馆 广州东站", "ok": true, "query": "九号行馆", "id": 99}, {"name": "云玥汐语 (天河北店)", "name_zh": "云玥汐语 (天河北店)", "category": "Spas", "description": "Yun Yue Xi Yu foot spa 云玥汐语 (天河北店) An upmarket foot massage and wellness spa in Tianhe North, with a calm, plush setting. Fruit and a light meal are included with treatments. Details and tips", "getting_there": "~30 min, Tianhe North", "booking": "Walk in or book ahead", "cost": "", "tags": ["Foot massage", "Tianhe"], "yes": 5, "maybe": 0, "skip": 1, "lat": 23.14404, "lon": 113.32169, "src": "photon", "match": "天河北路", "ok": true, "query": "云玥汐语 (天河北店) 广州", "id": 100}, {"name": "Osotto Nanmei spa, Haizhu", "name_zh": "南美奥索托", "category": "Spas", "description": "A 24-hour spa hotel on the Haizhu riverfront with sauna, steam rooms, reflexology and full-body massage. Close to your hotel for a late-night foot rub. Details and tips", "getting_there": "~15 min taxi, Haizhu riverfront", "booking": "Walk in", "cost": "", "tags": ["24 hours", "Near hotel", "Foot massage"], "yes": 1, "maybe": 0, "skip": 4, "lat": 23.094, "lon": 113.31, "src": "override", "match": "南美奥索托 海珠", "ok": true, "query": "manual", "id": 101}, {"name": "Foshan Ancestral Temple", "name_zh": "佛山祖庙", "category": "Day trips", "description": "Your must-do. A Song-dynasty temple complex with ornate ceramic roof ridges, plus free kung fu and lion dance shows in the courtyard (check show times). Includes halls for Wong Fei-hung and Ip Man. Details and tips", "getting_there": "~1 hr on the Guangfo metro", "booking": "Walk in (~¥20)", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 0, "lat": 23.03163, "lon": 113.10809, "src": "photon", "match": "佛山祖庙", "ok": true, "query": "佛山祖庙", "id": 102}, {"name": "Lingnan Tiandi", "name_zh": "岭南天地", "category": "Day trips", "description": "Restored Foshan grey-brick lanes beside the Ancestral Temple, now full of cafés, desserts, shops and evening lights. Good for lunch and dessert.", "getting_there": "Next to Zumiao, Foshan", "booking": "Free", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 0, "lat": 23.0245, "lon": 113.1219, "src": "override", "match": "岭南天地 佛山", "ok": true, "query": "岭南天地 广州", "id": 103}, {"name": "Nanfeng Ancient Kiln, Shiwan", "name_zh": "南风古灶", "category": "Day trips", "description": "A 500-year-old dragon kiln still firing pottery, in Shiwan's ceramics town. Try a pottery class, great for kids. Details and tips", "getting_there": "Foshan, ~20 min from Zumiao", "booking": "Walk in", "cost": "", "tags": ["Hands-on", "Ceramics"], "yes": 0, "maybe": 3, "skip": 2, "lat": 23.003, "lon": 113.108, "src": "override", "match": "南风古灶 石湾", "ok": true, "query": "南风古灶", "id": 104}, {"name": "Shunde food trip and Qinghui Garden", "name_zh": "顺德 · 清晖园", "category": "Day trips", "description": "Shunde, a UNESCO City of Gastronomy, is the home of double-skin milk and fish dishes. Qinghui Garden is a beautiful classical garden in the centre. Foodie Garden", "getting_there": "~1 hr by train or car", "booking": "Walk in", "cost": "", "tags": [], "yes": 0, "maybe": 0, "skip": 5, "lat": 22.83839, "lon": 113.24983, "src": "photon", "match": "清晖园", "ok": true, "query": "顺德 · 清晖园 广州", "id": 105}, {"name": "Liang's Garden, Foshan", "name_zh": "梁园", "category": "Day trips", "description": "Another of the four great Lingnan gardens, with rock gardens and calligraphy halls. Easy to add on to the Foshan day. Garden Add-on", "getting_there": "Foshan, ~10 min from Zumiao", "booking": "Walk in", "cost": "", "tags": [], "yes": 0, "maybe": 3, "skip": 2, "lat": 23.017, "lon": 113.12, "src": "override", "match": "梁园 佛山", "ok": true, "query": "梁园 广州", "id": 106}, {"name": "Kaiping Diaolou", "name_zh": "开平碉楼", "category": "Day trips", "description": "UNESCO-listed fortified towers mixing Chinese and Western styles, among rice fields. A long day; best with a private car for two families. UNESCO Long day", "getting_there": "~2 hr by car", "booking": "Tour or car hire", "cost": "", "tags": [], "yes": 0, "maybe": 1, "skip": 4, "lat": 22.376, "lon": 112.73, "src": "override", "match": "开平碉楼", "ok": true, "query": "开平碉楼", "id": 107}, {"name": "Gulong Gorge glass skywalk, Qingyuan", "name_zh": "清远古龙峡", "category": "Day trips", "description": "A mountain gorge with a glass Cloud Sky Walk over the valley, plus nearby caves. A long but dramatic day for thrill-seekers. Details and tips", "getting_there": "~1.5–2 hr by car", "booking": "Tour or car hire", "cost": "", "tags": ["Views", "Long day"], "yes": 5, "maybe": 1, "skip": 1, "lat": 23.74, "lon": 113.02, "src": "override", "match": "清远古龙峡", "ok": true, "query": "清远古龙峡", "id": 108}, {"name": "Yingde caves and peak forest", "name_zh": "英德洞天仙境 · 英西峰林", "category": "Day trips", "description": "A karst cave with an underground river you cross by LED-lit boat, set in the Yingxi peak forest of limestone hills. Long day; pairs with Gulong Gorge only if you stay overnight. Details and tips", "getting_there": "~2 hr by car", "booking": "Car hire or train + taxi", "cost": "", "tags": ["Caves", "Scenery", "Long day"], "yes": 7, "maybe": 0, "skip": 0, "lat": 24.2, "lon": 113.38, "src": "override", "match": "英西峰林 英德", "ok": true, "query": "manual", "id": 109}, {"name": "Nansha Tin Hau Temple", "name_zh": "南沙天后宫", "category": "Day trips", "description": "A grand seaside temple to the sea goddess on a hill in Nansha, with an easy hike to a pagoda and views over the Pearl River estuary. Details and tips", "getting_there": "~1.5 hr", "booking": "Walk in", "cost": "", "tags": ["Temple", "Views"], "yes": 0, "maybe": 1, "skip": 4, "lat": 22.816, "lon": 113.623, "src": "override", "match": "南沙天后宫", "ok": true, "query": "南沙天后宫 广州", "id": 110}, {"name": "Shawan Ancient Town", "name_zh": "沙湾古镇", "category": "Day trips", "description": "An 800-year-old Lingnan town of oyster-shell walls, temples and lanes, famous for its double-skin milk. Pairs with Baomo Garden for a half day. Details and tips", "getting_there": "~1 hr (Panyu)", "booking": "Walk in", "cost": "", "tags": ["Old town", "Dessert", "Half day"], "yes": 0, "maybe": 2, "skip": 3, "lat": 22.933, "lon": 113.336, "src": "override", "match": "沙湾古镇 番禺", "ok": true, "query": "沙湾古镇 广州", "id": 111}];</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ========================= CONFIG ========================= */
+const GMAP_KEY = "" || (localStorage.getItem('gmap_key')||'') || new URLSearchParams(location.search).get('key') || '';
+const CATEGORIES = ["Sights","Parks and mountains","Activities and shows","Food","Shopping","Spas","Day trips"];
+const CAT_COLOR = {"Sights":"#4f9dff","Parks and mountains":"#34c759","Activities and shows":"#ff9f0a","Food":"#ff4d6d","Shopping":"#bf5af2","Spas":"#64d2ff","Day trips":"#ffd60a","Base":"#ffffff"};
+const CAT_EMOJI = {"Sights":"🏛️","Parks and mountains":"🌳","Activities and shows":"🎢","Food":"🍜","Shopping":"🛍️","Spas":"💆","Day trips":"🚄","Base":"🏨"};
+const MODE_LABEL = {DRIVING:"🚗 Driving",TRANSIT:"🚇 Transit",WALKING:"🚶 Walking",BICYCLING:"🚲 Bicycling"};
+const OSRM = {
+  DRIVING:"https://router.project-osrm.org/route/v1/driving/",
+  WALKING:"https://routing.openstreetmap.de/routed-foot/route/v1/foot/",
+  BICYCLING:"https://routing.openstreetmap.de/routed-bike/route/v1/bike/"
+};
+
+/* add hotel base point */
+const HOTEL = {id:"base",name:"Your Hotel (Haizhu)",name_zh:"您的酒店 · 海珠",category:"Base",
+  description:"Your group's hotel base in Haizhu, steps from Canton Tower — the start point for the trip.",
+  getting_there:"Base of the trip",booking:"",cost:"",tags:["Base","Near Canton Tower"],yes:0,maybe:0,skip:0,
+  lat:23.1066,lon:113.3245,src:"manual",match:"Canton Tower area, Haizhu",ok:true};
+PLACES.unshift(HOTEL);
+
+const byId = id => PLACES.find(p=>p.id===id);
+const has = p => p && p.lat!=null;
+
+/* ========================= STATE ========================= */
+const state = {
+  mode:"DRIVING", map:null, provider:null, markers:{}, routes:[], 
+  catFilter:new Set(CATEGORIES), selFrom:null, selTo:null, 
+  highlightIds:[], playing:false, dark:true, search:""
+};
+
+/* Curated highlight route: must-dos + top-voted, geographically grouped */
+function nameId(nm){const p=PLACES.find(x=>x.name.toLowerCase()===nm.toLowerCase());return p?p.id:null;}
+const HIGHLIGHT_NAMES = [
+  "Your Hotel (Haizhu)","Canton Tower","Huacheng Square skyline walk","Guangdong Museum and Opera House",
+  "Ersha Island riverside","Sacred Heart Cathedral","Chen Clan Ancestral Hall","Lychee Bay canal and Yongqing Fang",
+  "Shamian Island","Baiyun Mountain","Beijing Road Pedestrian Street","Tao Tao Ju",
+  "Foshan Ancestral Temple","Lingnan Tiandi"
+];
+state.highlightIds = HIGHLIGHT_NAMES.map(nameId).filter(x=>x!=null);
+
+/* ========================= UTIL ========================= */
+const $ = s=>document.querySelector(s);
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600)}
+function fmtDist(m){return m>=1000?(m/1000).toFixed(1)+" km":Math.round(m)+" m"}
+function fmtDur(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h?h+"h "+m+"m":m+"m"}
+function gmapLink(o,d,mode){
+  const q=s=>encodeURIComponent((s.name_zh?s.name_zh+" ":"")+s.name);
+  const tm={DRIVING:"driving",TRANSIT:"transit",WALKING:"walking",BICYCLING:"bicycling"}[mode]||"driving";
+  return `https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${d.lat},${d.lon}&travelmode=${tm}`;
+}
+function gmapPlaceLink(p){return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;}
+
+/* ========================= MAP ABSTRACTION ========================= */
+const MapApi = {
+  leaflet:{
+    init(){
+      const L=window.L;
+      state.map=L.map('map',{zoomControl:true,attributionControl:true}).setView([23.12,113.27],11);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(state.map);
+      if(state.dark) document.getElementById('map').classList.add('dark');
+      state.map.on('click',()=>{closeInfo();clearRouteSelection()});
+      this.layer=L.layerGroup().addTo(state.map);
+    },
+    addMarker(p){
+      const L=window.L; const c=CAT_COLOR[p.category]||"#888";
+      const num = state.highlightIds.includes(p.id)?(state.highlightIds.indexOf(p.id)+1):'';
+      const html=`<div class="pin" style="background:${c}"><span>${num||CAT_EMOJI[p.category]||'•'}</span></div>`;
+      const ic=L.divIcon({className:'',html,iconSize:[24,24],iconAnchor:[12,24]});
+      const m=L.marker([p.lat,p.lon],{icon:ic}).addTo(this.layer);
+      m.on('click',(e)=>{L.DomEvent.stopPropagation(e);openInfo(p);state.map.panTo([p.lat,p.lon],{animate:true})});
+      state.markers[p.id]=m;
+    },
+    removeMarkers(){this.layer&&this.layer.clearLayers();state.markers={}},
+    drawRoute(coords,color,animate){
+      const L=window.L;
+      const latlngs=coords.map(c=>[c[1],c[0]]);
+      const pl=L.polyline(latlngs,{color:color||'#6c8cff',weight:5,opacity:.9,lineCap:'round'}).addTo(this.layer);
+      if(animate){
+        let t=0; const len=latlngs.length;
+        const iv=setInterval(()=>{t=Math.min(len,t+Math.max(1,Math.floor(len/80)));
+          pl.setLatLngs(latlngs.slice(0,t)); if(t>=len)clearInterval(iv);},16);
+      }
+      state.routes.push(pl); return pl;
+    },
+    clearRoutes(){state.routes.forEach(r=>this.layer&&this.layer.removeLayer(r));state.routes=[]},
+    fit(ids){const L=window.L;const ll=ids.map(i=>{const p=byId(i);return has(p)?[p.lat,p.lon]:null}).filter(Boolean);
+      if(ll.length===1)state.map.setView(ll[0],13);else if(ll.length>1)state.map.fitBounds(L.latLngBounds(ll),{padding:[60,60]})},
+    panTo(lat,lon){state.map.panTo([lat,lon],{animate:true})},
+    setTiles(dark){state.dark=dark;document.getElementById('map').classList.toggle('dark',dark)},
+    openExternal(o,d,mode){window.open(gmapLink(o,d,mode),'_blank')}
+  },
+  google:{
+    init(){
+      state.map=new google.maps.Map(document.getElementById('map'),{
+        center:{lat:23.12,lng:113.27},zoom:11,
+        mapTypeId:google.maps.MapTypeId.ROADMAP,
+        styles:state.dark?DARK_GMAP:LIGHT_GMAP,
+        mapTypeControl:false,streetViewControl:false,fullscreenControl:false
+      });
+      state.dirs=new google.maps.DirectionsService();
+      state.map.addListener('click',()=>{closeInfo();clearRouteSelection()});
+    },
+    addMarker(p){
+      const c=CAT_COLOR[p.category]||"#888";
+      const num=state.highlightIds.includes(p.id)?(state.highlightIds.indexOf(p.id)+1):'';
+      const label=num||CAT_EMOJI[p.category]||'•';
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 30 38"><path d="M15 0C7 0 1 6 1 14c0 10 14 24 14 24s14-14 14-24C29 6 23 0 15 0z" fill="${c}" stroke="white" stroke-width="2"/><text x="15" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="white">${label}</text></svg>`;
+      const icon={url:'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))),scaledSize:new google.maps.Size(30,38),anchor:new google.maps.Point(15,38)};
+      const m=new google.maps.Marker({position:{lat:p.lat,lng:p.lon},map:state.map,icon});
+      m.addListener('click',()=>{openInfo(p);state.map.panTo({lat:p.lat,lng:p.lon})});
+      state.markers[p.id]=m;
+    },
+    removeMarkers(){Object.values(state.markers).forEach(m=>m.setMap(null));state.markers={}},
+    drawRoute(coords,color,animate){
+      const path=coords.map(c=>({lat:c[1],lng:c[0]}));
+      const pl=new google.maps.Polyline({path,strokeColor:color||'#6c8cff',strokeWeight:5,strokeOpacity:.9,map:state.map});
+      if(animate){let i=0;const n=path.length;const iv=setInterval(()=>{i=Math.min(n,i+Math.max(1,Math.floor(n/80)));pl.setPath(path.slice(0,i));if(i>=n)clearInterval(iv);},16);}
+      state.routes.push(pl);return pl;
+    },
+    clearRoutes(){state.routes.forEach(r=>r.setMap(null));state.routes=[]},
+    fit(ids){const b=new google.maps.LatLngBounds();let c=0;ids.forEach(i=>{const p=byId(i);if(has(p)){b.extend({lat:p.lat,lng:p.lon});c++}});
+      if(c===1)state.map.setZoom(13);else if(c>1)state.map.fitBounds(b,{top:60,bottom:60,left:400,right:60});},
+    panTo(lat,lon){state.map.panTo({lat,lng})},
+    setTiles(dark){state.map.setOptions({styles:dark?DARK_GMAP:LIGHT_GMAP})},
+    openExternal(o,d,mode){window.open(gmapLink(o,d,mode),'_blank')}
+  }
+};
+
+const DARK_GMAP=[{"elementType":"geometry","stylers":[{"color":"#0f1220"}]},{"elementType":"labels.text.fill","stylers":[{"color":"#9aa0c3"}]},{"elementType":"labels.text.stroke","stylers":[{"color":"#0f1220"}]},{"featureType":"road","elementType":"geometry","stylers":[{"color":"#262a45"}]},{"featureType":"road","elementType":"labels.text.fill","stylers":[{"color":"#cfd3ee"}]},{"featureType":"water","elementType":"geometry","stylers":[{"color":"#1a2744"}]},{"featureType":"poi","stylers":[{"visibility":"off"}]},{"featureType":"transit","stylers":[{"visibility":"simplified"}]}];
+const LIGHT_GMAP=[{"featureType":"poi","stylers":[{"visibility":"off"}]}];
+
+/* ========================= ROUTING ========================= */
+async function routeBetween(o,d,mode){
+  if(!has(o)||!has(d))return null;
+  if(state.provider==='google' && window.google){
+    return new Promise(resolve=>{
+      state.dirs.route({origin:{lat:o.lat,lng:o.lon},destination:{lat:d.lat,lng:d.lon},travelMode:google.maps.TravelMode[mode]},
+      (res,status)=>{
+        if(status==='OK'&&res.routes[0]){const leg=res.routes[0].legs[0];
+          const pts=google.maps.geometry.encoding.decodePath(res.routes[0].overview_polyline)||[];
+          resolve({duration:leg.duration.value,distance:leg.distance.value,coords:pts.map(p=>[p.lng(),p.lat()]),mode,via:res.routes[0].summary||''});
+        }else resolve({error:status,mode});
+      });
+    });
+  }
+  // OSRM for drive/walk/bike; transit falls back to a Google deep-link estimate
+  if(mode==='TRANSIT'){
+    // rough straight-line estimate + real via deep link
+    const dist=haversine(o,d);const dur=Math.round(dist/0.012); // ~12 m/s avg transit
+    return {duration:dur,distance:Math.round(dist*1000),coords:[[o.lon,o.lat],[d.lon,d.lat]],mode,estimate:true};
+  }
+  const url=OSRM[mode]+`${o.lon},${o.lat};${d.lon},${d.lat}?overview=full&geometries=geojson`;
+  try{
+    const r=await fetch(url);const j=await r.json();
+    if(j.code!=='Ok'||!j.routes[0])return {error:'no-route',mode};
+    const rt=j.routes[0];const coords=rt.geometry.coordinates;
+    return {duration:rt.duration,distance:rt.distance,coords,mode};
+  }catch(e){return {error:String(e),mode}}
+}
+function haversine(a,b){const R=6371;const dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;
+  const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+
+/* ========================= RENDER: markers & filters ========================= */
+function visiblePlaces(){
+  const s=state.search.trim().toLowerCase();
+  return PLACES.filter(p=>has(p)&&state.catFilter.has(p.category)&&
+    (!s||p.name.toLowerCase().includes(s)||(p.name_zh||'').includes(s)||(p.description||'').toLowerCase().includes(s)));
+}
+function renderMarkers(){
+  state.providerObj.removeMarkers();
+  visiblePlaces().forEach(p=>state.providerObj.addMarker(p));
+}
+
+/* ========================= INFO CARD ========================= */
+function openInfo(p){
+  const c=CAT_COLOR[p.category]||"#888";
+  const html=`
+    <div style="display:inline-block;background:${c}22;color:${c};padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;margin-bottom:6px">${CAT_EMOJI[p.category]} ${p.category}</div>
+    <h2>${p.name}</h2>
+    <div class="zh">${p.name_zh||''}</div>
+    <div class="desc">${p.description||''}</div>
+    ${p.getting_there?`<div class="kv"><b>Getting there:</b> ${p.getting_there}</div>`:''}
+    ${p.booking?`<div class="kv"><b>Booking:</b> ${p.booking}</div>`:''}
+    ${p.cost?`<div class="kv"><b>Cost:</b> ${p.cost}</div>`:''}
+    ${(p.tags&&p.tags.length)?`<div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
+    ${p.yes?`<div class="kv" style="margin-top:8px">👍 <b>${p.yes}</b> in your group want to go${p.maybe?` · ${p.maybe} maybe`:''}</div>`:''}
+    <div class="actions">
+      <button class="btn primary" onclick="setFrom('${p.id}')">From here</button>
+      <button class="btn" onclick="setTo('${p.id}')">To here</button>
+      <a class="btn ghost" href="${gmapPlaceLink(p)}" target="_blank">Open in Maps ↗</a>
+    </div>`;
+  $("#infoBody").innerHTML=html;$("#infoCard").classList.add('open');
+}
+function closeInfo(){$("#infoCard").classList.remove('open')}
+function setFrom(id){state.selFrom=id;$("#fromSel").value=id;if(state.selTo)computeRoute();switchTab('route');toast('Origin set')}
+function setTo(id){state.selTo=id;$("#toSel").value=id;if(state.selFrom)computeRoute();switchTab('route');toast('Destination set')}
+function clearRouteSelection(){$("#infoCard").classList.remove('open')}
+
+/* ========================= ROUTE TAB ========================= */
+function fillRouteSelects(){
+  const opts=PLACES.filter(has).map(p=>`<option value="${p.id}">${CAT_EMOJI[p.category]} ${p.name}${p.name_zh?' · '+p.name_zh:''}</option>`).join('');
+  $("#fromSel").innerHTML=`<option value="">— from —</option>`+opts;
+  $("#toSel").innerHTML=`<option value="">— to —</option>`+opts;
+  $("#fromSel").onchange=e=>{state.selFrom=e.target.value;if(state.selTo)computeRoute()};
+  $("#toSel").onchange=e=>{state.selTo=e.target.value;if(state.selFrom)computeRoute()};
+}
+async function computeRoute(){
+  const o=byId(state.selFrom),d=byId(state.selTo);
+  if(!has(o)||!has(d)||o.id===d.id){$("#routeResults").innerHTML='<p style="color:var(--muted);font-size:12px">Pick two different places.</p>';return}
+  const modes=["DRIVING","TRANSIT","WALKING","BICYCLING"];
+  $("#routeResults").innerHTML='<p style="color:var(--muted);font-size:12px">Routing…</p>';
+  const results=await Promise.all(modes.map(m=>routeBetween(o,d,m)));
+  state.providerObj.clearRoutes();
+  let bestIdx=0,best=Infinity;
+  results.forEach((r,i)=>{if(r&&!r.error&&r.duration<best){best=r.duration;bestIdx=i}});
+  // draw the currently-selected mode
+  const cur=results[modes.indexOf(state.mode)];
+  if(cur&&!cur.error&&cur.coords){
+    state.providerObj.drawRoute(cur.coords,CAT_COLOR.Food,false);
+    state.providerObj.fit([o.id,d.id]);
+  }else if(cur&&cur.error){
+    toast('No route found for '+MODE_LABEL[state.mode]);
+  }
+  $("#routeResults").innerHTML=results.map((r,i)=>{
+    if(!r||r.error)return `<div class="mode-result"><div class="top"><span class="ic">${MODE_LABEL[modes[i]].split(' ')[0]}</span><span class="d" style="color:var(--muted)">—</span></div><div class="sub">${MODE_LABEL[modes[i]].split(' ')[1]} · unavailable${state.provider!=='google'&&modes[i]==='TRANSIT'?' (estimate)':''}</div></div>`;
+    return `<div class="mode-result ${i===bestIdx?'best':''}" onclick="window.open('${gmapLink(o,d,modes[i])}','_blank')">
+      <div class="top"><span class="ic">${MODE_LABEL[modes[i]]}</span><span class="d">${fmtDur(r.duration)}</span></div>
+      <div class="sub">${fmtDist(r.distance)}${r.via?' · '+r.via:''}${r.estimate?' (estimate)':''} · tap for Google Maps ↗</div></div>`;
+  }).join('')+`<div style="display:flex;gap:7px;margin-top:6px"><a class="btn primary" style="flex:1;justify-content:center" href="${gmapLink(o,d,state.mode)}" target="_blank">Navigate in Google Maps ↗</a></div>`;
+}
+
+/* ========================= HIGHLIGHTS / ITINERARY ========================= */
+function renderItinerary(){
+  const ids=state.highlightIds;
+  const legs=[];let totalD=0,totalT=0;
+  for(let i=0;i<ids.length-1;i++){legs.push([byId(ids[i]),byId(ids[i+1])])}
+  let html=`<div class="summary"><h3>✨ Highlight route</h3><p style="color:var(--muted);font-size:12px;margin:0 0 8px">A curated loop of the group's most-voted spots & must-dos. Tap a leg to route it, or hit <b>Play</b> to watch it draw.</p>
+    <div class="stats"><div class="stat"><div class="v">${ids.length}</div><div class="l">Stops</div></div>
+    <div class="stat"><div class="v" id="sumDur">…</div><div class="l">Total drive</div></div>
+    <div class="stat"><div class="v" id="sumDist">…</div><div class="l">Distance</div></div></div></div>`;
+  html+=legs.map((leg,i)=>`<div class="leg" data-i="${i}">
+    <div class="n">${i+1}</div><div class="mid"><div class="leg-nm">${leg[0].name} → ${leg[1].name}</div>
+    <div class="leg-sub" id="legsub-${i}">calculating…</div></div><div class="dur" id="legdur-${i}">…</div></div>`).join('');
+  $("#tab-itin").innerHTML=html;
+  document.querySelectorAll('.leg').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;playLeg(i)});
+  // compute legs async for driving summary
+  (async()=>{let d=0,t=0;
+    for(let i=0;i<legs.length;i++){const r=await routeBetween(legs[i][0],legs[i][1],'DRIVING');
+      if(r&&!r.error){d+=r.distance;t+=r.duration;const sub=document.getElementById('legsub-'+i),dur=document.getElementById('legdur-'+i);
+        if(sub)sub.textContent=fmtDist(r.distance);if(dur)dur.textContent=fmtDur(r.duration);}}
+    const sd=document.getElementById('sumDur'),sdis=document.getElementById('sumDist');
+    if(sd)sd.textContent=fmtDur(t);if(sdis)sdis.textContent=fmtDist(d);
+  })();
+}
+async function playLeg(i){
+  const ids=state.highlightIds;const o=byId(ids[i]),d=byId(ids[i+1]);if(!has(o)||!has(d))return;
+  state.providerObj.clearRoutes();
+  const r=await routeBetween(o,d,state.mode);
+  if(r&&!r.error&&r.coords){state.providerObj.drawRoute(r.coords,'#6c8cff',true);state.providerObj.fit([o.id,d.id])}
+  openInfo(d);
+}
+async function playAll(){
+  if(state.playing)return;state.playing=true;
+  const btn=$("#playBtn");btn.textContent="⏳ Playing…";btn.disabled=true;
+  const ids=state.highlightIds;state.providerObj.clearRoutes();state.providerObj.fit(ids);
+  for(let i=0;i<ids.length-1;i++){
+    const o=byId(ids[i]),d=byId(ids[i+1]);if(!has(o)||!has(d))continue;
+    const r=await routeBetween(o,d,state.mode);
+    if(r&&!r.error&&r.coords)state.providerObj.drawRoute(r.coords,CAT_COLOR.Food,true);
+    openInfo(d);await new Promise(r=>setTimeout(r,900));
+  }
+  state.playing=false;btn.textContent="▶ Play route";btn.disabled=false;
+  toast('Route complete 🎉');
+}
+
+/* ========================= PLACES TAB ========================= */
+function renderPlaces(){
+  const s=state.search.trim().toLowerCase();
+  const list=visiblePlaces();
+  let html='';
+  CATEGORIES.forEach(cat=>{
+    const items=list.filter(p=>p.category===cat);
+    if(!items.length)return;
+    html+=`<div class="group-h"><i style="background:${CAT_COLOR[cat]}"></i>${CAT_EMOJI[cat]} ${cat} · ${items.length}</div>`;
+    items.sort((a,b)=>b.yes-a.yes).forEach(p=>{
+      html+=`<div class="card" data-id="${p.id}">
+        <div class="nm"><span>${p.name}</span>${p.yes?`<span class="yes">👍${p.yes}</span>`:''}</div>
+        <div class="zh">${p.name_zh||''}</div>
+        <div class="meta"><span>📍 ${p.getting_there||''}</span></div>
+        <div class="row"><button class="mini" onclick="event.stopPropagation();setFrom('${p.id}')">From</button>
+        <button class="mini" onclick="event.stopPropagation();setTo('${p.id}')">To</button></div></div>`;
+    });
+  });
+  $("#tab-places").innerHTML=html||'<p style="color:var(--muted);font-size:12px;padding:20px">No matches.</p>';
+  document.querySelectorAll('#tab-places .card').forEach(c=>c.onclick=()=>{
+    const p=byId(c.dataset.id);openInfo(p);state.providerObj.panTo(p.lat,p.lon);
+  });
+}
+
+/* ========================= TABS / UI ========================= */
+function switchTab(name){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  ['itin','places','route'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
+  $("#sidebar").classList.remove('open');
+}
+function renderLegend(){
+  $("#legend").innerHTML=CATEGORIES.map(c=>`<div class="i"><span class="sw" style="background:${CAT_COLOR[c]}"></span>${CAT_EMOJI[c]} ${c}</div>`).join('')
+    +`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)">Filters:</div>`
+    +CATEGORIES.map(c=>`<label class="i" style="cursor:pointer"><input type="checkbox" ${state.catFilter.has(c)?'checked':''} data-cat="${c}" style="accent-color:${CAT_COLOR[c]}"> ${c}</label>`).join('');
+  $("#legend").querySelectorAll('input[data-cat]').forEach(cb=>cb.onchange=()=>{
+    const c=cb.dataset.cat;cb.checked?state.catFilter.add(c):state.catFilter.delete(c);
+    renderMarkers();renderPlaces();
+  });
+}
+
+/* ========================= KEY / SETTINGS ========================= */
+function openKeyModal(){$("#keyModal").classList.add('open');$("#keyInput").value=GMAP_KEY||''}
+function closeKeyModal(){$("#keyModal").classList.remove('open')}
+function saveKey(){const v=$("#keyInput").value.trim();if(v){localStorage.setItem('gmap_key',v);location.search=location.search?location.search+'&key='+v:'?key='+v;location.reload()}else closeKeyModal()}
+$("#keyBtn").onclick=openKeyModal;
+$("#keyModal").onclick=e=>{if(e.target.id==='keyModal')closeKeyModal()};
+
+/* ========================= INIT ========================= */
+function loadGoogle(key){
+  return new Promise((resolve,reject)=>{
+    window.__gmapOk=()=>{resolve(true)};
+    window.__gmapErr=()=>{reject()};
+    const s=document.createElement('script');
+    s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places,geometry&callback=__gmapOk&loading=async`;
+    s.onerror=()=>reject();
+    s.onload=()=>{}; // callback resolves
+    document.head.appendChild(s);
+  });
+}
+async function init(){
+  let provider='leaflet';
+  if(GMAP_KEY){try{await loadGoogle(GMAP_KEY);provider='google'}catch(e){console.warn('Google Maps failed, falling back to OSM',e);provider='leaflet'}}
+  state.provider=provider;
+  state.providerObj=MapApi[provider];
+  state.providerObj.init();
+  renderMarkers();renderLegend();renderItinerary();renderPlaces();fillRouteSelects();
+  state.providerObj.fit(state.highlightIds);
+  // banner
+  const b=$("#banner");
+  if(provider==='google'){b.innerHTML='🗺️ <b>Google Maps</b> live · transit & directions on map. <a href="#" onclick="openKeyModal();return false" style="color:var(--accent)">Change key</a>'}
+  else{b.innerHTML='🗺️ Map powered by OpenStreetMap (no key needed). <a href="#" onclick="openKeyModal();return false" style="color:var(--accent)">Add a Google key</a> for the real Google basemap + live transit times.'}
+  setTimeout(()=>playAll(),600);
+}
+/* events */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.querySelectorAll('#modeSwitch button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#modeSwitch button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.mode=b.dataset.mode;
+  if(state.selFrom&&state.selTo)computeRoute();
+});
+$("#search").oninput=e=>{state.search=e.target.value;renderMarkers();renderPlaces()};
+$("#playBtn").onclick=playAll;
+$("#menuBtn").onclick=()=>$("#sidebar").classList.toggle('open');
+$("#themeBtn").onclick=()=>{state.dark=!state.dark;state.providerObj.setTiles(state.dark);$("#themeBtn").textContent=state.dark?'🌙':'☀️'};
+
+/* boot */
+init().catch(e=>{console.error(e);toast('Map failed to load')});
+</script>
+</body>
+</html>
