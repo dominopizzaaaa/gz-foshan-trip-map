@@ -189,25 +189,49 @@
 .venue-show small {
   color: var(--muted);
 }
-.stay-photo {
+/* The photo sits over the Amap link; if it fails, the same frame stays usable. */
+.stay-card-media {
   position: relative;
-  margin: 0 0 1.2rem;
-  border-radius: 0.85rem;
+  align-self: stretch;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 0.35rem;
   overflow: hidden;
-  background: var(--paper);
+  border-radius: 0.55rem;
+  background: var(--mint);
 }
-.stay-photo img {
+.stay-card-art,
+.stay-card-photo {
+  position: absolute;
+  inset: 0;
+}
+.stay-card-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--teal);
+}
+.stay-card-photo {
+  background: var(--mint);
+}
+.stay-card-photo img {
   display: block;
   width: 100%;
-  height: clamp(9rem, 24vw, 17rem);
+  height: 100%;
   object-fit: cover;
 }
-.stay-photo figcaption {
+.stay-photo-credit {
   position: absolute;
-  inset: auto 0.6rem 0.6rem auto;
-  padding: 0.25rem 0.55rem;
+  inset: auto 0.5rem 0.5rem auto;
+  padding: 0.24rem 0.5rem;
   border-radius: 0.3rem;
   background: var(--white);
   color: var(--ink);
   font-size: 0.7rem;
+}
+.stay-card-media a:focus-visible {
+  z-index: 1;
+  outline-offset: -4px;
 }

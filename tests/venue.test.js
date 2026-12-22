@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { DAYS, conciseNote } from "../data/journey.js";
 import { VENUE_HOURS } from "../data/venue-hours.js";
 import { getPlace } from "../src/common.js";
@@ -29,32 +28,33 @@ test("Zumiao performance times and source are available in the guide and offline
   assert.equal(templeShow(getPlace(104)), "");
 });
 
-test("nearby tabs show distinct labelled photos and more than one spa with operator links", () => {
-  for (const [filter, suffix] of [
-    ["food", "food"],
-    ["massage", "spa"],
+test("nearby venue cards each have an exact photo or a shop-specific photo search", () => {
+  for (const [filter, count, photoCount] of [
+    ["food", 5, 1],
+    ["massage", 4, 3],
   ]) {
-    const f = `assets/photos/near-${suffix}.jpg`;
     const html = nearHotelView(filter);
-    assert.ok(html.includes(f));
-    assert.match(html, /illustrative photo/);
-    assert.deepEqual(
-      readFileSync(new URL(`../${f}`, import.meta.url)).subarray(0, 3),
-      Buffer.from([255, 216, 255]),
-    );
-    assert.doesNotMatch(
-      html,
-      /From the group’s place list|A reset after a long day/,
-    );
+    const cards = [
+      ...html.matchAll(/<article class="stay-pick">(.*?)<\/article>/gs),
+    ];
+    assert.equal(cards.length, count);
+    assert.doesNotMatch(html, /illustrative photo|near-(food|spa)\.jpg/);
+    const images = [];
+    const searches = [];
+    for (const [, card] of cards) {
+      assert.match(card, /<figure class="stay-card-media">/);
+      assert.match(card, /aria-label="Find photos of .* in Amap"/);
+      searches.push(card.match(/class="stay-card-art" href="([^"]+)"/)[1]);
+      if (card.includes("<img")) {
+        images.push(card.match(/<img src="([^"]+)"/)[1]);
+        assert.match(card, /Photo source ↗/);
+        assert.match(card, /loading="lazy"/);
+      } else assert.doesNotMatch(card, /Photo source ↗/);
+    }
+    assert.equal(new Set(searches).size, count);
+    assert.equal(images.length, photoCount);
+    assert.equal(new Set(images).size, photoCount);
   }
-  const spas = nearHotelView("massage");
-  for (const name of [
-    "Chuan Spa",
-    "The Ritz-Carlton Spa",
-    "The Spa · Mandarin Oriental",
-  ])
-    assert.ok(spas.includes(name));
-  assert.equal((spas.match(/Official spa/g) || []).length, 3);
 });
 
 test("old boilerplate is hidden on existing saved plans without hiding user-authored notes", () => {

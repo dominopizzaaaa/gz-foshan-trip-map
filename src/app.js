@@ -231,6 +231,18 @@ function route(force = false, first = false) {
   if (p === "hotel") kit.action("trip-info");
   document.title = `${page === "home" ? "Guangzhou & Foshan" : nav.find(([id]) => id === page)[1] + " · Guangzhou & Foshan"} — Lingnan Atlas`;
 }
+// Image errors do not bubble; capture lets lazy-loaded venue photos fall back
+// to the shop's Amap listing without inline scripts or another network request.
+document.addEventListener(
+  "error",
+  ({ target }) => {
+    if (target instanceof HTMLImageElement) {
+      const photo = target.closest(".stay-card-photo");
+      if (photo) photo.hidden = true;
+    }
+  },
+  true,
+);
 document.addEventListener("click", async (event) => {
   const t = event.target.closest('[data-action],a[href^="#"]');
   if (!t || event.defaultPrevented) return;

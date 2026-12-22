@@ -149,6 +149,6 @@ All image files in this directory are local WebP derivatives of the individual W
 - License for the original and these derivatives: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Local files: `liangGarden-420.webp`, `liangGarden-960.webp`.
 
-### Near hotel category illustrations
+### Near hotel venue photos
 
-- [Dim sum photo](https://images.unsplash.com/photo-1563245372-f21724e3856d) and [massage photo](https://images.unsplash.com/photo-1544161515-4ab6ce6db874), resized under the [Unsplash License](https://unsplash.com/license). These are illustrative, not photos of the listed venues.
+The nearby cards link directly to the operator-hosted photos and credit the corresponding galleries: [Ming Court](https://www.langhamhotels.com/en/the-langham/guangzhou/dine/ming-court/), [Langham Place wellness](https://www.langhamhotels.com/en/the-langham/guangzhou/wellness/chuan-spa/), [The Ritz-Carlton Guangzhou](https://www.ritzcarlton.com/en/hotels/canrz-the-ritz-carlton-guangzhou/photos/), and [Mandarin Oriental Guangzhou](https://www.mandarinoriental.com/en/guangzhou/tianhe/wellness). They are not redistributed in this repository. Cards without a matched image link to a venue-specific Amap search instead.
