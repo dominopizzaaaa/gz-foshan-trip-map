@@ -175,11 +175,11 @@ const spas = [
     zh: "广州瑰丽酒店 Asaya Active 水疗",
     area: "Across the river · Zhujiang New Town",
     hours: "Treatment hours unverified",
-    url: "https://www.rosewoodhotels.com/en/guangzhou/wellness/asaya",
+    url: "https://www.rosewoodhotels.com/en/guangzhou/wellness",
     photo: {
       src: "https://picasso.rosewoodhotelgroup.com/transform/4d7aa96f-6749-4c07-9e58-2f2ce4ecf8b5/RWGZU_3-0_Brand-com_Assets_Facilities_AsayaActive_CoupleTreatmentRoom",
       alt: "Couples treatment room at Asaya Active, Rosewood Guangzhou",
-      source: "https://www.rosewoodhotels.com/en/guangzhou/wellness/asaya",
+      source: "https://www.rosewoodhotels.com/en/guangzhou/wellness",
     },
   },
 ];
