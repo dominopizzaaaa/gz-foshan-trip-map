@@ -145,9 +145,9 @@ test("renderer scopes actions, uses real hashes, and distinguishes missing place
   assert.equal(
     (mount.innerHTML.match(/class="venue-visual venue-visual-compact"/g) || [])
       .length,
-    3,
+    2,
   );
-  assert.equal((mount.innerHTML.match(/class="venue-art"/g) || []).length, 3);
+  assert.doesNotMatch(mount.innerHTML, /class="venue-art"/);
   assert.doesNotMatch(mount.innerHTML, /data-action=/);
   assert.match(mount.innerHTML, /#place\/0/);
   assert.match(mount.innerHTML, /#directions\/0\/1/);

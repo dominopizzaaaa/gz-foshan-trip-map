@@ -176,8 +176,11 @@ test("postcard loads a same-site photo only, includes attribution and handles no
   assert.deepEqual([actual.canvas.width, actual.canvas.height], [1200, 920]);
   assert.deepEqual(actual.urls, [photo.src]);
   assert.equal(actual.drawn.length, 1);
+  const [, , , drawWidth, drawHeight] = actual.drawn[0];
+  assert.equal(actual.drawn[0].length, 5); // Whole image, not a cropped source rectangle.
+  assert.ok(Math.abs(drawWidth / drawHeight - 958 / 670) < 0.0001);
   assert.ok(
-    actual.text.includes(`${photo.credit} · ${photo.license} · cropped`),
+    actual.text.includes(`${photo.credit} · ${photo.license} · resized`),
   );
   assert.ok(actual.text.some((line) => line.endsWith("/#credits")));
 

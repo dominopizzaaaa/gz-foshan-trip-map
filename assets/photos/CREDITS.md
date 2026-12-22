@@ -1,8 +1,12 @@
 # Field guide photograph credits
 
-All image files in this directory are local WebP derivatives of the individual Wikimedia Commons photographs credited below. Each file is cropped for its plate, resized, and compressed; no landmarks or subjects have been added, removed or moved. Original titles, creators, source pages and applicable license links are provided per photograph. Each derivative remains under the license shown for its source, including the share-alike requirement where applicable. A photo license does not apply to the rest of the guide.
+The original destination photographs below are Wikimedia Commons assets. Their local derivatives are under the same licenses. Originals, authors, and applicable licenses are linked separately from the guide itself.
 
-`photos.js` exports the app manifest. The `places` arrays contain only catalogue IDs for the subjects actually depicted; the airport has no catalogue ID. Photos are views of the named locations, not evidence of current access, operating times, weather, menus, events or a particular traveller’s terminal.
+The expanded catalogue is credited in [`venues.js`](./venues.js), and in the website’s Photo credits. It uses real photographs from identified venue galleries, listings, and published articles, resized to local WebP renditions without additional cropping. `source` identifies the publication and `imageSource` identifies the source rendition. Where the image shows a different branch, earlier performance, local dish, or the surrounding area, `scope` identifies that on the site. An attribution is not a reuse license: images without a license entry remain credited to their respective rights holders.
+
+`photos.js` exports the original destination manifest. The `places` arrays contain catalogue IDs for the subjects depicted; the airport has no catalogue ID. Photos are not evidence of current access, operating times, weather, menus or events.
+
+To update an entry in `venues.js`, verify the subject against the original publication, record the credit, source and photo URL, and include the reuse license if stated. Save the photo at no more than 1040 × 1260 pixels and a smaller rendition at no more than 500 × 625 pixels, keeping the source aspect ratio and orientation. Record the actual display dimensions and `srcset` widths. Keep small scope labels for non-matching branches or other context images. The media tests validate catalogue coverage, local files and source metadata.
 
 ### Sunset on the Pearl River, Guangzhou
 - Original: [Zhujiang New Town at sunset (217673035).jpg](<https://commons.wikimedia.org/wiki/File:Zhujiang_New_Town_at_sunset_(217673035).jpg>) — [William Alen](<https://500px.com/Williamalen>).

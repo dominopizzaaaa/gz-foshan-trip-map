@@ -42,8 +42,8 @@ function chapterScene(state, chapter, draft, exporting) {
   const stamped = state.stamped.includes(chapter.date);
   const next = CHAPTERS[chapter.index + 1];
   return `<div class="passport-spread">
-    <section class="passport-scene" data-photo="${chapter.photo}" aria-labelledby="passport-chapter-title">
-      ${photoTag(photo, { decorative: true, sizes: "(max-width: 900px) 96vw, 720px" })}
+    <section class="passport-scene" aria-labelledby="passport-chapter-title">
+      ${photoTag(photo, { sizes: "(max-width: 900px) 96vw, 720px" })}
       <div class="passport-scene-copy"><p class="eyebrow">Chapter ${number(chapter.index)} / 06 · ${chapter.tab}</p>
         <span lang="zh-Hans" class="passport-hanzi">${chapter.zh}</span><h2 id="passport-chapter-title">${chapter.name}</h2>
         ${photo ? `<a class="passport-credit" href="${esc(photo.source)}"${ext}>${esc(photo.caption)} · Photo credit ↗</a>` : ""}

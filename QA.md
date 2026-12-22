@@ -22,6 +22,12 @@
 - Checked headless Chrome at 320, 390, 568, 768, 820, 1001, 1121 and 1440 CSS pixels, with normal and enlarged text. All six locally served chapter photos decoded. Verified a real 1200 × 920 PNG download and an illustrated export after intentionally blocking a chapter photo. Checked the credit link, unavailable-storage message and absence of uncaught page errors.
 - In a fresh disposable local session, run `await (await import('./tests/passport-browser.js')).testPassport({ disposable: true });`. Use the original smoke test below for the itinerary, discovery, map and packing flows.
 
+## Complete photography update
+
+- Decoded all 114 Explore images, all 114 corresponding place-detail images, all 29 original itinerary-stop images, and all 14 food and spa card images at 390 px and 1440 px. The test also covers the hotel, overview hero, day cards, and outings. The audit blocked external hosts and confirmed the photos load from the site itself.
+- Verified intrinsic image ratios or contained frames, non-overlapping Explore cards, Wanguo’s direct link and visible source credits. Checked layouts at 320, 560, 768, 980, 1280 and 1440 px with enlarged text.
+- To repeat the photo audit, use a fresh local browser session and run `await (await import('./tests/photo-browser.js')).testPhotography()`. It does not edit the saved trip.
+
 ## Repeat without touching someone's trip
 
 Serve the repository root with `npm start`, open a **fresh private tab** at `http://127.0.0.1:4173/`, and run:

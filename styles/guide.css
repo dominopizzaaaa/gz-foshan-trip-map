@@ -164,36 +164,7 @@
   background: #24453d;
   color: #fffdf5;
 }
-.cover-art,
-.cover-ink {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-.cover-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 52%;
-}
-.cover-ink {
-  z-index: -1;
-  background:
-    linear-gradient(
-      90deg,
-      #0b221eeb 0%,
-      #102824ba 27%,
-      #142d2433 63%,
-      #122f241c
-    ),
-    linear-gradient(
-      0deg,
-      #0b211eb3,
-      transparent 28%,
-      transparent 77%,
-      #102b2838
-    );
-}
+
 .cover-top,
 .cover-foot {
   display: flex;
@@ -328,22 +299,9 @@
 .journey-picture,
 .card-plate {
   position: relative;
-  aspect-ratio: 1.95;
   overflow: hidden;
   background: #d3dfd0;
   color: #fff;
-}
-.journey-picture img,
-.card-plate img,
-.detail-photo img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-.journey-picture img,
-.card-plate img {
-  transition: transform 0.45s ease;
 }
 .journey-picture:after {
   content: "";
@@ -374,8 +332,7 @@
   letter-spacing: 0.1em;
   text-shadow: 0 1px 3px #0008;
 }
-.day-illustration,
-.index-art {
+.day-illustration {
   position: absolute;
   inset: 0;
   display: grid;
@@ -539,9 +496,6 @@
 .editorial-card small {
   font: inherit;
 }
-.card-plate {
-  aspect-ratio: 2.3;
-}
 .card-copy .chinese {
   font-size: 0.9rem;
   color: var(--teal);
@@ -553,10 +507,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.index-art {
-  background-color: #eadfcf;
-  color: #79563c;
-}
 .card-metadata {
   display: flex;
   align-items: center;
@@ -566,46 +516,6 @@
 }
 .card-metadata .eyebrow {
   margin: 0;
-}
-.index-art.art-hike,
-.index-art.art-scenery {
-  background-color: #d4dece;
-  color: #476748;
-}
-.index-art.art-shopping {
-  background-color: #e3dae4;
-  color: #6d5268;
-}
-.index-art.art-spa,
-.index-art.art-activity {
-  background-color: #d3e4de;
-  color: #3c6860;
-}
-.index-art.art-food {
-  background-color: #efddd2;
-  color: #835238;
-}
-.index-art > .icon {
-  width: 34px;
-  height: 34px;
-  stroke-width: 1.2;
-}
-.index-art > small {
-  position: absolute;
-  bottom: 0.55rem;
-  left: 0.8rem;
-  color: inherit;
-  font: 600 0.64rem system-ui;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-}
-.index-ring {
-  position: absolute;
-  width: 62px;
-  height: 62px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  opacity: 0.55;
 }
 .saved-flag {
   position: absolute;
@@ -628,21 +538,6 @@
 }
 .category-badge {
   font-size: 0.76rem;
-}
-.detail-photo {
-  margin: 0;
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #eff0e8;
-}
-.detail-photo img {
-  aspect-ratio: 2.1;
-}
-.detail-photo figcaption {
-  padding: 0.3rem 0.6rem;
-  font-size: 0.72rem;
-  color: var(--muted);
 }
 .hotel-card {
   overflow-wrap: anywhere;
@@ -768,10 +663,6 @@ input[type="checkbox"] {
     box-shadow: var(--shadow);
     border-color: #9aad9b;
   }
-  .journey-card:hover img,
-  .editorial-card:hover img {
-    transform: scale(1.025);
-  }
   .text-link:hover,
   .kit-shortcut:hover {
     color: #983e20;
@@ -845,14 +736,6 @@ input[type="checkbox"] {
   }
   .cover-story h1 {
     font-size: clamp(3.6rem, 11vw, 5.2rem);
-  }
-  .cover-art img {
-    object-position: 61% center;
-  }
-  .cover-ink {
-    background:
-      linear-gradient(90deg, #10251eba, #132b2033),
-      linear-gradient(0deg, #0d281fc7, transparent 79%);
   }
   .cover-foot {
     align-items: end;
@@ -946,9 +829,6 @@ input[type="checkbox"] {
   .place-grid {
     grid-template-columns: 1fr;
   }
-  .journey-picture {
-    aspect-ratio: 2.35;
-  }
   .cover {
     min-height: 415px;
   }
@@ -1008,9 +888,6 @@ input[type="checkbox"] {
   }
   .site-footer .button {
     font-size: 0.8rem;
-  }
-  .card-plate {
-    aspect-ratio: 2.8;
   }
   .card-tail {
     padding-top: 0.45rem;

@@ -47,7 +47,7 @@ export async function createPostcard(date, stampDates, photo, doc = document) {
   drawFrame(ctx, frame, image, green, gold);
   type(
     image
-      ? `${photo.credit} · ${photo.license} · cropped`
+      ? `${photo.credit} · ${photo.license} · resized`
       : "Lingnan Atlas · original artwork",
     60,
     725,
@@ -127,20 +127,10 @@ function loadPhoto(photo, doc) {
 
 function drawFrame(ctx, { x, y, w, h }, image, green, gold) {
   if (image) {
-    const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
-    const sw = w / scale,
-      sh = h / scale;
-    ctx.drawImage(
-      image,
-      (image.naturalWidth - sw) / 2,
-      (image.naturalHeight - sh) / 2,
-      sw,
-      sh,
-      x,
-      y,
-      w,
-      h,
-    );
+    const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
+    const dw = image.naturalWidth * scale,
+      dh = image.naturalHeight * scale;
+    ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     return;
   }
   ctx.fillStyle = green;

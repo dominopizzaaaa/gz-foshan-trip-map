@@ -244,23 +244,12 @@ function route(force = false, first = false) {
   if (p === "credits") kit.action("credits");
   document.title = `${page === "home" ? "Guangzhou & Foshan" : nav.find(([id]) => id === page)[1] + " · Guangzhou & Foshan"} — Lingnan Atlas`;
 }
-// Only reveal a venue photo once decoded enough to fire load. The independent
-// artwork layer stays visible during loading and if the remote host is blocked.
-for (const event of ["load", "error"]) {
-  document.addEventListener(
-    event,
-    ({ target }) => {
-      if (!(target instanceof HTMLImageElement)) return;
-      const layer = target.closest(".venue-visual-photo");
-      if (!layer) return;
-      const ready = event === "load" && target.naturalWidth > 0;
-      layer.classList.toggle("is-ready", ready);
-      layer.inert = !ready;
-      layer.previousElementSibling.inert = ready;
-    },
-    true,
-  );
-}
+// A corrupt cache entry should not leave an empty frame or hide visit controls.
+document.addEventListener("error", ({ target }) => {
+  if (!(target instanceof HTMLImageElement)) return;
+  const frame = target.closest(".card-plate, .venue-visual, .detail-photo");
+  if (frame) frame.hidden = true;
+}, true);
 document.addEventListener("click", async (event) => {
   const t = event.target.closest('[data-action],a[href^="#"]');
   if (!t || event.defaultPrevented) return;

@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { FOOD_PHOTOS } from "../assets/photos/food.js";
-import { visitType } from "../planner/timing.js";
-import { dishForPlace, imageForPlace, venueVisual } from "../src/media.js";
+import { imageForStop, photoFigure } from "../src/media.js";
+import { originalOf } from "../planner/timing.js";
 import { DAYS, conciseNote, refreshTripDetails } from "../data/journey.js";
 import { VENUE_HOURS } from "../data/venue-hours.js";
 import { getPlace } from "../src/common.js";
@@ -32,43 +32,22 @@ test("Zumiao performance times and source are available in the guide and offline
   assert.equal(templeShow(getPlace(104)), "");
 });
 
-test("nearby venue cards each have an exact photo or a shop-specific photo search", () => {
-  for (const [filter, count, photoCount] of [
-    ["food", 9, 1],
-    ["massage", 5, 4],
+test("all nearby venue cards use unique local photographs with source links", () => {
+  for (const [filter, count] of [
+    ["food", 9],
+    ["massage", 5],
   ]) {
     const html = nearHotelView(filter);
     const cards = [
       ...html.matchAll(/<article class="stay-pick">(.*?)<\/article>/gs),
     ];
     assert.equal(cards.length, count);
-    assert.doesNotMatch(html, /illustrative photo|near-(food|spa)\.jpg/);
-    const images = [];
-    const searches = [];
-    for (const [, card] of cards) {
-      assert.match(card, /<figure class="venue-visual">/);
-      assert.match(card, /<svg class="venue-art"/);
-      assert.match(
-        card,
-        filter === "food" ? /Example dish · not the venue/ : /Illustration/,
-      );
-      searches.push(
-        card.match(
-          /href="([^"]+)"[^>]*aria-label="Find photos of [^"]+" class="venue-visual-base"/,
-        )[1],
-      );
-      const photo = card.match(
-        /class="venue-visual-photo"[^>]*><img src="([^"]+)"/,
-      );
-      if (photo) {
-        images.push(photo[1]);
-        assert.match(card, /Venue photo ↗/);
-        assert.match(card, /loading="lazy"/);
-      }
-    }
-    assert.equal(new Set(searches).size, count);
-    assert.equal(images.length, photoCount);
-    assert.equal(new Set(images).size, photoCount);
+    const photos = cards.map(([, card]) => {
+      assert.doesNotMatch(card, /Illustration|class="venue-art"/);
+      assert.match(card, /<figcaption>.*?href="https:/s);
+      return card.match(/<img src="(assets\/photos\/venues\/[^"]+\.webp)"/)[1];
+    });
+    assert.equal(new Set(photos).size, count);
   }
 });
 
@@ -82,7 +61,7 @@ test("old boilerplate is hidden on existing saved plans without hiding user-auth
   assert.equal(conciseNote("Meet Mei at the gate."), "Meet Mei at the gate.");
 });
 
-test("every itinerary food stop has a real local dish image, with operator photos on top where available", () => {
+test("all original stops use locally hosted photos; unrelated custom entries do not", () => {
   for (const photo of Object.values(FOOD_PHOTOS)) {
     assert.deepEqual(
       [
@@ -95,21 +74,16 @@ test("every itinerary food stop has a real local dish image, with operator photo
     );
     assert.match(photo.licenseUrl, /^https:\/\//);
   }
-  for (const s of DAYS.flatMap((d) => d.stops).filter(
-    (s) => visitType(s) === "food",
-  )) {
-    const p = getPlace(s.place);
-    const html = venueVisual({
-      type: "food",
-      photo: p && imageForPlace(p),
-      dish: dishForPlace(p),
-      compact: true,
-    });
-    assert.match(html, /assets\/photos\/food-[a-z]+\.jpg/);
-    assert.match(html, /Example dish · not the venue/);
+  for (const stop of DAYS.flatMap((day) => day.stops)) {
+    const photo = imageForStop(stop, originalOf(stop));
+    const html = photoFigure(photo, { compact: true });
+    assert.match(html, /<img src="assets\/photos\//, stop.id);
+    assert.doesNotMatch(html, /Illustration|class="venue-art"/);
   }
-  assert.match(imageForPlace(getPlace(34)).label, /menu photo/);
-  assert.match(imageForPlace(getPlace(42)).label, /archival photo/);
+  assert.equal(
+    imageForStop({ id: "custom", name: "Personal lunch" }, null),
+    undefined,
+  );
 });
 
 test("old unchanged meal choices refresh without overwriting another branch or a personal note", () => {

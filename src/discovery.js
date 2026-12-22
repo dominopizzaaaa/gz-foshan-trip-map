@@ -27,7 +27,8 @@ import {
   ranked,
   store,
 } from "./common.js";
-import { plate, imageForPlace, photoTag } from "./media.js";
+import { imageForPlace, photoFigure, photoTag } from "./media.js";
+import { photoGrid } from "./photo-grid.js";
 import { download } from "./handoff.js";
 export function createDiscovery({
   getPlan,
@@ -53,8 +54,10 @@ export function createDiscovery({
     DAYS.filter((d) => plan[d.date].some((s) => s.place === id));
   function card(p, plan = getPlan()) {
     const days = onDays(p.id, plan);
-    return `<a class="place-card editorial-card" href="#place/${p.id}" data-action="details" data-id="${p.id}"><div class="card-plate">${plate(p)}${saved.has(p.id) ? `<span class="saved-flag" aria-label="Saved">${icon("bookmark")}</span>` : ""}</div><div class="card-copy"><div class="card-metadata">${categoryBadge(placeType(p))}<span class="eyebrow">${esc(cityEn(p))}</span></div><h3>${esc(p.name)}</h3><p class="chinese" lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p)}<div class="card-tail">${days.length ? `<span>${icon("calendar")} ${days.map((d) => esc(d.tab)).join(" · ")}</span>` : "<span>Place details</span>"}${icon("arrow")}</div></div></a>`;
+    const photo = imageForPlace(p);
+    return `<a class="place-card editorial-card" href="#place/${p.id}" data-action="details" data-id="${p.id}">${photo ? `<div class="card-plate">${photoTag(photo, { decorative: true, sizes: "(max-width: 560px) 95vw, (max-width: 980px) 47vw, 410px" })}${saved.has(p.id) ? `<span class="saved-flag" aria-label="Saved">${icon("bookmark")}</span>` : ""}</div>` : ""}<div class="card-copy"><div class="card-metadata">${categoryBadge(placeType(p))}<span class="eyebrow">${esc(cityEn(p))}</span></div><h3>${esc(p.name)}</h3><p class="chinese" lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p)}${photo?.scope ? `<span class="photo-scope">${esc(photo.scope)}</span>` : ""}<div class="card-tail">${days.length ? `<span>${icon("calendar")} ${days.map((d) => esc(d.tab)).join(" · ")}</span>` : "<span>Place details</span>"}${icon("arrow")}</div></div></a>`;
   }
+  let grid;
   function render() {
     const query = $("#place-search").value,
       cat = $("#place-category").value,
@@ -83,6 +86,7 @@ export function createDiscovery({
           .map((p) => card(p, plan))
           .join("")
       : `<div class="empty"><h3>${only && !saved.size ? "Your collection starts here." : "No matching places."}</h3><p>${only && !saved.size ? "Open a place and choose Save place to keep it on this device." : "Try a shorter name or clear the current filters."}</p>${button("Show all places", "clear-filters")}</div>`;
+    (grid ??= photoGrid($("#place-grid"))).update();
     $('[data-action="saved"]').setAttribute("aria-pressed", only);
     $('[data-action="more"]').hidden = limit >= list.length;
     needsRefresh = false;
@@ -103,7 +107,7 @@ export function createDiscovery({
       openDialog(
         "route-point",
         p.name,
-        `<p lang="zh-Hans">${esc(p.name_zh)}</p><p>${esc(p.pinLabel)}</p><div class="actions">${p.id === BASE.id ? link("Hotel, deliveries & flights", "hotel", "primary", "home") : link("Koh family flights", "hotel", "primary", "plane")}${externalLink("Find in Amap", localPlace(p))}</div>`,
+        `${photoFigure(imageForPlace(p), { detail: true })}<p lang="zh-Hans">${esc(p.name_zh)}</p><p>${esc(p.pinLabel)}</p><div class="actions">${p.id === BASE.id ? link("Hotel, deliveries & flights", "hotel", "primary", "home") : link("Koh family flights", "hotel", "primary", "plane")}${externalLink("Find in Amap", localPlace(p))}</div>`,
       );
       return;
     }
@@ -114,7 +118,7 @@ export function createDiscovery({
     openDialog(
       "place",
       p.name,
-      `${img ? `<figure class="detail-photo">${photoTag(img, { sizes: "(max-width: 650px) 95vw, 560px" })}<figcaption>${esc(img.caption)} · ${esc(img.credit)}</figcaption></figure>` : ""}<div class="place-meta">${categoryBadge(placeType(p))}<span class="fine-print">${cityEn(p)}</span></div><p class="place-chinese" lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${venueRecognition(p)}${templeShow(p)}<div class="actions">${button("Add to itinerary", "collect", `data-id="${p.id}"`, "primary", "calendar")}${button(saved.has(p.id) ? "Saved" : "Save place", "save", `data-id="${p.id}" aria-pressed="${saved.has(p.id)}"`, "secondary", "bookmark")}</div>${d.length ? `<p class="fine-print">In your plan: ${d.map((x) => `<a href="#itinerary/${x.date}">${x.tab}</a>`).join(" · ")}</p>` : ""}${p.official ? externalLink("Official branch", p.official, "quiet") : ""}${p.pinNote ? `<p class="fine-print">${esc(p.pinNote)}</p>` : ""}${p.pinSource ? `<p class="fine-print"><a href="${esc(p.pinSource)}"${ext}>${esc(p.pinLabel)} ↗</a></p>` : ""}<div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${coordinates(p) ? link("Show on map", `map/${p.id}`, "secondary", "map") + button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass") : ""}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
+      `${photoFigure(img, { detail: true })}<div class="place-meta">${categoryBadge(placeType(p))}<span class="fine-print">${cityEn(p)}</span></div><p class="place-chinese" lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${venueRecognition(p)}${templeShow(p)}<div class="actions">${button("Add to itinerary", "collect", `data-id="${p.id}"`, "primary", "calendar")}${button(saved.has(p.id) ? "Saved" : "Save place", "save", `data-id="${p.id}" aria-pressed="${saved.has(p.id)}"`, "secondary", "bookmark")}</div>${d.length ? `<p class="fine-print">In your plan: ${d.map((x) => `<a href="#itinerary/${x.date}">${x.tab}</a>`).join(" · ")}</p>` : ""}${p.official ? externalLink("Official branch", p.official, "quiet") : ""}${p.pinNote ? `<p class="fine-print">${esc(p.pinNote)}</p>` : ""}${p.pinSource ? `<p class="fine-print"><a href="${esc(p.pinSource)}"${ext}>${esc(p.pinLabel)} ↗</a></p>` : ""}<div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${coordinates(p) ? link("Show on map", `map/${p.id}`, "secondary", "map") + button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass") : ""}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
     );
   }
   function food(s) {
@@ -157,7 +161,7 @@ export function createDiscovery({
     $("#outing-grid").innerHTML = Object.entries(OUTINGS)
       .map(
         ([id, o], i) =>
-          `<article class="outing-card"><p class="eyebrow">OUTING Nº 0${i + 1}</p><h3>${esc(o.title)}</h3><a class="text-link" href="#outing/${id}">${esc(o.meta)} ${icon("arrow")}</a></article>`,
+          `<article class="outing-card"><a class="outing-photo" href="#outing/${id}" aria-label="${esc(o.title)}">${photoTag(imageForPlace(getPlace(o.stops[0])), { decorative: true })}</a><p class="eyebrow">OUTING Nº 0${i + 1}</p><h3>${esc(o.title)}</h3><a class="text-link" href="#outing/${id}">${esc(o.meta)} ${icon("arrow")}</a></article>`,
       )
       .join("");
     for (const [id, event] of [

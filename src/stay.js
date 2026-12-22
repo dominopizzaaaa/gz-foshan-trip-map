@@ -8,6 +8,7 @@ import {
 import {
   getPlace,
   esc,
+  ext,
   icon,
   link,
   localPlace,
@@ -17,7 +18,7 @@ import {
   placeLabel,
   placeCity,
 } from "./common.js";
-import { dishForPlace, imageForPlace, venueVisual } from "./media.js";
+import { EXTRA_PHOTOS, imageForPlace, photoFigure, photoTag } from "./media.js";
 import { venueHours } from "./venue.js";
 import { navigationLink } from "../atlas/routing.js";
 
@@ -137,12 +138,7 @@ const spas = [
     hours: "Daily · call for treatment times",
     phone: "+862089163538",
     url: "https://www.langhamhotels.com/en/the-langham/guangzhou/wellness/chuan-spa/",
-    photo: {
-      src: "https://www.langhamhotels.com/content/dam/langhamhotels/dynamicmedia/asia/langham-place-guangzhou-lpcan/wellness/LPCAN_Moon-Gate_no-talent_2015_lores.jpg",
-      alt: "Moon-gate entrance at Langham Place Guangzhou’s wellness floor",
-      source:
-        "https://www.langhamhotels.com/en/the-langham/guangzhou/wellness/chuan-spa/",
-    },
+    photo: EXTRA_PHOTOS["spa-langham"],
   },
   {
     name: "The Ritz-Carlton Spa",
@@ -151,12 +147,7 @@ const spas = [
     hours: "Daily 10:00–23:00",
     phone: "+862038136668",
     url: "https://www.ritzcarlton.com/en/hotels/canrz-the-ritz-carlton-guangzhou/spa/",
-    photo: {
-      src: "https://cache.marriott.com/content/dam/marriott-renditions/CANRZ/canrz-spa-0019-hor-clsc.jpg?output-quality=70&downsize=626px:*",
-      alt: "Relaxation lounge at The Ritz-Carlton Spa, Guangzhou",
-      source:
-        "https://www.ritzcarlton.com/en/hotels/canrz-the-ritz-carlton-guangzhou/photos/",
-    },
+    photo: EXTRA_PHOTOS["spa-ritz"],
   },
   {
     name: "The Spa · Mandarin Oriental",
@@ -164,11 +155,7 @@ const spas = [
     area: "Across the river · Taikoo Hui, Tianhe",
     hours: "Facilities 10:00–23:00",
     url: "https://www.mandarinoriental.com/en/guangzhou/tianhe/wellness",
-    photo: {
-      src: "https://media.ffycdn.net/eu/mandarin-oriental-hotel-group/R2mp28sy1KEzPhvVBXKV.jpg?width=720",
-      alt: "Spa suite at Mandarin Oriental, Guangzhou",
-      source: "https://www.mandarinoriental.com/en/guangzhou/tianhe/wellness",
-    },
+    photo: EXTRA_PHOTOS["spa-mandarin"],
   },
   {
     name: "Asaya Active · Rosewood Guangzhou",
@@ -176,11 +163,7 @@ const spas = [
     area: "Across the river · Zhujiang New Town",
     hours: "Treatment hours unverified",
     url: "https://www.rosewoodhotels.com/en/guangzhou/wellness",
-    photo: {
-      src: "https://picasso.rosewoodhotelgroup.com/transform/4d7aa96f-6749-4c07-9e58-2f2ce4ecf8b5/RWGZU_3-0_Brand-com_Assets_Facilities_AsayaActive_CoupleTreatmentRoom",
-      alt: "Couples treatment room at Asaya Active, Rosewood Guangzhou",
-      source: "https://www.rosewoodhotels.com/en/guangzhou/wellness",
-    },
+    photo: EXTRA_PHOTOS["spa-rosewood"],
   },
 ];
 const mingCourt = {
@@ -189,12 +172,7 @@ const mingCourt = {
   area: "Pazhou, Haizhu · Cantonese",
   hours: "Lunch 11:00–14:30 · dinner daily 17:30–22:00",
   url: "https://www.langhamhotels.com/en/the-langham/guangzhou/dine/ming-court/",
-  photo: {
-    src: "https://assets.langhamhotels.com/is/image/langhamhotelsstage/lpcan_ming_court_dining_hall_2_2024.jpg?wid=720&qlt=78",
-    alt: "Ming Court dining room at Langham Place, Guangzhou",
-    source:
-      "https://www.langhamhotels.com/en/the-langham/guangzhou/dine/ming-court/",
-  },
+  photo: EXTRA_PHOTOS["ming-court"],
   siteLabel: "Restaurant website",
 };
 // Named map pins around Hopson Plaza, not claims about current hours or reviews.
@@ -203,54 +181,56 @@ const hopsonFood = [
     name: "Haidilao Hot Pot",
     zh: "海底捞火锅",
     node: 9407191513,
-    dish: "hotpot",
     place: 112,
     area: "Hopson Plaza area · Hot pot",
   },
   {
     name: "Café de Coral",
+    photo: EXTRA_PHOTOS["cafe-de-coral"],
     zh: "大家乐",
     node: 12718736131,
     area: "Hopson Plaza area · Quick Cantonese meals",
   },
   {
     name: "HEYTEA",
+    photo: EXTRA_PHOTOS["heytea"],
     zh: "喜茶",
     node: 9351933727,
-    dish: "tea",
     area: "Hopson Plaza area · Tea",
   },
   {
     name: "Xiong Ji Xia Wang",
+    photo: EXTRA_PHOTOS["xiong-ji"],
     zh: "熊记虾王",
     node: 12640673229,
     search: "熊记虾王 广州海珠",
     area: "West of Somerset · Local restaurant",
   },
-].map(({ name, zh, area, node, search, dish, place }) => ({
+].map(({ name, zh, area, node, search, photo, place }) => ({
   name,
   zh,
   search: search || `${zh} 广州海珠合生广场`,
   area,
   hours: "Hours unverified",
-  dish,
+  photo,
   place,
   siteLabel: "Map source",
   url: `https://www.openstreetmap.org/node/${node}`,
 }));
 
-function sourcedCard(venue, category) {
+function sourcedCard(venue) {
   const mapUrl = localPlace({
     name_zh: venue.search || venue.zh,
   });
-  return `<article class="stay-pick">${venueVisual({ photo: venue.photo, name: venue.name, type: category, dish: venue.dish, mapUrl })}<h3>${esc(venue.name)}</h3><p lang="zh-Hans">${esc(venue.zh)}</p><small>${esc(venue.area)}</small><small class="venue-hours">${icon("clock")}${esc(venue.hours)}</small><div class="actions">${venue.place ? link("View place", `place/${venue.place}`, "secondary", "", `data-action="details" data-id="${venue.place}"`) : externalLink(venue.siteLabel || "Official spa", venue.url)}${externalLink("Amap", mapUrl)}${venue.phone ? `<a class="button secondary" href="tel:${venue.phone}">Call</a>` : ""}</div></article>`;
+  return `<article class="stay-pick">${photoFigure(venue.photo || imageForPlace({ id: venue.place }))}<h3>${esc(venue.name)}</h3><p lang="zh-Hans">${esc(venue.zh)}</p><small>${esc(venue.area)}</small><small class="venue-hours">${icon("clock")}${esc(venue.hours)}</small><div class="actions">${venue.place ? link("View place", `place/${venue.place}`, "secondary", "", `data-action="details" data-id="${venue.place}"`) : externalLink(venue.siteLabel || "Official spa", venue.url)}${externalLink("Amap", mapUrl)}${venue.phone ? `<a class="button secondary" href="tel:${venue.phone}">Call</a>` : ""}</div></article>`;
 }
 
 export function nearHotelView(filter = "food") {
   const active = Object.hasOwn(picks, filter) ? filter : "food";
   const { title, search, cards } = picks[active];
   const searchUrl = localPlace({ name_zh: search });
-  return `<section class="stay-hero"><div><p class="eyebrow">HAIZHU · YOUR HOTEL</p><h2>Somerset Haizhu Centre</h2><p lang="zh-Hans">${esc(HOTEL.addressZh)}</p><div class="actions">${link("Hotel & flights", "hotel", "secondary", "home")}${externalLink("Hotel in Amap", localPlace(BASE))}</div></div><span class="stay-emblem" aria-hidden="true">${icon("home")}</span></section><nav class="stay-filters" aria-label="Near hotel categories">${Object.entries(
+  const hotelPhoto = imageForPlace(BASE);
+  return `<section class="stay-hero"><div><p class="eyebrow">HAIZHU · YOUR HOTEL</p><h2>Somerset Haizhu Centre</h2><p lang="zh-Hans">${esc(HOTEL.addressZh)}</p><div class="actions">${link("Hotel & flights", "hotel", "secondary", "home")}${externalLink("Hotel in Amap", localPlace(BASE))}</div></div>${hotelPhoto ? `<figure class="stay-photo">${photoTag(hotelPhoto)}<figcaption><a href="${esc(hotelPhoto.source)}"${ext}>${esc(hotelPhoto.credit)} ↗</a></figcaption></figure>` : ""}</section><nav class="stay-filters" aria-label="Near hotel categories">${Object.entries(
     { food: "Food", massage: "Massage & spa" },
   )
     .map(
@@ -259,14 +239,13 @@ export function nearHotelView(filter = "food") {
     )
     .join(
       "",
-    )}</nav><div class="section-heading"><h2>${title}</h2>${externalLink(active === "food" ? "Search nearby food in Amap" : "Search nearby massage in Amap", searchUrl)}</div><div class="stay-picks">${active === "food" ? hopsonFood.map((venue) => sourcedCard(venue, "food")).join("") : ""}${cards
+    )}</nav><div class="section-heading"><h2>${title}</h2>${externalLink(active === "food" ? "Search nearby food in Amap" : "Search nearby massage in Amap", searchUrl)}</div><div class="stay-picks">${active === "food" ? hopsonFood.map(sourcedCard).join("") : ""}${cards
     .map((id) => {
       const p = getPlace(id),
         km = kmBetween(BASE, p);
-      const mapUrl = localPlace(p);
-      return `<article class="stay-pick">${venueVisual({ photo: imageForPlace(p), name: p.name, dish: active === "food" ? dishForPlace(p) : undefined, type: active === "food" ? "food" : "spa", mapUrl })}<h3>${esc(p.name)}</h3><p lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${p.src !== "override" && Number.isFinite(km) ? `<small>~${km.toFixed(1)} km straight-line</small>` : id === 101 ? "<small>Branch location to confirm</small>" : ""}<div class="actions">${link("View place", `place/${id}`, "secondary", "", `data-action="details" data-id="${id}"`)}${externalLink("Amap", localPlace(p))}</div></article>`;
+      return `<article class="stay-pick">${photoFigure(imageForPlace(p))}<h3>${esc(p.name)}</h3><p lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${p.src !== "override" && Number.isFinite(km) ? `<small>~${km.toFixed(1)} km straight-line</small>` : id === 101 ? "<small>Branch location to confirm</small>" : ""}<div class="actions">${link("View place", `place/${id}`, "secondary", "", `data-action="details" data-id="${id}"`)}${externalLink("Amap", localPlace(p))}</div></article>`;
     })
     .join(
       "",
-    )}${active === "massage" ? spas.map((spa) => sourcedCard(spa, "spa")).join("") : sourcedCard(mingCourt, "food")}</div>`;
+    )}${active === "massage" ? spas.map(sourcedCard).join("") : sourcedCard(mingCourt)}</div>`;
 }

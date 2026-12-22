@@ -36,7 +36,10 @@ export const FOOD_PHOTOS = {
   },
   xihua: {
     src: "assets/photos/food-xihua.jpg",
+    width: 660,
+    height: 371,
     alt: "Xihua Road, Guangzhou (archival street photo)",
+    scope: "Archival street photo",
     credit: "peter boy12qq12",
     source:
       "https://commons.wikimedia.org/wiki/File:%E5%B9%BF%E5%B7%9E%E8%A5%BF%E5%8D%8E%E8%B7%AF_-_panoramio.jpg",

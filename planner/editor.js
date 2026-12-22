@@ -1,10 +1,4 @@
-import {
-  venueVisual,
-  imageForPlace,
-  PHOTOS,
-  dishForPlace,
-} from "../src/media.js";
-import { localPlace } from "../src/common.js";
+import { imageForStop, photoFigure } from "../src/media.js";
 import { conciseNote } from "../data/journey.js";
 import { venueHours, venueRecognition, templeShow } from "../src/venue.js";
 import { createModel, LIMIT, scheduleNotes } from "./model.js";
@@ -193,24 +187,7 @@ export function createPlanner({
     const p = byPlace.get(s.place),
       name = nameOf(s),
       attrs = memoAttrs(day.date, s.id);
-    const original = originalOf(s);
-    const photo = p
-      ? imageForPlace(p)
-      : original &&
-        (["landing", "flight-home"].includes(s.id) ? PHOTOS.airport : null);
-    const visual = venueVisual({
-      photo,
-      type: visitType(s),
-      dish:
-        s.id === "qingyuan-lunch" && original
-          ? "chicken"
-          : visitType(s) === "food"
-            ? dishForPlace(p)
-            : undefined,
-      mapUrl: p && localPlace(p),
-      name,
-      compact: true,
-    });
+    const visual = photoFigure(imageForStop(s, originalOf(s)), { compact: true });
     const source =
       originalOf(s)?.stop.time && originalOf(s).stop.time === s.time
         ? "Trip time"

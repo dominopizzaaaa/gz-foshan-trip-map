@@ -18,20 +18,7 @@
 .stay-hero .actions {
   margin-top: 1rem;
 }
-.stay-emblem {
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: clamp(4rem, 12vw, 7rem);
-  aspect-ratio: 1;
-  border: 1px solid #e4c88890;
-  border-radius: 50%;
-  color: #ebc485;
-}
-.stay-emblem .icon {
-  inline-size: 50%;
-  block-size: 50%;
-}
+
 .stay-filters {
   display: flex;
   flex-wrap: wrap;
@@ -145,9 +132,6 @@
   }
 }
 @media (max-width: 430px) {
-  .stay-emblem {
-    display: none;
-  }
 }
 @media print {
   .flight-ticket {
@@ -188,63 +172,4 @@
 }
 .venue-show small {
   color: var(--muted);
-}
-.venue-visual {
-  position: relative;
-  align-self: stretch;
-  aspect-ratio: 16 / 10;
-  margin: 0 0 0.45rem;
-  overflow: hidden;
-  border-radius: 0.6rem;
-  background: var(--mint);
-}
-.venue-visual-compact {
-  margin: 0.5rem 0 0.75rem;
-  max-width: 29rem;
-  aspect-ratio: 2.65;
-}
-.venue-visual-base,
-.venue-visual-photo {
-  position: absolute;
-  inset: 0;
-}
-.venue-visual-photo {
-  opacity: 0;
-  pointer-events: none;
-}
-.venue-visual-photo.is-ready {
-  opacity: 1;
-  pointer-events: auto;
-}
-.venue-art,
-.venue-visual-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.venue-art {
-  color: var(--art-ink);
-}
-.venue-visual small {
-  position: absolute;
-  inset: auto 0.5rem 0.45rem auto;
-  margin: 0;
-  padding: 0.2rem 0.4rem;
-  border-radius: 0.3rem;
-  background: var(--white);
-  color: var(--ink);
-  font-size: 0.69rem;
-}
-.venue-visual a:focus-visible {
-  outline-offset: -4px;
-}
-
-/* Same-site dish photos sit below the operator photo; no remote request is needed to show them. */
-.venue-visual-base img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
