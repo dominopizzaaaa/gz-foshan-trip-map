@@ -14,6 +14,15 @@ const points = new Map([
     ],
   ],
   [
+    32,
+    [
+      23.1160485,
+      113.2371243,
+      "node/2668683963",
+      "Tao Tao Ju on Dishifu Road · 陶陶居（第十甫路店）",
+    ],
+  ],
+  [
     42,
     [
       23.132144,
@@ -51,6 +60,17 @@ const points = new Map([
   ],
 ]);
 export const GUIDE_PLACES = PLACES.map((p) => {
+  if (p.id === 38) {
+    // The trip note describes the metro ride, not the last leg to the market.
+    return {
+      ...p,
+      lat: null,
+      lon: null,
+      getting_there: null,
+      description: "A night-market stop in Panyu. The group’s food list includes charcoal-grilled oysters, beef balls, claypot congee and sweet soups. Check the location and opening time before setting out.",
+      pinNote: "The Xiajiao Night Market entrance is unconfirmed. A route to Xiajiao metro station does not confirm the market entrance. Agree on a meeting point before travelling.",
+    };
+  }
   const point = points.get(p.id);
   if (!point) return p;
   const [lat, lon, osm, pinLabel] = point;

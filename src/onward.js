@@ -6,6 +6,7 @@ import {
   stopName,
   placeLabel,
   placeCity,
+  localPlace,
 } from "./common.js";
 import {
   navigationLink,
@@ -70,6 +71,12 @@ export function onward(s, n, timing, nextTiming, date) {
     );
   }
   if (!validPoint(a) || !validPoint(b)) {
+    const unconfirmed = [a, b].filter((p) => p?.pinNote && !validPoint(p));
+    if (unconfirmed.length) {
+      const notes = unconfirmed.map((p) => esc(p.pinNote)).join(" ");
+      const searches = unconfirmed.map((p) => `<a href="${esc(localPlace(p))}"${ext}>Find ${esc(p.name)} by name in Amap ↗</a>`).join(" ");
+      return wrap(`<p class="transfer-note">${allowance}Walk · Bus · Train · Taxi — times unavailable. ${notes}</p><div class="transfer-links">${searches}</div>`);
+    }
     const why =
       "One or both stops have no confirmed location. Choose a branch, entrance or meeting point first.";
     const search =
@@ -113,7 +120,7 @@ export function createTransferLoader({ roadData, transitData, routeBetween }) {
   async function load(el, online = false) {
     const a = getPlace(el.dataset.transferFrom),
       b = getPlace(el.dataset.transferTo);
-    if (!a || !b) return;
+    if (!validPoint(a) || !validPoint(b)) return;
     const token = Symbol();
     el._request = token;
     if (online) {

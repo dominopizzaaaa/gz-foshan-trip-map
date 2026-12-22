@@ -16,6 +16,7 @@ test("offline pocket guide preserves all six personal days, safely displays name
   assert.equal((html.match(/<article id=/g) || []).length, 6);
   assert.ok(html.includes("Meet &lt;friends&gt;"));
   assert.ok(html.includes("广州塔"));
+  assert.ok(html.includes("Xiajiao Night Market entrance is unconfirmed"));
   assert.ok(!html.includes("private marker"));
   assert.doesNotMatch(html, /<script|<img|<link |@import|url\(/i);
 });

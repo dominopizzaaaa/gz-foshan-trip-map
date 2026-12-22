@@ -138,7 +138,7 @@ export function createMapView(api, routeBetween) {
                 "route",
               )
             : "";
-    const selector = `<label class="select-control" for="map-day">Map view<select id="map-day">${option("map", "All places", kind === "all")}${kind === "leg" || kind === "place" ? option("", kind === "leg" ? "Selected route" : "Selected pin", true) : ""}<optgroup label="Your day plan">${days.map((d, i) => option(`map/day/${d.date}`, `${i + 1} · ${d.tab} · ${d.title}`, kind === "day" && d.date === day.date)).join("")}</optgroup><optgroup label="Curated outings">${Object.entries(
+    const selector = `<label class="select-control" for="map-day">Map view<select id="map-day">${option("map", "All places", kind === "all")}${kind === "leg" || kind === "place" ? option("", kind === "leg" ? "Selected route" : "Selected place", true) : ""}<optgroup label="Your day plan">${days.map((d, i) => option(`map/day/${d.date}`, `${i + 1} · ${d.tab} · ${d.title}`, kind === "day" && d.date === day.date)).join("")}</optgroup><optgroup label="Curated outings">${Object.entries(
       outings,
     )
       .map(([id, o]) =>
@@ -213,7 +213,7 @@ export function createMapView(api, routeBetween) {
       case "place": {
         const p = target.place,
           near = nearby(p, places, placeCity);
-        list.innerHTML = `<p class="eyebrow">Selected pin · ${esc(cityName(placeCity(p)))}</p><h2>${esc(p.name)}</h2>${p.name_zh ? `<p class="atlas-pin-name" lang="zh-Hans">${esc(p.name_zh)}</p>` : ""}${categoryBadge(placeType(p))}<p class="atlas-pin-description">${esc(p.description || "")}</p><div class="actions">${button("Place details", "details", `data-id="${esc(p.id)}"`, "secondary", "book")}${link("Directions here", routeHash(null, p.id), "primary", "route")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div>${near.length ? `<h3 class="atlas-nearby-title">Other pins nearby</h3><p class="fine-print">Straight-line distances, not walking routes.</p>${near.map(({ p: q, km }) => mappedRow(q, `<small class="atlas-distance">~${esc(formatDistance(km * 1000))}</small>`)).join("")}` : ""}`;
+        list.innerHTML = `<p class="eyebrow">${coordinates(p) ? "Selected pin" : "No confirmed pin"} · ${esc(cityName(placeCity(p)))}</p><h2>${esc(p.name)}</h2>${p.name_zh ? `<p class="atlas-pin-name" lang="zh-Hans">${esc(p.name_zh)}</p>` : ""}${categoryBadge(placeType(p))}<p class="atlas-pin-description">${esc(p.description || "")}</p>${p.pinNote ? `<p class="fine-print">${esc(p.pinNote)}</p>` : ""}<div class="actions">${button("Place details", "details", `data-id="${esc(p.id)}"`, "secondary", "book")}${link("Directions here", routeHash(null, p.id), "primary", "route")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div>${near.length ? `<h3 class="atlas-nearby-title">Other pins nearby</h3><p class="fine-print">Straight-line distances, not walking routes.</p>${near.map(({ p: q, km }) => mappedRow(q, `<small class="atlas-distance">~${esc(formatDistance(km * 1000))}</small>`)).join("")}` : ""}`;
         break;
       }
       default: {

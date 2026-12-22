@@ -15,6 +15,7 @@ const withheld = new Set([
   15, // No agreed mountain gate.
   33, 34, 76, // Chain restaurants; no selected itinerary branch.
   108, // Scenic-area pin, not the glass platform or trailhead.
+  ...PLACES.filter(p => !validPoint(p)).map(p => p.id), // Never revive a withdrawn catalogue pin.
 ]);
 
 const sourcedIds = new Set(PLACES.filter(p => p.pinSource).map(p => p.id));

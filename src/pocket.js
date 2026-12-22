@@ -19,7 +19,7 @@ export function pocketGuide(plan) {
           ? `<ol>${plan[d.date]
               .map((s, j) => {
                 const p = getPlace(s.place);
-                return `<li><small>${esc(timingCaption(s, timings[j]))}${s.done ? " · Complete" : ""}</small><h3>${esc(stopName(s))}</h3>${s.note ? `<p>${esc(s.note)}</p>` : ""}${p ? `<details><summary>Show driver card · 中文</summary><p class="han" lang="zh-Hans">${esc(placeLabel(p))}</p><p>${esc(p.name)}</p><p class="tip">Confirm the exact branch or entrance.</p><a href="${esc(localPlace(p))}"${ext}>Find in Amap (online)</a></details>` : ""}</li>`;
+                return `<li><small>${esc(timingCaption(s, timings[j]))}${s.done ? " · Complete" : ""}</small><h3>${esc(stopName(s))}</h3>${s.note ? `<p>${esc(s.note)}</p>` : ""}${p ? `<details><summary>Show driver card · 中文</summary><p class="han" lang="zh-Hans">${esc(placeLabel(p))}</p><p>${esc(p.name)}</p><p class="tip">${esc(p.pinNote || "Confirm the exact branch or entrance.")}</p><a href="${esc(localPlace(p))}"${ext}>Find in Amap (online)</a></details>` : ""}</li>`;
               })
               .join("")}</ol>`
           : "<p>No stops planned.</p>"

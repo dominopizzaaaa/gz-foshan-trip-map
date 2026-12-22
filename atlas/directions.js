@@ -128,7 +128,7 @@ export function createDirections(api, routeBetween) {
       return;
     }
     const guide = guideForPlaces(a, b);
-    resultsNode.innerHTML = `<div class="result-heading"><p class="eyebrow">A → B</p><h2 id="results-heading" tabindex="-1">Travel options</h2><p>${esc(a.name)} → ${esc(b.name)}</p></div>
+    resultsNode.innerHTML = `<div class="result-heading"><p class="eyebrow">A → B</p><h2 id="results-heading" tabindex="-1">Travel options</h2><p>${esc(a.name)} → ${esc(b.name)}</p>${[a, b].filter(p => p.pinNote).map(p => `<p class="fine-print">${esc(p.pinNote)}</p>`).join("")}</div>
       <div class="mode-grid">${Object.entries(modes)
         .map(
           ([id, m]) =>
@@ -158,7 +158,7 @@ export function createDirections(api, routeBetween) {
       Object.keys(modes)
         .filter((m) => modes[m].profile)
         .map(async (m) => {
-          const result = await routeBetween(a, b, m);
+          const result = validPoint(a) && validPoint(b) ? await routeBetween(a, b, m) : null;
           if (job !== revision) return;
           results[m] = result;
           if (!view.hidden) renderMode(m, a, b, guide);

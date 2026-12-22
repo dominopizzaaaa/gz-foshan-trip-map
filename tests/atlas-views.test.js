@@ -5,7 +5,7 @@ import { createDirections } from "../atlas/directions.js";
 import { createMapView } from "../atlas/map.js";
 import { addStreetBase } from "../atlas/leaflet.js";
 import * as ui from "../src/common.js";
-import { PLACES as places } from "../data/places.js";
+import { GUIDE_PLACES as places } from "../data/guide-places.js";
 import { DAYS as days } from "../data/journey.js";
 import { OUTINGS as outings } from "../data/catalogue.js";
 
@@ -192,6 +192,24 @@ test("returning to directions renders the current result without announcing or u
   directions.show([]);
   assert.match(get("mode-driving").innerHTML, /No route estimate/);
   assert.equal(get("route-results").attributes["aria-busy"], "false");
+});
+
+test("an unconfirmed Xiajiao entrance stays searchable, without a map pin, nearby ranking or road request", async (t) => {
+  const { api, get } = fixture(t);
+  let requests = 0;
+  const road = async () => { requests++; return null; };
+  const directions = createDirections(api, road);
+  directions.show(["0", "38"]);
+  await nextTurn();
+  assert.equal(requests, 0);
+  assert.match(get("route-results").innerHTML, /entrance is unconfirmed/);
+  assert.match(get("mode-driving").innerHTML, /No route estimate/);
+  assert.doesNotMatch(get("mode-driving").innerHTML, /uri\.amap\.com\/navigation/);
+  const map = createMapView(api, road);
+  await map.show(["38"]);
+  assert.match(get("map-list").innerHTML, /No confirmed pin/);
+  assert.match(get("map-list").innerHTML, /Find in Amap/);
+  assert.doesNotMatch(get("map-list").innerHTML, /Other pins nearby/);
 });
 
 test("map list renders even without Leaflet: exact personal stop numbers, escaped notes, day switch, filters and selected pin details", async (t) => {

@@ -83,8 +83,16 @@ test("onward transfer handling is directed, current, escaped and never guesses m
   const r = { time: "12:00", duration: 45 },
     n = { time: "13:00" };
   const leg = (s, t, date = DAYS[0].date) => onward(s, t, r, n, date);
-  assert.match(leg({ place: 0 }, { place: 38 }), /directions\/0\/38/);
-  assert.match(leg({ place: 0 }, { place: 38 }), /15 min between/);
+  assert.match(leg({ place: 0 }, { place: 91 }), /directions\/0\/91/);
+  assert.match(leg({ place: 0 }, { place: 91 }), /15 min between/);
+  for (const [from, to] of [[0, 38], [38, 0]]) {
+    const missing = leg({ place: from }, { place: to });
+    assert.match(missing, /15 min between/);
+    assert.match(missing, /Xiajiao Night Market entrance is unconfirmed/);
+    assert.match(missing, /metro station does not confirm the market entrance/);
+    assert.match(missing, /uri\.amap\.com\/search/);
+    assert.doesNotMatch(missing, /data-transfer-from|data-refresh-road|uri\.amap\.com\/navigation/);
+  }
   assert.match(leg({ place: 0 }, { name: "<new>" }), /&lt;new&gt;/);
   assert.doesNotMatch(
     leg({ name: "Meet" }, { place: 0 }),
@@ -110,7 +118,7 @@ test("refresh retains a dated road result on failure, keeps bus and rail distinc
     btn = {};
   const el = {
     isConnected: true,
-    dataset: { transferFrom: "0", transferTo: "38", transferGap: "5" },
+    dataset: { transferFrom: "0", transferTo: "91", transferGap: "5" },
     querySelector: (q) =>
       q.includes("values") ? values : q.includes("notes") ? notes : btn,
   };

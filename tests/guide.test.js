@@ -13,6 +13,7 @@ import {
   localPlace,
 } from "../src/common.js";
 import { guideForPlaces, localFare } from "../src/travel.js";
+import { createDiscovery } from "../src/discovery.js";
 import {
   unpackLink,
   packLink,
@@ -31,7 +32,11 @@ test("all 112 original stable IDs, bilingual names, pin coordinates and outing r
     const active = getPlace(String(i));
     assert.equal(active.id, p.id);
     assert.equal(active.name_zh, p.name_zh);
-    if (![2, 42, 52, 92, 95].includes(i)) assert.equal(active, p);
+    if (i === 38) {
+      assert.equal(active.lat, null);
+      assert.equal(active.lon, null);
+      assert.match(active.pinNote, /entrance is unconfirmed/);
+    } else if (![2, 32, 42, 52, 92, 95].includes(i)) assert.equal(active, p);
     else {
       assert.match(
         active.pinSource,
@@ -45,6 +50,26 @@ test("all 112 original stable IDs, bilingual names, pin coordinates and outing r
   assert.equal(getPlace(0).name, "Canton Tower");
   assert.equal(getPlace(null), undefined);
 });
+test("all 112 place details open, with sourced links for corrected venues and name search for Xiajiao", () => {
+  let html;
+  const discovery = createDiscovery({
+    getPlan: () => plan,
+    getEndpoints: () => ({ from: null, to: null }),
+    openDialog: (page, title, body) => { assert.equal(page, "place"); html = body; },
+  });
+  for (const { id } of PLACES) {
+    const p = getPlace(id);
+    discovery.openPlace(p);
+    assert.ok(html.includes(esc(p.name_zh)));
+    if (p.pinSource) assert.ok(html.includes(p.pinSource));
+    if (id === 38) {
+      assert.match(html, /entrance is unconfirmed/);
+      assert.match(html, /Find in Amap/);
+      assert.doesNotMatch(html, /Show on map|Places nearby|~20 min/);
+    }
+  }
+});
+
 test("six supplied days, sequence and explicit appointments preserved without assigning missing venues", () => {
   assert.deepEqual(
     DAYS.map((d) => d.title),

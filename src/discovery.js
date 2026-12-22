@@ -7,6 +7,7 @@ import {
   button,
   link,
   externalLink,
+  ext,
   icon,
   esc,
   categoryBadge,
@@ -101,7 +102,7 @@ export function createDiscovery({
       img = imageForPlace(p),
       ends = getEndpoints(),
       hint =
-        ROUTE_TIPS[p.id] ||
+        p.pinNote || ROUTE_TIPS[p.id] ||
         (p.src === "override"
           ? "This pin is approximate. Verify the branch or entrance."
           : "Confirm the branch or entrance before leaving.");
@@ -127,7 +128,7 @@ export function createDiscovery({
         .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
         .join(
           "",
-        )}</dl><p class="fine-print">${p.pinSource ? `<a href="${esc(p.pinSource)}"${ext}>Map reference: ${esc(p.pinLabel)}</a> · ` : ''}${esc(hint)} Opening hours and current prices are not verified.</p><div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${link("Show on map", `map/${p.id}`, "secondary", "map")}${button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass")}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
+        )}</dl><p class="fine-print">${p.pinSource ? `<a href="${esc(p.pinSource)}"${ext}>Map reference: ${esc(p.pinLabel)}</a> · ` : ''}${esc(hint)} Opening hours and current prices are not verified.</p><div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${coordinates(p) ? link("Show on map", `map/${p.id}`, "secondary", "map") + button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass") : ""}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
     );
   }
   function food(s) {
@@ -236,7 +237,7 @@ export function createDiscovery({
         break;
       }
       case "nearby":
-        if (p) {
+        if (coordinates(p)) {
           reset();
           origin = p.id;
           $('#place-sort option[value="near"]').textContent = `Near ${p.name}`;
