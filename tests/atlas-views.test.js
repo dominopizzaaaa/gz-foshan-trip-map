@@ -174,6 +174,26 @@ test("endpoint picker searches Chinese, excludes the other endpoint, restores fo
   assert.equal(get("compare-button").disabled, false);
 });
 
+test("Somerset and Baiyun T2 resolve from direct routes and searchable endpoint names", async (t) => {
+  const { api, get } = fixture(t);
+  const seen = [];
+  const directions = createDirections(api, async (a, b) => {
+    seen.push([a.id, b.id]);
+    return null;
+  });
+  directions.show(["120", "121"]);
+  await nextTurn();
+  assert.deepEqual(directions.endpoints(), { from: 120, to: 121 });
+  assert.ok(seen.length && seen.every(([a, b]) => a === 120 && b === 121));
+  assert.match(
+    get("route-results").innerHTML,
+    /Somerset Haizhu Centre Guangzhou → Guangzhou Baiyun Airport · Terminal 2/,
+  );
+  directions.action("pick", actionEl({ end: "to" }));
+  directions.input({ id: "picker-search", value: "白云国际机场" });
+  assert.match(get("picker-results").innerHTML, /data-id="121"/);
+});
+
 test("returning to directions renders the current result without announcing or updating a hidden view", async (t) => {
   const { api, get, notices } = fixture(t),
     work = [];
@@ -197,14 +217,20 @@ test("returning to directions renders the current result without announcing or u
 test("an unconfirmed Xiajiao entrance stays searchable, without a map pin, nearby ranking or road request", async (t) => {
   const { api, get } = fixture(t);
   let requests = 0;
-  const road = async () => { requests++; return null; };
+  const road = async () => {
+    requests++;
+    return null;
+  };
   const directions = createDirections(api, road);
   directions.show(["0", "38"]);
   await nextTurn();
   assert.equal(requests, 0);
   assert.match(get("route-results").innerHTML, /entrance is unconfirmed/);
   assert.match(get("mode-driving").innerHTML, /No route estimate/);
-  assert.doesNotMatch(get("mode-driving").innerHTML, /uri\.amap\.com\/navigation/);
+  assert.doesNotMatch(
+    get("mode-driving").innerHTML,
+    /uri\.amap\.com\/navigation/,
+  );
   const map = createMapView(api, road);
   await map.show(["38"]);
   assert.match(get("map-list").innerHTML, /No confirmed pin/);

@@ -1,3 +1,5 @@
+import { KOH_FLIGHTS } from "./stay.js";
+
 // The traveller’s supplied itinerary, not a timetable. Only supplied times are set.
 // A missing place ID means no matching branch or venue has been identified.
 export const DAYS = [
@@ -15,9 +17,9 @@ export const DAYS = [
     stops: [
       {
         id: "landing",
-        name: "Land in Guangzhou & drop bags",
-        time: "01:00",
-        note: "Arrival time from the earlier trip notes. Confirm the terminal and hotel arrangements for the night of 28 December.",
+        name: "Kohs land at Guangzhou Baiyun T2",
+        time: KOH_FLIGHTS[0].arrive,
+        note: "CZ8490 departs Singapore Changi T1 at 03:55. Allow time for immigration, bags and the ride to Somerset before the Foshan outing. Confirm luggage drop with the hotel.",
       },
       {
         id: "dian",
@@ -107,7 +109,7 @@ export const DAYS = [
         id: "van",
         name: "Hired van",
         time: "07:30",
-        note: "Confirm pickup, luggage capacity, return arrangements and the booking.",
+        note: "Use Somerset as the pickup point. Confirm the van booking, passenger capacity and the return arrangements.",
       },
       {
         id: "glass",
@@ -172,13 +174,59 @@ export const DAYS = [
         time: "07:00",
         note: "About 07:00 in the group itinerary; confirm pickup.",
       },
-      { id: "kohs", name: "Kohs check out", time: "08:45" },
+      { id: "kohs", name: "Kohs check out at Somerset", time: "08:45" },
       {
         id: "flight-home",
-        name: "CZ3039 · Flight home",
-        time: "12:30",
-        note: "Time from the supplied itinerary. Confirm the airline booking, terminal and check-in deadline.",
+        name: "CZ3039 · Flight home from Baiyun T2",
+        time: KOH_FLIGHTS[1].depart,
+        note: "Kohs arrive at Singapore Changi T1 at 16:45. Confirm the check-in deadline and leave enough time for traffic and terminal formalities.",
       },
     ],
   },
 ];
+
+// Refresh only fields that still match the previous master. Keep moved/deleted
+// stops, personal edits, notes and completion state intact in existing saves.
+const previousTravel = {
+  landing: {
+    name: "Land in Guangzhou & drop bags",
+    time: "01:00",
+    note: "Arrival time from the earlier trip notes. Confirm the terminal and hotel arrangements for the night of 28 December.",
+  },
+  van: {
+    note: "Confirm pickup, luggage capacity, return arrangements and the booking.",
+  },
+  kohs: { name: "Kohs check out" },
+  "flight-home": {
+    name: "CZ3039 · Flight home",
+    note: "Time from the supplied itinerary. Confirm the airline booking, terminal and check-in deadline.",
+  },
+};
+const currentTravel = new Map(
+  DAYS.flatMap((d) => d.stops.map((s) => [s.id, s])),
+);
+export function refreshTripDetails(plan) {
+  return Object.fromEntries(
+    Object.entries(plan).map(([date, stops]) => [
+      date,
+      stops.map((s) => {
+        if (!Object.hasOwn(previousTravel, s.id) || s.place !== undefined)
+          return s;
+        const old = previousTravel[s.id];
+        // A renamed or replaced visit is personal, not a stale copy of the master.
+        if (
+          old.name &&
+          s.name !== old.name &&
+          s.name !== currentTravel.get(s.id).name
+        )
+          return s;
+        const update = Object.fromEntries(
+          Object.entries(old)
+            .filter(([key, value]) => s[key] === value)
+            .map(([key]) => [key, currentTravel.get(s.id)[key]]),
+        );
+        return { ...s, ...update };
+      }),
+    ]),
+  );
+}

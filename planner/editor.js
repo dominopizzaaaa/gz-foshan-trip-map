@@ -73,6 +73,8 @@ export function createPlanner({
   onChange = () => {},
   food,
   onward = () => "",
+  bookends = () => ({}),
+  refreshTripDetails,
   enhance = () => {},
 }) {
   const model = createModel({
@@ -80,6 +82,7 @@ export function createPlanner({
       legacyDays,
       places,
       storage: getStorage(),
+      refreshTripDetails,
     }),
     byPlace = new Map(places.map((p) => [p.id, p]));
   const byDate = new Map(days.map((d) => [d.date, d]));
@@ -216,6 +219,7 @@ export function createPlanner({
       panelId = `pl-body-${day.date}`,
       timings = open ? dayTiming(day, stops) : [],
       warnings = open ? scheduleNotes(applyTiming(day, stops), nameOf) : null;
+    const edges = open ? bookends(day, stops) : {};
     return `<article class="pl-day ${open ? "is-open" : ""}" data-plan-date="${esc(day.date)}">
       <h2 class="pl-day-heading"><button id="${titleId}" type="button" class="pl-day-toggle" data-plan-cmd="day" ${memoAttrs(day.date)} data-plan-drop="end" aria-expanded="${open}" aria-controls="${panelId}">
         <span class="pl-day-num"><small>DAY</small>${num}</span><span class="pl-day-title"><small>${esc(day.tab)}${routeChanged ? " <i> / </i> PERSONAL ROUTE" : day.region ? ` <i> / </i> ${esc(day.region)}` : ""}</small><strong>${routeChanged ? "Your day plan" : esc(day.title)}</strong></span>
@@ -223,8 +227,8 @@ export function createPlanner({
       <div id="${panelId}" role="region" aria-labelledby="${titleId}"${!open ? " hidden" : ""}>${
         open
           ? `<div class="pl-day-intro"><div>${intro}</div><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}</div></div>
-        ${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j + 1], timings[j], timings[j + 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
-        <div class="pl-day-foot" ${memoAttrs(day.date)} data-plan-drop="end"><span>${complete} of ${stops.length} complete</span>${button("reset-day", "Restore master day", "undo", `${memoAttrs(day.date)} ${!customized ? "disabled" : ""}`)}</div>`
+        ${edges.start || ""}${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j + 1], timings[j], timings[j + 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
+        ${edges.end || ""}<div class="pl-day-foot" ${memoAttrs(day.date)} data-plan-drop="end"><span>${complete} of ${stops.length} complete</span>${button("reset-day", "Restore master day", "undo", `${memoAttrs(day.date)} ${!customized ? "disabled" : ""}`)}</div>`
           : ""
       }</div></article>`;
   }

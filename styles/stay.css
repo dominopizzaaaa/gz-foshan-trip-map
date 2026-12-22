@@ -1,0 +1,156 @@
+.stay-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #193e34;
+  color: #fff5d9;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border-radius: 1rem;
+}
+.stay-hero h2,
+.stay-hero .eyebrow {
+  color: inherit;
+}
+.stay-hero h2 {
+  margin-block: 0.25rem 0.5rem;
+}
+.stay-hero .actions {
+  margin-top: 1rem;
+}
+.stay-emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: clamp(4rem, 12vw, 7rem);
+  aspect-ratio: 1;
+  border: 1px solid #e4c88890;
+  border-radius: 50%;
+  color: #ebc485;
+}
+.stay-emblem .icon {
+  inline-size: 50%;
+  block-size: 50%;
+}
+.stay-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.6rem;
+}
+.stay-picks,
+.flight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+}
+.stay-pick,
+.flight-ticket {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--white);
+  break-inside: avoid;
+}
+.stay-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.stay-pick h3 {
+  margin-block: 0.55rem 0;
+}
+.stay-pick p {
+  margin-block: 0.35rem;
+}
+.stay-pick small {
+  color: var(--muted);
+  margin-bottom: 0.7rem;
+}
+.stay-pick .actions {
+  margin-top: auto;
+}
+.stay-leg {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  margin: 0.7rem clamp(0.7rem, 2vw, 1.55rem);
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--mint);
+  overflow-wrap: anywhere;
+}
+.stay-leg .eyebrow,
+.stay-leg h3,
+.stay-leg p {
+  margin: 0 0 0.32rem;
+}
+.stay-leg h3 {
+  font-size: 1.1rem;
+}
+.stay-leg p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.stay-leg .actions {
+  margin-top: 0.5rem;
+}
+.stay-leg-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--teal);
+}
+.flight-ticket header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  justify-content: space-between;
+}
+.flight-ticket header span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.flight-endpoints {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+.flight-endpoints div {
+  display: grid;
+}
+.flight-endpoints strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.flight-endpoints small {
+  color: var(--muted);
+}
+.flight-endpoints > span {
+  color: var(--teal);
+}
+@media (max-width: 760px) {
+  .mobile-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 430px) {
+  .stay-emblem {
+    display: none;
+  }
+}
+@media print {
+  .flight-ticket {
+    border: 1px solid #999;
+  }
+}

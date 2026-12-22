@@ -229,6 +229,7 @@ export function createModel({
   places,
   storage = null,
   now = () => Date.now(),
+  refreshTripDetails = (plan) => plan,
 }) {
   const schema = createSchema(days, legacyDays, places),
     { dates, master, validatePlan } = schema;
@@ -283,7 +284,7 @@ export function createModel({
         const saved = JSON.parse(lastRead);
         if (saved?.version !== 2 || !validatePlan(saved.plan))
           throw new Error("invalid plan");
-        plan = saved.plan;
+        plan = refreshTripDetails(saved.plan);
         status = "Saved on this device.";
         if (
           Array.isArray(saved.past) &&
@@ -292,8 +293,14 @@ export function createModel({
           saved.past.every(validEntry) &&
           saved.future.every(validEntry)
         ) {
-          past = saved.past;
-          future = saved.future;
+          past = saved.past.map((e) => ({
+            ...e,
+            plan: refreshTripDetails(e.plan),
+          }));
+          future = saved.future.map((e) => ({
+            ...e,
+            plan: refreshTripDetails(e.plan),
+          }));
         } else
           notice =
             "Saved itinerary recovered. Its unreadable history is not available.";

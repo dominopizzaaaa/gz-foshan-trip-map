@@ -105,7 +105,7 @@ test("onward transfer handling is directed, current, escaped and never guesses m
   assert.match(getPlace(92).pinLabel, /Shisanhang Plaza.*not Baima/);
   const d = DAYS.at(-1);
   assert.match(leg(d.stops[0], d.stops[1], d.date), /Separate families/);
-  assert.match(leg(d.stops[1], d.stops[2], d.date), /45–75 min/);
+  assert.equal(leg(d.stops[1], d.stops[2], d.date), "");
   assert.doesNotMatch(
     leg({ ...d.stops[1], name: "New start" }, d.stops[2], d.date),
     /45–75/,

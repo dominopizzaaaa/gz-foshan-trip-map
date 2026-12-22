@@ -1,6 +1,6 @@
 import * as ui from "./common.js";
 import { GUIDE_PLACES as PLACES } from "../data/guide-places.js";
-import { DAYS } from "../data/journey.js";
+import { DAYS, refreshTripDetails } from "../data/journey.js";
 import { OUTINGS } from "../data/catalogue.js";
 import { LEGACY_DAYS } from "../data/archive.js";
 import { createPlanner } from "../planner/editor.js";
@@ -12,6 +12,7 @@ import { guideForPlaces, renderLegGuide, localFare } from "./travel.js";
 import { onward } from "./onward.js";
 import { createDayCompanion } from "./day-companion.js";
 import { createRouter } from "../atlas/routing.js";
+import { hotelBookends, nearHotelView } from "./stay.js";
 import { visitType } from "../planner/timing.js";
 const routeBetween = createRouter();
 const { $, $$, esc, icon, button, getPlace, store } = ui,
@@ -21,6 +22,7 @@ const nav = [
   ["home", "Overview", "home"],
   ["itinerary", "Itinerary", "calendar"],
   ["explore", "Explore", "compass"],
+  ["near-hotel", "Near hotel", "pin"],
   ["map", "Map", "map"],
   ["directions", "Directions", "route"],
 ];
@@ -129,6 +131,8 @@ planner = createPlanner({
   photo: photoSrc,
   food: (s) => discovery.food(s),
   onward,
+  bookends: hotelBookends,
+  refreshTripDetails,
   enhance: createDayCompanion($("#planner"), routeBetween),
   onChange() {
     if (page === "map") atlas?.refresh();
@@ -213,6 +217,11 @@ function route(force = false, first = false) {
         ?.scrollIntoView({ block: "start" });
   }
   if (page === "explore") discovery.render();
+  if (page === "near-hotel") {
+    $("#stay-content").innerHTML = nearHotelView(parts[0]);
+    if (parts[0] && !first)
+      $(".stay-filters [aria-current]")?.focus({ preventScroll: true });
+  }
   if (page === "map" || page === "directions") openAtlas(page, parts, hash);
   if (p === "place") discovery.openPlace(getPlace(parts[0]));
   if (p === "outing") discovery.openOuting(parts[0]);

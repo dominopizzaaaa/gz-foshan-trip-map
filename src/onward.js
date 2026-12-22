@@ -52,22 +52,9 @@ export function onward(s, n, timing, nextTiming, date) {
     return wrap(
       '<p class="transfer-note">Same catalogue place. No transfer planned; check whether the meeting point changes.</p>',
     );
-  if (
-    conditional(s, n, date, "kohs", "flight-home") ||
-    conditional(s, n, date, "van", "glass")
-  ) {
-    const airport = s.id === "kohs",
-      g = LEG_GUIDES[airport ? "checkout>airport" : "gulong-depart>gulong"],
-      [label, url] = TRANSPORT_SOURCES[airport ? "airport" : "gulong"];
-    return wrap(
-      cells({
-        walking: "Not planned",
-        bus: "Check service",
-        train: "Check connections",
-        driving: airport ? "Check from hotel" : g.time.split(";")[0],
-      }) +
-        `<p class="transfer-note">${airport ? `The original ${esc(g.time.split(";")[0])} taxi allowance was from the Canton Tower area, not from Somerset. Check the route from the <a href="#hotel">hotel address</a> to your booked terminal and allow for check-in.` : "Car / hired van budget from Guangzhou to the Gulong scenic area, not a pick-up confirmation. Confirm the actual meeting point."} Source: original trip planning notes, not live traffic. <a href="${esc(url)}"${ext}>${esc(label)}</a>.</p>`,
-    );
+  if (conditional(s, n, date, "van", "glass")) {
+    const [label, url] = TRANSPORT_SOURCES.gulong;
+    return wrap(`<p class="transfer-note">Hired van from Somerset. Confirm pickup and return with the driver. The older ${esc(LEG_GUIDES["gulong-depart>gulong"].time.split(";")[0])} allowance was for a general Guangzhou departure, not a checked route from this hotel. <a href="${esc(url)}"${ext}>${esc(label)}</a>.</p>`);
   }
   if (!validPoint(a) || !validPoint(b)) return "";
   const nav = navigationLink(a, b, "transit", placeLabel, placeCity);

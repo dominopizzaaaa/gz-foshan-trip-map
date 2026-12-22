@@ -31,7 +31,10 @@ export function createHome({ getPlan, getSaved, card }) {
   }
   let initialized = false;
   function render() {
-    if (!initialized) { init(); initialized = true; }
+    if (!initialized) {
+      init();
+      initialized = true;
+    }
     const plan = getPlan();
     clock();
     $("#journey-grid").innerHTML = DAYS.map((d, i) => {
@@ -50,6 +53,10 @@ export function createHome({ getPlan, getSaved, card }) {
           `<button class="kit-shortcut" data-action="${a}">${icon(i)}<span>${l}</span>${icon("chevron")}</button>`,
       )
       .join("");
+    $("#home-kit").insertAdjacentHTML(
+      "beforeend",
+      `<a class="kit-shortcut" href="#near-hotel">${icon("pin")}<span>Food &amp; massage near Somerset</span>${icon("chevron")}</a>`,
+    );
     shelf();
   }
   function init() {

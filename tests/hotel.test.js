@@ -1,9 +1,11 @@
+import { BASE, BAIYUN_T2 } from "../data/stay.js";
+import { refreshTripDetails } from "../data/journey.js";
+import { hotelBookends, nearHotelView } from "../src/stay.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DAYS } from "../data/journey.js";
 import { copyHotelAddress, hotelCard } from "../src/hotel.js";
 import { createKit } from "../src/kit.js";
-import { onward } from "../src/onward.js";
 import { pocketGuide } from "../src/pocket.js";
 
 const chinese = "广州市海珠区叠景路164号合生广场南区C栋";
@@ -119,20 +121,75 @@ test("Trip Kit opens the live hotel card, retains flight notes and prints nonint
   assert.equal(kit.action("trip-info"), true);
   assert.equal(opened[0], "trip-info");
   assertAddress(opened[2]);
-  assert.match(opened[2], /CZ3039/);
+  for (const detail of [
+    "CZ8490",
+    "CZ3039",
+    "03:55",
+    "07:55",
+    "12:30",
+    "16:45",
+    "SIN · T1",
+    "CAN · T2",
+  ])
+    assert.ok(opened[2].includes(detail), detail);
+  assert.doesNotMatch(opened[2], /01:00/);
   assert.doesNotMatch(opened[2], /No hotel address/);
   win.dispatchEvent(new Event("beforeprint"));
   assertAddress(printRoot.innerHTML);
   assert.doesNotMatch(printRoot.innerHTML, /copy-hotel|id="hotel-address-/);
 });
 
-test("airport transfer does not present the old Canton Tower estimate as a Somerset route", () => {
-  const day = DAYS.at(-1);
-  const [from, to] = ["kohs", "flight-home"].map((id) =>
-    day.stops.find((s) => s.id === id),
+test("the day bookends follow Somerset, the correct terminal, and the personal stop order", () => {
+  const [arrival, city, , gorge, , departure] = DAYS;
+  const inbound = hotelBookends(arrival, arrival.stops);
+  assert.match(
+    inbound.start,
+    new RegExp(`directions/${BAIYUN_T2.id}/${BASE.id}`),
   );
-  const leg = onward(from, to, {}, {}, day.date);
-  assert.match(leg, /<dd>Check from hotel<\/dd>/);
-  assert.match(leg, /href="#hotel"/);
-  assert.match(leg, /from the Canton Tower area, not from Somerset/);
+  assert.match(inbound.start, /Dian Dou De/);
+  assert.match(inbound.end, /BingSheng dinner → Somerset/);
+  assert.doesNotMatch(inbound.end, /directions\/34/);
+  const reverse = hotelBookends(city, [...city.stops].reverse());
+  assert.match(reverse.start, new RegExp(`directions/${BASE.id}/42`));
+  assert.match(reverse.end, new RegExp(`directions/7/${BASE.id}`));
+  assert.match(hotelBookends(gorge, gorge.stops).start, /Hired van pickup/);
+  const outbound = hotelBookends(departure, departure.stops);
+  assert.match(
+    outbound.start,
+    new RegExp(`directions/${BASE.id}/${BAIYUN_T2.id}`),
+  );
+  assert.doesNotMatch(outbound.start, /45–75|Canton Tower/);
+  assert.equal(outbound.end, "");
+});
+
+test("hotel hub filters the group list and uses local search for unverified massage branches", () => {
+  assert.match(nearHotelView(), /Ze 8/);
+  assert.match(nearHotelView(), /#near-hotel\/food" aria-current/);
+  const massage = nearHotelView("massage");
+  assert.match(massage, /Osotto Nanmei/);
+  assert.match(massage, /Branch location to confirm/);
+  assert.match(massage, /Search nearby massage in Amap/);
+  assert.doesNotMatch(massage, /Ze 8| km straight-line/);
+});
+
+test("older saved plans get corrected ticket facts without undoing edits or moving stops", () => {
+  const day = DAYS[0].date;
+  const stale = {
+    id: "landing",
+    name: "Land in Guangzhou & drop bags",
+    time: "01:00",
+    personalNote: "Ask family",
+    done: true,
+  };
+  const edited = { ...stale, time: "06:00" };
+  const unrelated = { ...stale, name: "Meet at the airport" };
+  const plan = { [day]: [stale, edited, unrelated], "2027-01-01": [] };
+  const result = refreshTripDetails(plan);
+  assert.equal(result[day][0].time, "07:55");
+  assert.equal(result[day][0].personalNote, "Ask family");
+  assert.equal(result[day][0].done, true);
+  assert.equal(result[day][1].time, "06:00");
+  assert.equal(result[day][2], unrelated);
+  assert.equal(plan[day][0].time, "01:00");
+  assert.deepEqual(result["2027-01-01"], []);
 });

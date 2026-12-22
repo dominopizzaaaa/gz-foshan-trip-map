@@ -1,3 +1,4 @@
+import { BASE, BAIYUN_T2 } from "../data/stay.js";
 import {
   modes,
   navigationLink,
@@ -77,7 +78,8 @@ export function createDirections(api, routeBetween) {
   }
   function renderPicker(q) {
     const other = picker === "from" ? to : from;
-    const list = ranked(places.filter((p) => p.id !== other && matches(p, q)));
+    const pool = q.trim() ? [...places, BASE, BAIYUN_T2] : places;
+    const list = ranked(pool.filter((p) => p.id !== other && matches(p, q)));
     const limit = q.trim() ? 20 : 8;
     $("picker-count").textContent = q.trim()
       ? `${Math.min(list.length, limit)} of ${list.length} matches`
@@ -128,7 +130,13 @@ export function createDirections(api, routeBetween) {
       return;
     }
     const guide = guideForPlaces(a, b);
-    resultsNode.innerHTML = `<div class="result-heading"><p class="eyebrow">A → B</p><h2 id="results-heading" tabindex="-1">Travel options</h2><p>${esc(a.name)} → ${esc(b.name)}</p>${[a, b].filter(p => p.pinNote).map(p => `<p class="fine-print">${esc(p.pinNote)}</p>`).join("")}</div>
+    resultsNode.innerHTML = `<div class="result-heading"><p class="eyebrow">A → B</p><h2 id="results-heading" tabindex="-1">Travel options</h2><p>${esc(a.name)} → ${esc(b.name)}</p>${[
+      a,
+      b,
+    ]
+      .filter((p) => p.pinNote)
+      .map((p) => `<p class="fine-print">${esc(p.pinNote)}</p>`)
+      .join("")}</div>
       <div class="mode-grid">${Object.entries(modes)
         .map(
           ([id, m]) =>
@@ -158,7 +166,8 @@ export function createDirections(api, routeBetween) {
       Object.keys(modes)
         .filter((m) => modes[m].profile)
         .map(async (m) => {
-          const result = validPoint(a) && validPoint(b) ? await routeBetween(a, b, m) : null;
+          const result =
+            validPoint(a) && validPoint(b) ? await routeBetween(a, b, m) : null;
           if (job !== revision) return;
           results[m] = result;
           if (!view.hidden) renderMode(m, a, b, guide);

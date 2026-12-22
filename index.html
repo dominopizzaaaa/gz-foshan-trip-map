@@ -24,11 +24,12 @@
     <meta property="og:image:height" content="784" />
     <meta property="og:image:alt" content="Sunset on the Pearl River, Guangzhou. Photograph by William Alen, CC BY 3.0." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="./assets/seal.svg" type="image/svg+xml" />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="stylesheet" href="./styles/base.css" />
     <link rel="stylesheet" href="./styles/guide.css" />
     <link rel="stylesheet" href="./planner/planner.css" />
     <link rel="stylesheet" href="./atlas/atlas.css" />
+    <link rel="stylesheet" href="./styles/stay.css" />
     <script type="module" src="./src/app.js"></script>
   </head>
   <body>
@@ -244,6 +245,10 @@
           Pins may represent an area or a suggested branch. Confirm the entrance
           before leaving.
         </p>
+      </section>
+      <section id="view-near-hotel" hidden aria-labelledby="near-hotel-title">
+        <header class="page-heading"><p class="eyebrow">THE NEIGHBOURHOOD GUIDE</p><h1 id="near-hotel-title" tabindex="-1">Near your hotel<span class="period">.</span></h1><p>Good food, a foot massage or an easy evening around your Haizhu base.</p></header>
+        <div id="stay-content"></div>
       </section>
       <section id="view-directions" hidden aria-labelledby="directions-title">
         <header class="page-heading">

@@ -1,3 +1,4 @@
+import { BASE, BAIYUN_T2 } from "../data/stay.js";
 import { ICONS } from "./icons.js";
 import {
   CAT,
@@ -50,12 +51,12 @@ export const store = {
     }
   },
 };
-const ids = new Map(PLACES.map((p) => [p.id, p]));
+const ids = new Map([...PLACES, BASE, BAIYUN_T2].map((p) => [p.id, p]));
 export const getPlace = (id) =>
   /^\d+$/.test(String(id ?? "")) ? ids.get(Number(id)) : undefined;
 export const placeType = (p) =>
     p
-      ? TYPE_OVERRIDES[p.id] || PLACE_TYPES[p.category] || "sights"
+      ? p.type || TYPE_OVERRIDES[p.id] || PLACE_TYPES[p.category] || "sights"
       : "transfer",
   catLabel = (p) => CAT[placeType(p)].label;
 export const categoryBadge = (t) =>
@@ -137,7 +138,7 @@ export const categories = (current) =>
 export const filterByType = (p, f) =>
   !f || (f === "day-trip" ? p.category === "Day trips" : placeType(p) === f);
 const texts = new Map(
-  PLACES.map((p) => [
+  [...ids.values()].map((p) => [
     p.id,
     [
       p.name,
