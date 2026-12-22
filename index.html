@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="./planner/planner.css" />
     <link rel="stylesheet" href="./atlas/atlas.css" />
     <link rel="stylesheet" href="./styles/stay.css" />
+    <link rel="stylesheet" href="./styles/passport.css" />
     <script type="module" src="./src/app.js"></script>
   </head>
   <body>
@@ -80,6 +81,17 @@
             ><span id="cover-caption"></span>
           </div>
         </div>
+        <a class="passport-invite" href="#passport">
+          <span class="passport-invite-mark" aria-hidden="true">
+            <span>岭南</span><i data-icon="compass"></i>
+          </span>
+          <div class="passport-invite-copy">
+            <p class="eyebrow">Two families · six chapters</p>
+            <h2>Crew Passport</h2>
+            <p>Take on a daily mission, collect stamps and make a postcard.</p>
+          </div>
+          <span class="passport-invite-cta" aria-hidden="true">Open passport <i data-icon="arrow"></i></span>
+        </a>
         <div class="home-section">
           <div class="section-heading">
             <div>
@@ -312,6 +324,14 @@
           </div>
           <div class="route-results" id="route-results" aria-busy="false"></div>
         </div>
+      </section>
+      <section id="view-passport" hidden aria-labelledby="passport-title">
+        <header class="page-heading passport-heading">
+          <p class="eyebrow"><span class="accent-rule"></span> The group edition</p>
+          <h1 id="passport-title" tabindex="-1">Crew Passport<span class="period">.</span></h1>
+          <p>Six small adventures to do together.</p>
+        </header>
+        <div id="passport-content"></div>
       </section>
     </main>
     <footer class="site-footer wrap">

@@ -7,6 +7,7 @@ import { createPlanner } from "../planner/editor.js";
 import { photoSrc } from "./media.js";
 import { createHome } from "./home.js";
 import { createKit } from "./kit.js";
+import { createPassport } from "./passport.js";
 import { createDiscovery } from "./discovery.js";
 import { guideForPlaces, renderLegGuide, localFare } from "./travel.js";
 import { onward } from "./onward.js";
@@ -25,9 +26,11 @@ const nav = [
   ["near-hotel", "Near hotel", "pin"],
   ["map", "Map", "map"],
   ["directions", "Directions", "route"],
+  ["passport", "Passport", "book"],
 ];
 for (const n of $$(".main-nav"))
   n.innerHTML = nav
+    .filter(([id]) => id !== "passport" || !n.classList.contains("mobile-nav"))
     .map(
       ([id, label, symbol]) =>
         `<a href="#${id}" data-nav="${id}">${icon(symbol)}<span>${label}</span></a>`,
@@ -187,6 +190,14 @@ home = createHome({
   card: discovery.card,
 });
 kit = createKit({ ...dependencies, planner, resize: () => atlas?.resize() });
+const passport = createPassport({
+  mount: $("#passport-content"),
+  announce,
+  onChapterChange(date) {
+    activeHash = `passport/${date}`;
+    history.replaceState(null, "", `#${activeHash}`);
+  },
+});
 function route(force = false, first = false) {
   const hash = location.hash.slice(1);
   if (!force && activeHash === hash) return;
@@ -217,6 +228,7 @@ function route(force = false, first = false) {
         ?.scrollIntoView({ block: "start" });
   }
   if (page === "explore") discovery.render();
+  if (page === "passport") passport.show(parts[0]);
   if (page === "near-hotel") {
     $("#stay-content").innerHTML = nearHotelView(parts[0]);
     if (parts[0] && !first)
@@ -229,6 +241,7 @@ function route(force = false, first = false) {
   if (p === "copy") kit.shared(parts[0]);
   if (p === "master") kit.action("master");
   if (p === "hotel") kit.action("trip-info");
+  if (p === "credits") kit.action("credits");
   document.title = `${page === "home" ? "Guangzhou & Foshan" : nav.find(([id]) => id === page)[1] + " · Guangzhou & Foshan"} — Lingnan Atlas`;
 }
 // Only reveal a venue photo once decoded enough to fire load. The independent

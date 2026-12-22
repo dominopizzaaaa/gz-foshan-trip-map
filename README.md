@@ -9,7 +9,14 @@
 - **Explore:** all 112 original IDs and bilingual names, group favourites, name and proximity sorting, filters, saved places, nearby suggestions and day selection. Chinese driver cards use the original branch/entrance hints. Photos are attached only to identified locations; original category artwork covers the rest. Group votes are historical opinions, not public ratings.
 - **Map & directions:** clustered catalogue, city and type filters, day/outing views, step numbers matching the personal plan, clickable markers, searchable endpoints, swap and mode comparison. A dotted itinerary line is not a road route. Driver/walking/cycling estimates use road-network data, never claimed as live traffic. Transit is a navigation-app handoff with source notes where available, not a fabricated timetable.
 - **Near hotel:** the trip uses Somerset Haizhu Centre as its sole base. The neighbourhood tab separates food and massage, links to Amap, and distinguishes catalogue pin distances from unconfirmed branches. Arrival and departure transfers use Baiyun T2; other days use the first and last stops of the personal itinerary.
+- **Crew Passport:** [six photo-led missions](https://dominopizzaaaa.github.io/gz-foshan-trip-map/#passport) linked to the day plans, collectible stamps, field notes, and a rotating navigator, food scout and photo lead. Save a 1200 × 920 PNG postcard with the chapter’s destination image and earned stamps.
 - **Trip kit:** editable packing list, [bilingual hotel delivery address](https://dominopizzaaaa.github.io/gz-foshan-trip-map/#hotel) with copy buttons and China contact number, flight notes, weather when available and source credits. Both the printable itinerary and the offline HTML pocket guide include the hotel card. Recipient phone numbers belong in the shop’s checkout, not in the guide. The **downloaded** pocket guide works without data; the interactive site is not an offline maps app.
+
+## Crew Passport privacy
+
+Open the Passport from the overview or Trip Kit, or open a day's **Field mission** from the itinerary. In **Add your crew**, enter nicknames or load a local `.json` file with this format: `{"type":"lingnan-crew","version":1,"groups":[["Guest One"],["Guest Two"]]}`. The two lists allow up to twelve nicknames each. Manual save or a valid import replaces the local roster; blank both lists and save to remove it.
+
+Crew nicknames, notes, stamps and role rotation are stored in this browser (`trip.passport.v1`), not in the public guide, itinerary export, share links or any server. Browser storage is not encrypted personal storage; avoid sensitive details and clear saved crew on shared devices. Clearing site data removes progress. The postcard contains only the public destination, photo credits and earned chapter stamps. Postcard artwork is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); photos are credited separately.
 
 ## Master, personal edits and group sharing
 

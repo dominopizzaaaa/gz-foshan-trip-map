@@ -79,6 +79,7 @@ export function createKit({
       "settings",
       "Trip kit",
       `<p class="eyebrow">YOUR POCKET COMPANION</p><div class="kit-menu">${[
+        ["passport", "book", "Crew Passport"],
         ["packing", "bag", "Packing checklist"],
         ["trip-info", "pin", "Hotel address, deliveries & flights"],
         ["weather", "sun", "Trip weather"],
@@ -265,8 +266,11 @@ export function createKit({
       case "open-personal":
         navigate("itinerary");
         break;
+      case "passport":
+        navigate("passport");
+        break;
       case "credits":
-        openDialog("credits", "Photography credits", photoCredits());
+        openDialog("credits", "Photography credits", `${photoCredits()}<p class="fine-print">Postcard artwork: Lingnan Atlas, <a href="https://creativecommons.org/licenses/by-sa/4.0/"${ext}>CC BY-SA 4.0</a>. Photos are credited separately.</p>`);
         break;
       case "text-size": {
         const l = document.documentElement.classList.toggle("large");

@@ -26,6 +26,7 @@ const glyphs = {
   edit: "m15 5 4 4M4 20l4-1 12-12-3-3L5 16z",
   move: "M8 5v14m-3-11 3-3 3 3m5 11V5m-3 11 3 3 3-3",
   map: "m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16",
+  spark: "m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z",
   undo: "M8 5 3 10l5 5M3 10h10a7 7 0 0 1 7 7v2",
   redo: "m16 5 5 5-5 5m5-5H11a7 7 0 0 0-7 7v2",
   history: "M3 5v5h5m-5 0a9 9 0 1 1 1 7m8-11v6l3 2",
@@ -249,7 +250,7 @@ export function createPlanner({
         <span class="pl-day-weather" data-forecast-day="${esc(day.date)}">Checking forecast…</span><span class="pl-count">${complete ? `${complete}/${stops.length} done` : `${stops.length} stops`}</span>${thumb && !routeChanged ? `<img class="pl-thumb" src="${esc(thumb)}" loading="lazy" alt="">` : ""}<span class="pl-expand">${icon(open ? "minus" : "plus")}</span></button></h2>
       <div id="${panelId}" role="region" aria-labelledby="${titleId}"${!open ? " hidden" : ""}>${
         open
-          ? `<div class="pl-day-intro"><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}</div></div>
+          ? `<div class="pl-day-intro"><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}${link(`passport/${day.date}`, "Field mission", "spark")}</div></div>
         ${edges.start || ""}${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j + 1], timings[j], timings[j + 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
         ${edges.end || ""}<div class="pl-day-foot" ${memoAttrs(day.date)} data-plan-drop="end"><span>${complete} of ${stops.length} complete</span>${button("reset-day", "Restore master day", "undo", `${memoAttrs(day.date)} ${!customized ? "disabled" : ""}`)}</div>`
           : ""

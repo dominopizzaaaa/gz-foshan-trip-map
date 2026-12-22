@@ -16,6 +16,12 @@
 - In the actual interface, switched between Foshan, Guangzhou and Gulong forecast points, reviewed the four onward modes, verified the Hike filter and removed menu entries, and checked that the timeline fits 320, 768 and 1440 px viewports.
 - Compared corrected venue locations to their named OpenStreetMap records. Road samples are directional and coordinate-matched, not estimates copied from a different leg. Bus and metro coverage and modeling are documented under `data/transit/`. Unresolved stops, independent family departures and unavailable routes have explicit states.
 
+## Crew Passport update
+
+- Tested all six date-linked chapters, reversible stamps, the completion mark, saving notes and preserving drafts, rotating roles, valid and malformed crew imports, and escaping markup in local text. Checked that itinerary storage is unchanged and that stamps, notes and roster survive a reload.
+- Checked headless Chrome at 320, 390, 568, 768, 820, 1001, 1121 and 1440 CSS pixels, with normal and enlarged text. All six locally served chapter photos decoded. Verified a real 1200 × 920 PNG download and an illustrated export after intentionally blocking a chapter photo. Checked the credit link, unavailable-storage message and absence of uncaught page errors.
+- In a fresh disposable local session, run `await (await import('./tests/passport-browser.js')).testPassport({ disposable: true });`. Use the original smoke test below for the itinerary, discovery, map and packing flows.
+
 ## Repeat without touching someone's trip
 
 Serve the repository root with `npm start`, open a **fresh private tab** at `http://127.0.0.1:4173/`, and run:
