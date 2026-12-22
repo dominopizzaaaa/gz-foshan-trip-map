@@ -41,7 +41,15 @@ export function createHome({ getPlan, getSaved, card }) {
       const stops = plan[d.date],
         done = stops.filter((s) => s.done).length,
         photo = PHOTOS[d.photo];
-      return `<a class="journey-card" href="#itinerary/${d.date}"><div class="journey-picture day-art-${i}">${photo ? photoTag(photo, { decorative: true, sizes: "(max-width: 640px) 95vw, (max-width: 980px) 46vw, 365px" }) : `<span class="day-illustration" aria-hidden="true">${icon(["landmark", "landmark", "spark", "tree", "tree", "route"][i])}</span>`}<span class="day-tab">DAY ${pad(i + 1)}</span><span class="day-zh" lang="zh-Hans">${d.zh}</span></div><div class="journey-copy"><p class="eyebrow">${esc(d.tab)} <b>/</b> ${d.region}</p><h3>${esc(d.title)}</h3><p>${esc(JSON.stringify(stops) === JSON.stringify(d.stops) ? d.intro : stops.length ? stops.slice(0, 3).map(stopName).join(" → ") + (stops.length > 3 ? " …" : "") : "An open day in your personal plan.")}</p><div class="card-tail"><span>${icon("pin")} ${stops.length} stops${done ? ` · ${done} complete` : ""}</span>${icon("arrow")}</div></div></a>`;
+      return `<a class="journey-card" href="#itinerary/${d.date}"><div class="journey-picture day-art-${i}">${photo ? photoTag(photo, { decorative: true, sizes: "(max-width: 640px) 95vw, (max-width: 980px) 46vw, 365px" }) : `<span class="day-illustration" aria-hidden="true">${icon(["landmark", "landmark", "spark", "tree", "tree", "route"][i])}</span>`}<span class="day-tab">DAY ${pad(i + 1)}</span><span class="day-zh" lang="zh-Hans">${d.zh}</span></div><div class="journey-copy"><p class="eyebrow">${esc(d.tab)} <b>/</b> ${d.region}</p><h3>${esc(d.title)}</h3><p>${esc(
+        stops.length
+          ? stops
+              .filter((s) => s.place !== undefined)
+              .slice(0, 3)
+              .map(stopName)
+              .join(" · ")
+          : "No stops yet",
+      )}</p><div class="card-tail"><span>${icon("pin")} ${stops.length} stops${done ? ` · ${done} complete` : ""}</span>${icon("arrow")}</div></div></a>`;
     }).join("");
     $("#home-kit").innerHTML = [
       ["packing", "bag", "Packing checklist"],

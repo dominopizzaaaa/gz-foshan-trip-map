@@ -50,3 +50,7 @@ The itinerary loads compact daily forecasts from Open-Meteo inside the forecast 
 The day planner's [bus and metro methodology and coverage](data/transit/README.md) documents the dated OpenStreetMap data, allowed routes and modeled waits. [Venue pin corrections](data/guide-places.js) for Shamian West Bridge, the Xihua Road bus stop, Shisanhang Plaza, Tao Tao Ju on Dishifu Road, Wanguo and Nan Yuan are used consistently across the guide without rewriting the original catalogue. Xiajiao Night Market remains in the plan and can be searched by name; no pin or travel estimate is offered until its entrance is confirmed. Walking and taxi snapshots can be refreshed with `node scripts/build-road-baselines.mjs`.
 
 See [the original-site audit](AUDIT.md) for the baseline and design decisions, and [the release checks](QA.md) for browser coverage and instructions.
+
+### Venue hours
+
+The guide displays compact source-linked opening times where a branch-level source was available. Unverified hours are not guessed. Venue hours are ordinary listings, not live or holiday schedules. The Foshan Ancestral Temple performance windows are corroborated by TravelChinaGuide and China Highlights; no date-specific operator confirmation was available. Near-hotel image credits are in `assets/photos/CREDITS.md`.

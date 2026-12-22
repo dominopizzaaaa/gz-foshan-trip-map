@@ -1,3 +1,4 @@
+import { venueHours, templeShow } from "./venue.js";
 import { BASE, BAIYUN_T2 } from "../data/stay.js";
 import { GUIDE_PLACES as PLACES } from "../data/guide-places.js";
 import { DAYS } from "../data/journey.js";
@@ -52,7 +53,7 @@ export function createDiscovery({
     DAYS.filter((d) => plan[d.date].some((s) => s.place === id));
   function card(p, plan = getPlan()) {
     const days = onDays(p.id, plan);
-    return `<a class="place-card editorial-card" href="#place/${p.id}" data-action="details" data-id="${p.id}"><div class="card-plate">${plate(p)}${saved.has(p.id) ? `<span class="saved-flag" aria-label="Saved">${icon("bookmark")}</span>` : ""}</div><div class="card-copy"><div class="card-metadata">${categoryBadge(placeType(p))}<span class="eyebrow">${esc(cityEn(p))}</span></div><h3>${esc(p.name)}</h3><p class="chinese" lang="zh-Hans">${esc(p.name_zh)}</p><p class="card-excerpt">${esc(p.description)}</p><div class="card-tail">${days.length ? `<span>${icon("calendar")} ${days.map((d) => esc(d.tab)).join(" · ")}</span>` : "<span>Place details</span>"}${icon("arrow")}</div></div></a>`;
+    return `<a class="place-card editorial-card" href="#place/${p.id}" data-action="details" data-id="${p.id}"><div class="card-plate">${plate(p)}${saved.has(p.id) ? `<span class="saved-flag" aria-label="Saved">${icon("bookmark")}</span>` : ""}</div><div class="card-copy"><div class="card-metadata">${categoryBadge(placeType(p))}<span class="eyebrow">${esc(cityEn(p))}</span></div><h3>${esc(p.name)}</h3><p class="chinese" lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p)}<div class="card-tail">${days.length ? `<span>${icon("calendar")} ${days.map((d) => esc(d.tab)).join(" · ")}</span>` : "<span>Place details</span>"}${icon("arrow")}</div></div></a>`;
   }
   function render() {
     const query = $("#place-search").value,
@@ -109,36 +110,11 @@ export function createDiscovery({
     activeId = p.id;
     const d = onDays(p.id),
       img = imageForPlace(p),
-      ends = getEndpoints(),
-      hint =
-        p.pinNote ||
-        ROUTE_TIPS[p.id] ||
-        (p.src === "override"
-          ? "This pin is approximate. Verify the branch or entrance."
-          : "Confirm the branch or entrance before leaving.");
+      ends = getEndpoints();
     openDialog(
       "place",
       p.name,
-      `${img ? `<figure class="detail-photo">${photoTag(img, { sizes: "(max-width: 650px) 95vw, 560px" })}<figcaption>${esc(img.caption)} · ${esc(img.credit)}</figcaption></figure>` : ""}<div class="place-meta">${categoryBadge(placeType(p))}<span class="fine-print">${cityEn(p)}</span></div><p class="place-chinese" lang="zh-Hans">${esc(p.name_zh)}</p><p>${esc(p.description)}</p><div class="actions">${button("Add to itinerary", "collect", `data-id="${p.id}"`, "primary", "calendar")}${button(saved.has(p.id) ? "Saved" : "Save place", "save", `data-id="${p.id}" aria-pressed="${saved.has(p.id)}"`, "secondary", "bookmark")}</div>${d.length ? `<p class="fine-print">In your plan: ${d.map((x) => `<a href="#itinerary/${x.date}">${x.tab}</a>`).join(" · ")}</p>` : ""}<dl class="place-facts">${[
-        [
-          "From the group list",
-          [
-            p.must ? "Must-do" : "",
-            p.yes ? `${p.yes} yes votes` : "",
-            ...(p.tags || []),
-          ]
-            .filter(Boolean)
-            .join(" · "),
-        ],
-        ["Booking note", p.booking],
-        ["Listed price (trip notes, not a live quote)", p.cost],
-        ["Getting there (original trip note)", p.getting_there],
-      ]
-        .filter(([, v]) => v)
-        .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
-        .join(
-          "",
-        )}</dl><p class="fine-print">${p.pinSource ? `<a href="${esc(p.pinSource)}"${ext}>Map reference: ${esc(p.pinLabel)}</a> · ` : ""}${esc(hint)} Opening hours and current prices are not verified.</p><div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${coordinates(p) ? link("Show on map", `map/${p.id}`, "secondary", "map") + button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass") : ""}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
+      `${img ? `<figure class="detail-photo">${photoTag(img, { sizes: "(max-width: 650px) 95vw, 560px" })}<figcaption>${esc(img.caption)} · ${esc(img.credit)}</figcaption></figure>` : ""}<div class="place-meta">${categoryBadge(placeType(p))}<span class="fine-print">${cityEn(p)}</span></div><p class="place-chinese" lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${templeShow(p)}<div class="actions">${button("Add to itinerary", "collect", `data-id="${p.id}"`, "primary", "calendar")}${button(saved.has(p.id) ? "Saved" : "Save place", "save", `data-id="${p.id}" aria-pressed="${saved.has(p.id)}"`, "secondary", "bookmark")}</div>${d.length ? `<p class="fine-print">In your plan: ${d.map((x) => `<a href="#itinerary/${x.date}">${x.tab}</a>`).join(" · ")}</p>` : ""}${p.pinNote ? `<p class="fine-print">${esc(p.pinNote)}</p>` : ""}${p.pinSource ? `<p class="fine-print"><a href="${esc(p.pinSource)}"${ext}>${esc(p.pinLabel)} ↗</a></p>` : ""}<div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${coordinates(p) ? link("Show on map", `map/${p.id}`, "secondary", "map") + button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass") : ""}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
     );
   }
   function food(s) {
@@ -157,7 +133,7 @@ export function createDiscovery({
     openDialog(
       "food",
       "Food nearby",
-      `<p class="eyebrow">${esc(p.name)}</p><p>${esc(s.foodArea || (!nearby.length ? "No named restaurant from the trip list has a nearby pin. Choose a branch locally." : "Suggestions from the group list. Approximate pins are not walking distances."))}</p>${nearby.map((q) => placeCard(q)).join("")}`,
+      `<p class="eyebrow">${esc(p.name)}</p><p>${esc(s.foodArea || (!nearby.length ? "No nearby restaurants in this guide." : ""))}</p>${nearby.map((q) => placeCard(q)).join("")}`,
     );
   }
   function openOuting(id) {
@@ -167,7 +143,7 @@ export function createDiscovery({
     openDialog(
       "outing",
       o.title,
-      `<p class="eyebrow">${esc(o.meta)}</p><p>${esc(o.description)}</p><div class="actions">${link("Follow on map", `map/outing/${id}`, "primary", "map")}${button("Share outing", "share-outing", `data-outing="${id}"`, "secondary", "share")}${button("Download notes", "download-outing", `data-outing="${id}"`, "quiet", "download")}</div><ol class="timeline">${stops.map((p, i) => `<li>${placeCard(p, "place-row", i + 1)}${stops[i + 1] ? link("Directions to next stop", `directions/${p.id}/${stops[i + 1].id}`, "quiet", "route") : ""}</li>`).join("")}</ol><p>${esc(o.tip)}</p>`,
+      `<p class="eyebrow">${esc(o.meta)}</p><div class="actions">${link("Follow on map", `map/outing/${id}`, "primary", "map")}${button("Share outing", "share-outing", `data-outing="${id}"`, "secondary", "share")}${button("Download notes", "download-outing", `data-outing="${id}"`, "quiet", "download")}</div><ol class="timeline">${stops.map((p, i) => `<li>${placeCard(p, "place-row", i + 1)}${stops[i + 1] ? link("Directions to next stop", `directions/${p.id}/${stops[i + 1].id}`, "quiet", "route") : ""}</li>`).join("")}</ol>`,
     );
   }
   function init() {
@@ -181,7 +157,7 @@ export function createDiscovery({
     $("#outing-grid").innerHTML = Object.entries(OUTINGS)
       .map(
         ([id, o], i) =>
-          `<article class="outing-card"><p class="eyebrow">OUTING Nº 0${i + 1}</p><h3>${esc(o.title)}</h3><p>${esc(o.description)}</p><a class="text-link" href="#outing/${id}">${esc(o.meta)} ${icon("arrow")}</a></article>`,
+          `<article class="outing-card"><p class="eyebrow">OUTING Nº 0${i + 1}</p><h3>${esc(o.title)}</h3><a class="text-link" href="#outing/${id}">${esc(o.meta)} ${icon("arrow")}</a></article>`,
       )
       .join("");
     for (const [id, event] of [

@@ -1,4 +1,5 @@
-import { DAYS } from "../data/journey.js";
+import { DAYS, conciseNote } from "../data/journey.js";
+import { venueHours, templeShow } from "./venue.js";
 import {
   $,
   button,
@@ -105,7 +106,7 @@ export function createKit({
           return `<article><h2>${d.tab} · ${esc(d.title)}</h2><ol>${plan[d.date]
             .map((s, i) => {
               const p = getPlace(s.place);
-              return `<li><strong>${esc(stopName(s))}${s.done ? " ✓" : ""}</strong> · ${esc(timingCaption(s, timings[i]))}${p?.name_zh ? ` <span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${s.note ? `<p>${esc(s.note)}</p>` : ""}${s.personalNote ? `<p>Personal: ${esc(s.personalNote)}</p>` : ""}</li>`;
+              return `<li><strong>${esc(stopName(s))}${s.done ? " ✓" : ""}</strong> · ${esc(timingCaption(s, timings[i]))}${p?.name_zh ? ` <span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${venueHours(p, { linked: true })}${templeShow(p)}${conciseNote(s.note) ? `<p>${esc(conciseNote(s.note))}</p>` : ""}${s.personalNote ? `<p>Personal: ${esc(s.personalNote)}</p>` : ""}</li>`;
             })
             .join(
               "",
@@ -138,7 +139,7 @@ export function createKit({
     openDialog(
       "preview-copy",
       "Preview shared itinerary",
-      `<p>This is a separate copy. <strong>Nothing has been changed on this device.</strong> Using it will replace your personal itinerary, not the master. You can undo this in the planner.</p>${DAYS.map((d) => `<details><summary>${esc(d.tab)} · ${plan[d.date].length} stops</summary><ol>${plan[d.date].map((s) => `<li>${esc(s.time)} ${esc(stopName(s))}${s.duration ? ` · ${esc(s.duration)} min` : ""}${s.note ? `<p>${esc(s.note)}</p>` : ""}${s.personalNote ? `<p>Personal: ${esc(s.personalNote)}</p>` : ""}</li>`).join("")}</ol></details>`).join("")}<div class="actions">${button("Use this copy", "import-confirm", "", "primary")}${button("Keep my itinerary", "import-cancel")}</div>`,
+      `<p>This is a separate copy. <strong>Nothing has been changed on this device.</strong> Using it will replace your personal itinerary, not the master. You can undo this in the planner.</p>${DAYS.map((d) => `<details><summary>${esc(d.tab)} · ${plan[d.date].length} stops</summary><ol>${plan[d.date].map((s) => `<li>${esc(s.time)} ${esc(stopName(s))}${s.duration ? ` · ${esc(s.duration)} min` : ""}${conciseNote(s.note) ? `<p>${esc(conciseNote(s.note))}</p>` : ""}${s.personalNote ? `<p>Personal: ${esc(s.personalNote)}</p>` : ""}</li>`).join("")}</ol></details>`).join("")}<div class="actions">${button("Use this copy", "import-confirm", "", "primary")}${button("Keep my itinerary", "import-cancel")}</div>`,
     );
   }
   async function shared(code) {

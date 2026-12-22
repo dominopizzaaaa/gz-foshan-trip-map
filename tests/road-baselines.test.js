@@ -49,7 +49,7 @@ test("Shamian to Xihua uses the transit meeting points for roads and map handoff
   assert.equal(publishedPairs([{stops:[{place:2},{place:42}]}], PLACES).size, 0);
   for (const option of Object.values(transitOptions(a, b)))
     assert.match(option.detail, /Shamian West Bridge.*Xihua Road bus stop/);
-  assert.match(onward({place:2}, {place:42}, {}, {}, "2026-12-30"), /Meeting points?:.*Shamian West Bridge.*Xihua Road bus stop/);
+  assert.match(onward({place:2}, {place:42}, {}, {}, "2026-12-30"), /href="#directions\/2\/42"/);
 });
 
 test("Shisanhang routes to the Dishifu restaurant, and no Xiajiao station or market pin is substituted", () => {

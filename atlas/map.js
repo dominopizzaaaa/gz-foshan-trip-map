@@ -1,3 +1,4 @@
+import { venueHours } from "../src/venue.js";
 import { createDriver, loadLeaflet } from "./leaflet.js";
 import { mapTarget, dayEntries, cityName, nearby } from "./model.js";
 import {
@@ -213,7 +214,7 @@ export function createMapView(api, routeBetween) {
       case "place": {
         const p = target.place,
           near = nearby(p, places, placeCity);
-        list.innerHTML = `<p class="eyebrow">${coordinates(p) ? "Selected pin" : "No confirmed pin"} · ${esc(cityName(placeCity(p)))}</p><h2>${esc(p.name)}</h2>${p.name_zh ? `<p class="atlas-pin-name" lang="zh-Hans">${esc(p.name_zh)}</p>` : ""}${categoryBadge(placeType(p))}<p class="atlas-pin-description">${esc(p.description || "")}</p>${p.pinNote ? `<p class="fine-print">${esc(p.pinNote)}</p>` : ""}<div class="actions">${button("Place details", "details", `data-id="${esc(p.id)}"`, "secondary", "book")}${link("Directions here", routeHash(null, p.id), "primary", "route")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div>${near.length ? `<h3 class="atlas-nearby-title">Other pins nearby</h3><p class="fine-print">Straight-line distances, not walking routes.</p>${near.map(({ p: q, km }) => mappedRow(q, `<small class="atlas-distance">~${esc(formatDistance(km * 1000))}</small>`)).join("")}` : ""}`;
+        list.innerHTML = `<p class="eyebrow">${coordinates(p) ? "Selected pin" : "No confirmed pin"} · ${esc(cityName(placeCity(p)))}</p><h2>${esc(p.name)}</h2>${p.name_zh ? `<p class="atlas-pin-name" lang="zh-Hans">${esc(p.name_zh)}</p>` : ""}${categoryBadge(placeType(p))}${venueHours(p, { linked: true })}${p.pinNote ? `<p class="fine-print">${esc(p.pinNote)}</p>` : ""}<div class="actions">${button("Place details", "details", `data-id="${esc(p.id)}"`, "secondary", "book")}${link("Directions here", routeHash(null, p.id), "primary", "route")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div>${near.length ? `<h3 class="atlas-nearby-title">Other pins nearby</h3><p class="fine-print">Straight-line distances, not walking routes.</p>${near.map(({ p: q, km }) => mappedRow(q, `<small class="atlas-distance">~${esc(formatDistance(km * 1000))}</small>`)).join("")}` : ""}`;
         break;
       }
       default: {

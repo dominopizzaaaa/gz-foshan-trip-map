@@ -19,20 +19,19 @@ export const DAYS = [
         id: "landing",
         name: "Kohs land at Guangzhou Baiyun T2",
         time: KOH_FLIGHTS[0].arrive,
-        note: "CZ8490 departs Singapore Changi T1 at 03:55. Allow time for immigration, bags and the ride to Somerset before the Foshan outing. Confirm luggage drop with the hotel.",
+        note: "CZ8490 · Singapore Changi T1 03:55 → Baiyun T2 07:55",
       },
       {
         id: "dian",
         place: 33,
         name: "Dian Dou De",
-        note: "Check the branch before leaving for dim sum.",
+        note: "Branch undecided.",
       },
       { id: "lanes", place: 103, name: "Lingnan Tiandi" },
       {
         id: "temple-show",
         place: 102,
         name: "Ancestral Temple show",
-        note: "Check the lion dance and kung fu performance times with the temple.",
       },
       { id: "ancient-kiln", place: 104, name: "Nanfeng Kiln" },
       { id: "bingsheng", place: 34, name: "BingSheng dinner" },
@@ -54,13 +53,13 @@ export const DAYS = [
         id: "fashion",
         place: 92,
         name: "Shisanhang shopping",
-        note: "Use Shisanhang, not the Baima market also mentioned in the catalogue.",
+        note: "Shisanhang Plaza, not Baima.",
       },
       { id: "taotao", place: 32, name: "Tao Tao Ju" },
       {
         id: "perm",
         name: "Nat’s perm",
-        note: "Add the salon and appointment time when confirmed.",
+        note: "Salon and appointment TBD.",
       },
       { id: "island", place: 2, name: "Shamian" },
       { id: "xihua", place: 42, name: "Xihua Road night market" },
@@ -81,7 +80,6 @@ export const DAYS = [
         id: "outlets",
         place: 95,
         name: "Wanguo Outlets",
-        note: "Earlier trip notes include a later traveller arriving at 09:30. Confirm the meetup after baggage claim.",
       },
       { id: "nanyuan", place: 52, name: "Nan Yuan dim sum" },
       { id: "spa", place: 100, name: "Yun Yue Xi Yu foot spa" },
@@ -89,7 +87,7 @@ export const DAYS = [
       {
         id: "nye-vote",
         name: "New Year’s Eve plan (vote)",
-        note: "Agree on the plan and a meeting point. No public countdown, fireworks or extended metro service is confirmed.",
+        note: "Location TBD.",
       },
     ],
   },
@@ -109,23 +107,21 @@ export const DAYS = [
         id: "van",
         name: "Hired van",
         time: "07:30",
-        note: "Use Somerset as the pickup point. Confirm the van booking, passenger capacity and the return arrangements.",
+        note: "Pickup: Somerset, Block C.",
       },
       {
         id: "glass",
         place: 108,
         name: "Gulong glass platform",
-        note: "The pin is for the scenic area. Confirm walkway access and weather; do not assume winter rafting.",
       },
       {
         id: "waterfalls",
         name: "Nine Waterfalls trail",
-        note: "Within the Gulong Gorge outing; the exact trailhead is not pinned.",
       },
       {
         id: "qingyuan-lunch",
         name: "Qingyuan chicken lunch",
-        note: "The group plan does not specify a restaurant.",
+        note: "Restaurant TBD.",
       },
       { id: "feidachu", place: 76, name: "Fei Da Chu dinner" },
     ],
@@ -145,14 +141,13 @@ export const DAYS = [
         id: "mountain",
         place: 15,
         name: "Baiyun Mountain",
-        note: "Agree on a mountain entrance and meeting point.",
+        note: "Entrance TBD.",
       },
       { id: "grandview", place: 91, name: "Grandview lunch" },
       {
         id: "sunset",
         place: 0,
         name: "Canton Tower",
-        note: "Aim for sunset. Confirm tickets and entry time before leaving.",
       },
       { id: "xiajiao", place: 38, name: "Xiajiao night market" },
     ],
@@ -172,14 +167,13 @@ export const DAYS = [
         id: "tans",
         name: "Tans leave",
         time: "07:00",
-        note: "About 07:00 in the group itinerary; confirm pickup.",
       },
       { id: "kohs", name: "Kohs check out at Somerset", time: "08:45" },
       {
         id: "flight-home",
         name: "CZ3039 · Flight home from Baiyun T2",
         time: KOH_FLIGHTS[1].depart,
-        note: "Kohs arrive at Singapore Changi T1 at 16:45. Confirm the check-in deadline and leave enough time for traffic and terminal formalities.",
+        note: "Singapore Changi T1 arrival · 16:45",
       },
     ],
   },
@@ -202,6 +196,34 @@ const previousTravel = {
     note: "Time from the supplied itinerary. Confirm the airline booking, terminal and check-in deadline.",
   },
 };
+const conciseNotes = new Map(
+  Object.entries({
+    "CZ8490 departs Singapore Changi T1 at 03:55. Allow time for immigration, bags and the ride to Somerset before the Foshan outing. Confirm luggage drop with the hotel.":
+      "CZ8490 · Singapore Changi T1 03:55 → Baiyun T2 07:55",
+    "Check the branch before leaving for dim sum.": "Branch undecided.",
+    "Check the lion dance and kung fu performance times with the temple.": "",
+    "Use Shisanhang, not the Baima market also mentioned in the catalogue.":
+      "Shisanhang Plaza, not Baima.",
+    "Add the salon and appointment time when confirmed.":
+      "Salon and appointment TBD.",
+    "Earlier trip notes include a later traveller arriving at 09:30. Confirm the meetup after baggage claim.":
+      "",
+    "Agree on the plan and a meeting point. No public countdown, fireworks or extended metro service is confirmed.":
+      "Location TBD.",
+    "Use Somerset as the pickup point. Confirm the van booking, passenger capacity and the return arrangements.":
+      "Pickup: Somerset, Block C.",
+    "The pin is for the scenic area. Confirm walkway access and weather; do not assume winter rafting.":
+      "",
+    "Within the Gulong Gorge outing; the exact trailhead is not pinned.": "",
+    "The group plan does not specify a restaurant.": "Restaurant TBD.",
+    "Agree on a mountain entrance and meeting point.": "Entrance TBD.",
+    "Aim for sunset. Confirm tickets and entry time before leaving.": "",
+    "About 07:00 in the group itinerary; confirm pickup.": "",
+    "Kohs arrive at Singapore Changi T1 at 16:45. Confirm the check-in deadline and leave enough time for traffic and terminal formalities.":
+      "Singapore Changi T1 arrival · 16:45",
+  }),
+);
+export const conciseNote = (note) => conciseNotes.get(note) ?? note;
 const currentTravel = new Map(
   DAYS.flatMap((d) => d.stops.map((s) => [s.id, s])),
 );

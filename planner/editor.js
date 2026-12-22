@@ -1,3 +1,5 @@
+import { conciseNote } from "../data/journey.js";
+import { venueHours, templeShow } from "../src/venue.js";
 import { createModel, LIMIT, scheduleNotes } from "./model.js";
 import { CAT } from "../data/catalogue.js";
 import { categoryBadge } from "../src/common.js";
@@ -191,11 +193,11 @@ export function createPlanner({
           : "";
     return `<li class="pl-stop${s.done ? " is-done" : ""}" ${attrs} data-plan-drop="before">
       <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(timing.time || s.timeLabel || "Flexible")}</span>${source ? `<small class="pl-time-source">${source}</small>` : ""}${timing.duration ? `<small>${timing.duration} min</small>` : ""}</div>
-      <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}</div>
+      <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${venueHours(p, { linked: true })}</div>
       ${button("done", "", s.done ? "check" : "", `${attrs} aria-pressed="${!!s.done}" aria-label="${esc(`${s.done ? "Mark not complete" : "Mark complete"}: ${name}`)}" title="${s.done ? "Completed" : "Mark complete"}"`, "pl-complete")}</div>
-      ${s.note ? `<p class="pl-description">${esc(s.note)}</p>` : ""}
+      ${templeShow(p)}${conciseNote(s.note) ? `<p class="pl-description">${esc(conciseNote(s.note))}</p>` : ""}
       ${s.personalNote ? `<p class="pl-personal">${icon("note")}<span><b>My note</b> ${esc(s.personalNote)}</span></p>` : ""}
-      ${!hasPin(p) ? `<p class="pl-pin-note">${icon("pin")}${p ? esc(p.pinNote || "No confirmed map pin. Check the exact branch or meeting point.") : "No linked place. This stop won’t appear as a pin on the day map."}</p>` : ""}
+      ${p && !hasPin(p) ? `<small class="pl-pin-note">${icon("pin")}Entrance unconfirmed</small>` : ""}
       ${warnings?.length ? `<ul class="pl-warnings">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
       <div class="pl-actions pl-stop-actions">${button("edit", "Edit", "edit", `${attrs} aria-label="Edit ${esc(name)}"`)}${button("move", "Move", "move", `${attrs} draggable="true" data-plan-drag aria-label="Move ${esc(name)}" title="Move to a position or day; drag on desktop"`)}${button("options", "More", "more", `${attrs} aria-label="More options for ${esc(name)}"`)}</div>
       </div>${next ? onward(s, next, timing, nextTiming, day.date) : ""}</li>`;
@@ -211,10 +213,6 @@ export function createPlanner({
       stops.some(
         (s, j) => s.id !== day.stops[j].id || s.place !== day.stops[j].place,
       );
-    const outline = `<p>${esc(day.intro)}</p><div class="pl-tags">${(day.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
-    const intro = routeChanged
-      ? `<p class="pl-kicker">Personal route</p><details class="pl-master-outline"><summary>Master outline: ${esc(day.title)}</summary>${outline}</details>`
-      : `<p class="pl-kicker">${esc(day.pace)}${customized ? " · Your version" : ""}</p>${outline}`;
     const titleId = `pl-title-${day.date}`,
       panelId = `pl-body-${day.date}`,
       timings = open ? dayTiming(day, stops) : [],
@@ -226,7 +224,7 @@ export function createPlanner({
         <span class="pl-day-weather" data-forecast-day="${esc(day.date)}">Checking forecast…</span><span class="pl-count">${complete ? `${complete}/${stops.length} done` : `${stops.length} stops`}</span>${thumb && !routeChanged ? `<img class="pl-thumb" src="${esc(thumb)}" loading="lazy" alt="">` : ""}<span class="pl-expand">${icon(open ? "minus" : "plus")}</span></button></h2>
       <div id="${panelId}" role="region" aria-labelledby="${titleId}"${!open ? " hidden" : ""}>${
         open
-          ? `<div class="pl-day-intro"><div>${intro}</div><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}</div></div>
+          ? `<div class="pl-day-intro"><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}</div></div>
         ${edges.start || ""}${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j + 1], timings[j], timings[j + 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
         ${edges.end || ""}<div class="pl-day-foot" ${memoAttrs(day.date)} data-plan-drop="end"><span>${complete} of ${stops.length} complete</span>${button("reset-day", "Restore master day", "undo", `${memoAttrs(day.date)} ${!customized ? "disabled" : ""}`)}</div>`
           : ""
@@ -237,7 +235,7 @@ export function createPlanner({
       h = model.history();
     mount.innerHTML = `<div class="pl-editor"><div class="pl-toolbar"><label class="pl-jump"><span class="pl-kicker">JUMP TO DAY</span><select data-plan-jump aria-label="Jump to day">${datesMenu(active)}</select></label><div class="pl-actions">${button("undo", "Undo", "undo", !h.past.length ? "disabled" : "")}${button("redo", "Redo", "redo", !h.future.length ? "disabled" : "")}${button("history", "History", "history")}</div></div>
       <div class="pl-status"><span class="pl-status-dot${model.inMemoryOnly() ? " is-warn" : ""}"></span>${esc(model.saveStatus())}</div>${model.notice() ? `<p class="pl-notice">${esc(model.notice())}</p>` : ""}
-      <div class="pl-days">${days.map((d, i) => daySection(d, i, plan[d.date])).join("")}</div><div class="pl-footer"><p>Times are China local time. Planned times are not bookings. Check travel and opening hours after an edit.</p>${button("reset-all", "Restore entire master", "undo")}</div></div>`;
+      <div class="pl-days">${days.map((d, i) => daySection(d, i, plan[d.date])).join("")}</div><div class="pl-footer"><p>China local time (UTC+8)</p>${button("reset-all", "Restore entire master", "undo")}</div></div>`;
     enhance();
   }
   function stopFields(s, p) {

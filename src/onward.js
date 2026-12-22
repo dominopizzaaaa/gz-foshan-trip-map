@@ -14,7 +14,7 @@ import {
   formatDistance,
 } from "../atlas/routing.js";
 import { minutes, originalOf } from "../planner/timing.js";
-import { LEG_GUIDES, TRANSPORT_SOURCES } from "../data/archive.js";
+import { TRANSPORT_SOURCES } from "../data/archive.js";
 
 const modes = [
   ["walking", "Walk", "walk"],
@@ -36,38 +36,20 @@ export function onward(s, n, timing, nextTiming, date) {
     timing.time && timing.duration && nextTiming.time
       ? minutes(nextTiming.time) - minutes(timing.time) - timing.duration
       : null;
-  const allowance =
-    gap === null
-      ? ""
-      : gap >= 0
-        ? `${gap} min between the visit’s end and the next start. `
-        : "Timing overlaps the next start. ";
   const wrap = (html, attrs = "") =>
     `<section class="transfer" aria-label="Travel to next stop" ${attrs}><p class="transfer-heading">${icon("route")} <span>Next stop</span> <strong>${esc(stopName(n))}</strong></p>${html}</section>`;
-  if (conditional(s, n, date, "tans", "kohs"))
-    return wrap(
-      '<p class="transfer-note">Separate families, not a journey between stops. The Tans leave first; the Kohs check out separately.</p>',
-    );
-  if (a && b && a.id === b.id)
-    return wrap(
-      '<p class="transfer-note">Same catalogue place. No transfer planned; check whether the meeting point changes.</p>',
-    );
+  if (a && b && a.id === b.id) return "";
   if (conditional(s, n, date, "van", "glass")) {
     const [label, url] = TRANSPORT_SOURCES.gulong;
-    return wrap(`<p class="transfer-note">Hired van from Somerset. Confirm pickup and return with the driver. The older ${esc(LEG_GUIDES["gulong-depart>gulong"].time.split(";")[0])} allowance was for a general Guangzhou departure, not a checked route from this hotel. <a href="${esc(url)}"${ext}>${esc(label)}</a>.</p>`);
+    return wrap(
+      `<a class="fine-print" href="${esc(url)}"${ext}>Hired van · ${esc(label)} ↗</a>`,
+    );
   }
   if (!validPoint(a) || !validPoint(b)) return "";
   const nav = navigationLink(a, b, "transit", placeLabel, placeCity);
   const provisional = [a, b].some((p) => [15, 33, 34, 76, 108].includes(p.id));
-  const meetingPoints = [a, b]
-    .filter((p) => p.pinLabel)
-    .map((p) => esc(p.pinLabel))
-    .join(" → ");
-  const pinHint = provisional
-    ? "One branch or entrance is not settled. Compare only if these catalogue pins match your plan."
-    : "Confirm branches and entrances.";
   return wrap(
-    `<div data-transfer-values>${cells({ walking: "Checking…", bus: "Checking…", train: "Checking…", driving: "Checking…" })}</div><p class="transfer-note">${allowance}Pin-to-pin estimates. ${pinHint} Taxi excludes traffic and pickup. Bus and train times, where shown, are planning estimates.</p>${meetingPoints ? `<p class="transfer-note"><strong>Meeting points:</strong> ${meetingPoints}</p>` : ""}<details class="transfer-detail"><summary>Routes &amp; sources</summary><div data-transfer-notes></div><div class="transfer-links"><a href="#directions/${a.id}/${b.id}">Full directions</a><a href="${esc(nav.url)}"${ext}>Bus &amp; metro in Amap ↗</a></div></details>`,
+    `<div data-transfer-values>${cells({ walking: "Checking…", bus: "Checking…", train: "Checking…", driving: "Checking…" })}</div>${provisional ? '<small class="transfer-note">Approximate pin</small>' : ""}<details class="transfer-detail"><summary>Routes &amp; sources</summary><div data-transfer-notes></div><div class="transfer-links"><a href="#directions/${a.id}/${b.id}">Full directions</a><a href="${esc(nav.url)}"${ext}>Bus &amp; metro in Amap ↗</a></div></details>`,
     `data-transfer-from="${a.id}" data-transfer-to="${b.id}"${provisional ? " data-confirm-pin" : ""}${gap === null ? "" : ` data-transfer-gap="${gap}"`}`,
   );
 }
@@ -118,7 +100,10 @@ export function createTransferLoader({ roadData, transitData, routeBetween }) {
         );
     const missingRoad = [],
       exceeds = {},
-      gap = Number(el.dataset.transferGap);
+      gap =
+        el.dataset.transferGap === undefined
+          ? NaN
+          : Number(el.dataset.transferGap);
     if (fresh?.some(Boolean)) {
       if (refreshed.size >= 64) refreshed.delete(refreshed.keys().next().value);
       refreshed.set(key, { roads: fresh, at: Date.now() });

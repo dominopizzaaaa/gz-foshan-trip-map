@@ -16,7 +16,7 @@ export function photoTag(p, opts = {}) {
   return `<img src="${esc(p.src)}" ${p.srcset ? `srcset="${esc(p.srcset)}" sizes="${esc(opts.sizes || "(max-width: 700px) 100vw, 420px")}"` : ""} alt="${opts.decorative ? "" : esc(p.alt || p.caption)}" loading="${opts.hero ? "eager" : "lazy"}" decoding="async" ${opts.hero ? 'fetchpriority="high"' : ""}>`;
 }
 export function photoCredits() {
-  return `<p>Photographs are used under the licences below. Images may be resized or cropped to fit the guide.</p><ol class="credit-list">${Object.values(
+  return `<p>Near hotel: illustrative <a href="https://images.unsplash.com/photo-1563245372-f21724e3856d"${ext}>dim sum</a> and <a href="https://images.unsplash.com/photo-1544161515-4ab6ce6db874"${ext}>massage</a> photographs · <a href="https://unsplash.com/license"${ext}>Unsplash License</a></p><ol class="credit-list">${Object.values(
     PHOTOS,
   )
     .map(

@@ -148,3 +148,7 @@ All image files in this directory are local WebP derivatives of the individual W
 - Original: [佛山梁园.JPG](<https://commons.wikimedia.org/wiki/File:%E4%BD%9B%E5%B1%B1%E6%A2%81%E5%9B%AD.JPG>) — [Haier7917](<https://commons.wikimedia.org/wiki/Special:Contributions/Haier7917>).
 - License for the original and these derivatives: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Local files: `liangGarden-420.webp`, `liangGarden-960.webp`.
+
+### Near hotel category illustrations
+
+- [Dim sum photo](https://images.unsplash.com/photo-1563245372-f21724e3856d) and [massage photo](https://images.unsplash.com/photo-1544161515-4ab6ce6db874), resized under the [Unsplash License](https://unsplash.com/license). These are illustrative, not photos of the listed venues.

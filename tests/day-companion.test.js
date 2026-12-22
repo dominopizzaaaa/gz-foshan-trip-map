@@ -85,7 +85,11 @@ test("onward transfer handling is directed, current, escaped and never guesses m
     n = { time: "13:00" };
   const leg = (s, t, date = DAYS[0].date) => onward(s, t, r, n, date);
   assert.match(leg({ place: 0 }, { place: 91 }), /directions\/0\/91/);
-  assert.match(leg({ place: 0 }, { place: 91 }), /15 min between/);
+  assert.match(leg({ place: 0 }, { place: 91 }), /data-transfer-gap="15"/);
+  assert.doesNotMatch(
+    leg({ place: 0 }, { place: 91 }),
+    /15 min between|Pin-to-pin estimates/,
+  );
   for (const [from, to] of [
     [0, 38],
     [38, 0],
@@ -97,14 +101,14 @@ test("onward transfer handling is directed, current, escaped and never guesses m
     leg({ name: "Meet" }, { place: 0 }),
     /data-transfer-from=/,
   );
-  assert.match(leg({ place: 0 }, { place: 0 }), /Same catalogue/);
+  assert.equal(leg({ place: 0 }, { place: 0 }), "");
   assert.match(
     leg({ place: 92 }, { place: 32 }),
     /data-transfer-from="92" data-transfer-to="32"/,
   );
   assert.match(getPlace(92).pinLabel, /Shisanhang Plaza.*not Baima/);
   const d = DAYS.at(-1);
-  assert.match(leg(d.stops[0], d.stops[1], d.date), /Separate families/);
+  assert.equal(leg(d.stops[0], d.stops[1], d.date), "");
   assert.equal(leg(d.stops[1], d.stops[2], d.date), "");
   assert.doesNotMatch(
     leg({ ...d.stops[1], name: "New start" }, d.stops[2], d.date),

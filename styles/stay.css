@@ -154,3 +154,60 @@
     border: 1px solid #999;
   }
 }
+
+.venue-hours {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin: 0.2rem 0 0.45rem;
+  color: var(--muted);
+  font:
+    600 0.76rem/1.4 system-ui,
+    sans-serif;
+}
+.venue-hours .icon {
+  align-self: center;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.venue-hours a {
+  color: var(--teal);
+}
+.venue-show {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin: 0.45rem 0 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--mint);
+  font-size: 0.85rem;
+}
+.venue-show small {
+  color: var(--muted);
+}
+.stay-photo {
+  position: relative;
+  margin: 0 0 1.2rem;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: var(--paper);
+}
+.stay-photo img {
+  display: block;
+  width: 100%;
+  height: clamp(9rem, 24vw, 17rem);
+  object-fit: cover;
+}
+.stay-photo figcaption {
+  position: absolute;
+  inset: auto 0.6rem 0.6rem auto;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.3rem;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.7rem;
+}

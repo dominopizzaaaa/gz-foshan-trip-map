@@ -146,8 +146,8 @@ test("renderer scopes actions, uses real hashes, and distinguishes missing place
   assert.match(mount.innerHTML, /#place\/0/);
   assert.match(mount.innerHTML, /#directions\/0\/1/);
   assert.match(mount.innerHTML, /#map\/day\/2026-12-29/);
-  assert.match(mount.innerHTML, /No confirmed map pin/);
-  assert.match(mount.innerHTML, /No linked place/);
+  assert.match(mount.innerHTML, /Entrance unconfirmed/);
+  assert.doesNotMatch(mount.innerHTML, /No linked place/);
   assert.deepEqual(legs[0], ["first", "next", a]);
   assert.match(mount.innerHTML, /Known endpoints/);
   api.render(b);
