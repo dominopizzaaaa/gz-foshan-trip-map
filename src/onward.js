@@ -88,11 +88,15 @@ export function onward(s, n, timing, nextTiming, date) {
   }
   const nav = navigationLink(a, b, "transit", placeLabel, placeCity);
   const provisional = [a, b].some((p) => [15, 33, 34, 76, 108].includes(p.id));
+  const meetingPoints = [a, b]
+    .filter((p) => p.pinLabel)
+    .map((p) => esc(p.pinLabel))
+    .join(" → ");
   const pinHint = provisional
     ? "One branch or entrance is not settled. Compare only if these catalogue pins match your plan."
     : "Confirm branches and entrances.";
   return wrap(
-    `<div data-transfer-values>${cells({ walking: "Checking…", bus: "Checking…", train: "Checking…", driving: "Checking…" })}</div><p class="transfer-note">${allowance}Pin-to-pin estimates. ${pinHint} Taxi excludes traffic and pickup. Bus and train times, where shown, are planning estimates.</p><details class="transfer-detail"><summary>Routes &amp; sources</summary><div data-transfer-notes></div><div class="transfer-links"><a href="#directions/${a.id}/${b.id}">Full directions</a><a href="${esc(nav.url)}"${ext}>Bus &amp; metro in Amap ↗</a></div></details>`,
+    `<div data-transfer-values>${cells({ walking: "Checking…", bus: "Checking…", train: "Checking…", driving: "Checking…" })}</div><p class="transfer-note">${allowance}Pin-to-pin estimates. ${pinHint} Taxi excludes traffic and pickup. Bus and train times, where shown, are planning estimates.</p>${meetingPoints ? `<p class="transfer-note"><strong>Meeting points:</strong> ${meetingPoints}</p>` : ""}<details class="transfer-detail"><summary>Routes &amp; sources</summary><div data-transfer-notes></div><div class="transfer-links"><a href="#directions/${a.id}/${b.id}">Full directions</a><a href="${esc(nav.url)}"${ext}>Bus &amp; metro in Amap ↗</a></div></details>`,
     `data-transfer-from="${a.id}" data-transfer-to="${b.id}"${provisional ? " data-confirm-pin" : ""}${gap === null ? "" : ` data-transfer-gap="${gap}"`}`,
   );
 }

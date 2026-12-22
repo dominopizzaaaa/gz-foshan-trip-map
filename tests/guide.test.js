@@ -31,7 +31,7 @@ test("all 112 original stable IDs, bilingual names, pin coordinates and outing r
     const active = getPlace(String(i));
     assert.equal(active.id, p.id);
     assert.equal(active.name_zh, p.name_zh);
-    if (![52, 92, 95].includes(i)) assert.equal(active, p);
+    if (![2, 42, 52, 92, 95].includes(i)) assert.equal(active, p);
     else {
       assert.match(
         active.pinSource,

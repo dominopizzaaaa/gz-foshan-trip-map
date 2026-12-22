@@ -4,6 +4,9 @@ import { modes } from "../atlas/routing.js";
 import { PLACES } from "../data/places.js";
 import { roadBaseline, ROAD_BASELINE_SOURCES } from "../data/road-baselines.js";
 import { publishedPairs } from "../scripts/build-road-baselines.mjs";
+import { getPlace, localPlace } from "../src/common.js";
+import { transitOptions } from "../src/transit.js";
+import { onward } from "../src/onward.js";
 
 const place = (id) => PLACES.find((p) => p.id === id);
 const profiles = ["driving", "walking"];
@@ -29,6 +32,24 @@ test("both independently profiled snapshots exist offline for every eligible pub
       assert.equal(new Date(sample.asOf).toISOString().slice(0, 10), sample.asOf);
     }
   }
+});
+
+test("Shamian to Xihua uses the transit meeting points for roads and map handoffs, never the old pins", () => {
+  const a = getPlace(2), b = getPlace(42);
+  assert.equal(a.pinSource, "https://www.openstreetmap.org/way/288000930");
+  assert.equal(b.pinSource, "https://www.openstreetmap.org/node/4360206757");
+  assert.deepEqual([a.lat, a.lon, b.lat, b.lon], [23.1110176, 113.2395434, 23.132144, 113.2469901]);
+  assert.equal(new URL(localPlace(a)).searchParams.get("keyword"), "沙面西桥");
+  assert.equal(new URL(localPlace(b)).searchParams.get("keyword"), "西华路公交站");
+  for (const mode of profiles) {
+    assert.ok(roadBaseline(a, b, mode));
+    for (const [from, to] of [[place(2), place(42)], [a, place(42)], [place(2), b]])
+      assert.equal(roadBaseline(from, to, mode), null);
+  }
+  assert.equal(publishedPairs([{stops:[{place:2},{place:42}]}], PLACES).size, 0);
+  for (const option of Object.values(transitOptions(a, b)))
+    assert.match(option.detail, /Shamian West Bridge.*Xihua Road bus stop/);
+  assert.match(onward({place:2}, {place:42}, {}, {}, "2026-12-30"), /Meeting points?:.*Shamian West Bridge.*Xihua Road bus stop/);
 });
 
 test("lookup uses exact requested numeric coordinates, direction, and profile; never IDs or an approximation", () => {

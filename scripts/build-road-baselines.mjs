@@ -17,6 +17,8 @@ const withheld = new Set([
   108, // Scenic-area pin, not the glass platform or trailhead.
 ]);
 
+const sourcedIds = new Set(PLACES.filter(p => p.pinSource).map(p => p.id));
+
 export function publishedPairs(days = DAYS, places = PLACES) {
   const byId = new Map(places.map((p) => [p.id, p]));
   const pairs = new Map();
@@ -25,8 +27,8 @@ export function publishedPairs(days = DAYS, places = PLACES) {
     for (let i = 1; i < stops.length; i++) {
       const from = byId.get(stops[i - 1].place), to = byId.get(stops[i].place);
       if (!validPoint(from) || !validPoint(to) || withheld.has(from.id) || withheld.has(to.id)) continue;
-      // Don't route using the original combined-market and neighbourhood points.
-      if ([from,to].some(p=>[52,92,95].includes(p.id) && !p.pinSource)) continue;
+      // Reject original catalogue pins wherever the guide has a sourced meeting point.
+      if ([from, to].some(p => sourcedIds.has(p.id) && !p.pinSource)) continue;
       if (from.lon === to.lon && from.lat === to.lat) continue;
       pairs.set(`${from.lon},${from.lat};${to.lon},${to.lat}`, { from, to });
     }

@@ -5,6 +5,24 @@ import { PLACES } from "./places.js";
 // not a guaranteed door. Coordinates: © OpenStreetMap contributors (ODbL 1.0).
 const points = new Map([
   [
+    2,
+    [
+      23.1110176,
+      113.2395434,
+      "way/288000930",
+      "Shamian West Bridge · 沙面西桥 (pedestrian bridge; meet taxis on a nearby road)",
+    ],
+  ],
+  [
+    42,
+    [
+      23.132144,
+      113.2469901,
+      "node/4360206757",
+      "Xihua Road bus stop · 西华路公交站 (food street meeting point, not a market entrance)",
+    ],
+  ],
+  [
     52,
     [
       23.1026499,
