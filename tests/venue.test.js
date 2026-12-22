@@ -30,8 +30,8 @@ test("Zumiao performance times and source are available in the guide and offline
 
 test("nearby venue cards each have an exact photo or a shop-specific photo search", () => {
   for (const [filter, count, photoCount] of [
-    ["food", 5, 1],
-    ["massage", 4, 3],
+    ["food", 9, 1],
+    ["massage", 5, 4],
   ]) {
     const html = nearHotelView(filter);
     const cards = [
@@ -42,14 +42,16 @@ test("nearby venue cards each have an exact photo or a shop-specific photo searc
     const images = [];
     const searches = [];
     for (const [, card] of cards) {
-      assert.match(card, /<figure class="stay-card-media">/);
+      assert.match(card, /<figure class="venue-visual">/);
+      assert.match(card, /<svg class="venue-art"/);
+      assert.match(card, /Illustration/);
       assert.match(card, /aria-label="Find photos of .* in Amap"/);
-      searches.push(card.match(/class="stay-card-art" href="([^"]+)"/)[1]);
+      searches.push(card.match(/class="venue-visual-base" href="([^"]+)"/)[1]);
       if (card.includes("<img")) {
         images.push(card.match(/<img src="([^"]+)"/)[1]);
-        assert.match(card, /Photo source ↗/);
+        assert.match(card, /Venue photo ↗/);
         assert.match(card, /loading="lazy"/);
-      } else assert.doesNotMatch(card, /Photo source ↗/);
+      } else assert.doesNotMatch(card, /Venue photo ↗/);
     }
     assert.equal(new Set(searches).size, count);
     assert.equal(images.length, photoCount);

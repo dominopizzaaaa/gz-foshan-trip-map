@@ -189,49 +189,53 @@
 .venue-show small {
   color: var(--muted);
 }
-/* The photo sits over the Amap link; if it fails, the same frame stays usable. */
-.stay-card-media {
+.venue-visual {
   position: relative;
   align-self: stretch;
   aspect-ratio: 16 / 10;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.45rem;
   overflow: hidden;
-  border-radius: 0.55rem;
+  border-radius: 0.6rem;
   background: var(--mint);
 }
-.stay-card-art,
-.stay-card-photo {
+.venue-visual-compact {
+  margin: 0.5rem 0 0.75rem;
+  max-width: 29rem;
+  aspect-ratio: 2.65;
+}
+.venue-visual-base,
+.venue-visual-photo {
   position: absolute;
   inset: 0;
 }
-.stay-card-art {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  color: var(--teal);
+.venue-visual-photo {
+  opacity: 0;
+  pointer-events: none;
 }
-.stay-card-photo {
-  background: var(--mint);
+.venue-visual-photo.is-ready {
+  opacity: 1;
+  pointer-events: auto;
 }
-.stay-card-photo img {
+.venue-art,
+.venue-visual-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.stay-photo-credit {
+.venue-art {
+  color: var(--art-ink);
+}
+.venue-visual small {
   position: absolute;
-  inset: auto 0.5rem 0.5rem auto;
-  padding: 0.24rem 0.5rem;
+  inset: auto 0.5rem 0.45rem auto;
+  margin: 0;
+  padding: 0.2rem 0.4rem;
   border-radius: 0.3rem;
   background: var(--white);
   color: var(--ink);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
 }
-.stay-card-media a:focus-visible {
-  z-index: 1;
+.venue-visual a:focus-visible {
   outline-offset: -4px;
 }

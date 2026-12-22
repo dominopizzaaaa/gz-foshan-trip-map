@@ -8,7 +8,6 @@ import {
 import {
   getPlace,
   esc,
-  ext,
   icon,
   link,
   localPlace,
@@ -18,7 +17,7 @@ import {
   placeLabel,
   placeCity,
 } from "./common.js";
-import { imageForPlace, photoTag } from "./media.js";
+import { imageForPlace, venueVisual } from "./media.js";
 import { venueHours } from "./venue.js";
 import { navigationLink } from "../atlas/routing.js";
 
@@ -171,6 +170,18 @@ const spas = [
       source: "https://www.mandarinoriental.com/en/guangzhou/tianhe/wellness",
     },
   },
+  {
+    name: "Asaya Active · Rosewood Guangzhou",
+    zh: "广州瑰丽酒店 Asaya Active 水疗",
+    area: "Across the river · Zhujiang New Town",
+    hours: "Treatment hours unverified",
+    url: "https://www.rosewoodhotels.com/en/guangzhou/wellness/asaya",
+    photo: {
+      src: "https://picasso.rosewoodhotelgroup.com/transform/4d7aa96f-6749-4c07-9e58-2f2ce4ecf8b5/RWGZU_3-0_Brand-com_Assets_Facilities_AsayaActive_CoupleTreatmentRoom",
+      alt: "Couples treatment room at Asaya Active, Rosewood Guangzhou",
+      source: "https://www.rosewoodhotels.com/en/guangzhou/wellness/asaya",
+    },
+  },
 ];
 const mingCourt = {
   name: "Ming Court · Langham Place",
@@ -186,14 +197,48 @@ const mingCourt = {
   },
   siteLabel: "Restaurant website",
 };
-// Use only photos of this venue. The Amap link also works when a provider
-// blocks its image or the traveller cannot reach the image host.
-function cardMedia({ photo, name, category, mapUrl }) {
-  return `<figure class="stay-card-media"><a class="stay-card-art" href="${esc(mapUrl)}"${ext} aria-label="Find photos of ${esc(name)} in Amap">${icon(category)}<span>Find photos in Amap ↗</span></a>${photo ? `<a class="stay-card-photo" href="${esc(photo.source)}"${ext} aria-label="Photo source for ${esc(name)}">${photoTag(photo, { sizes: "(max-width: 550px) 100vw, 360px" })}<span class="stay-photo-credit">Photo source ↗</span></a>` : ""}</figure>`;
-}
+// Named map pins around Hopson Plaza, not claims about current hours or reviews.
+const hopsonFood = [
+  {
+    name: "Haidilao Hot Pot",
+    zh: "海底捞火锅",
+    node: 9407191513,
+    area: "Hopson Plaza area · Hot pot",
+  },
+  {
+    name: "Café de Coral",
+    zh: "大家乐",
+    node: 12718736131,
+    area: "Hopson Plaza area · Quick Cantonese meals",
+  },
+  {
+    name: "HEYTEA",
+    zh: "喜茶",
+    node: 9351933727,
+    area: "Hopson Plaza area · Tea",
+  },
+  {
+    name: "Xiong Ji Xia Wang",
+    zh: "熊记虾王",
+    node: 12640673229,
+    search: "熊记虾王 广州海珠",
+    area: "West of Somerset · Local restaurant",
+  },
+].map(({ name, zh, area, node, search }) => ({
+  name,
+  zh,
+  search: search || `${zh} 广州海珠合生广场`,
+  area,
+  hours: "Hours unverified",
+  siteLabel: "Map source",
+  url: `https://www.openstreetmap.org/node/${node}`,
+}));
+
 function sourcedCard(venue, category) {
-  const mapUrl = localPlace({ name_zh: venue.zh });
-  return `<article class="stay-pick">${cardMedia({ photo: venue.photo, name: venue.name, category, mapUrl })}<h3>${esc(venue.name)}</h3><p lang="zh-Hans">${esc(venue.zh)}</p><small>${esc(venue.area)}</small><small class="venue-hours">${icon("clock")}${esc(venue.hours)}</small><div class="actions">${externalLink(venue.siteLabel || "Official spa", venue.url)}${externalLink("Amap", mapUrl)}${venue.phone ? `<a class="button secondary" href="tel:${venue.phone}">Call</a>` : ""}</div></article>`;
+  const mapUrl = localPlace({
+    name_zh: venue.search || venue.zh,
+  });
+  return `<article class="stay-pick">${venueVisual({ photo: venue.photo, name: venue.name, type: category, mapUrl })}<h3>${esc(venue.name)}</h3><p lang="zh-Hans">${esc(venue.zh)}</p><small>${esc(venue.area)}</small><small class="venue-hours">${icon("clock")}${esc(venue.hours)}</small><div class="actions">${externalLink(venue.siteLabel || "Official spa", venue.url)}${externalLink("Amap", mapUrl)}${venue.phone ? `<a class="button secondary" href="tel:${venue.phone}">Call</a>` : ""}</div></article>`;
 }
 
 export function nearHotelView(filter = "food") {
@@ -209,12 +254,12 @@ export function nearHotelView(filter = "food") {
     )
     .join(
       "",
-    )}</nav><div class="section-heading"><h2>${title}</h2>${externalLink(active === "food" ? "Search nearby food in Amap" : "Search nearby massage in Amap", searchUrl)}</div><div class="stay-picks">${cards
+    )}</nav><div class="section-heading"><h2>${title}</h2>${externalLink(active === "food" ? "Search nearby food in Amap" : "Search nearby massage in Amap", searchUrl)}</div><div class="stay-picks">${active === "food" ? hopsonFood.map((venue) => sourcedCard(venue, "food")).join("") : ""}${cards
     .map((id) => {
       const p = getPlace(id),
         km = kmBetween(BASE, p);
       const mapUrl = localPlace(p);
-      return `<article class="stay-pick">${cardMedia({ photo: imageForPlace(p), name: p.name, category: active === "food" ? "food" : "spa", mapUrl })}<h3>${esc(p.name)}</h3><p lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${p.src !== "override" && Number.isFinite(km) ? `<small>~${km.toFixed(1)} km straight-line</small>` : id === 101 ? "<small>Branch location to confirm</small>" : ""}<div class="actions">${link("View place", `place/${id}`, "secondary", "", `data-action="details" data-id="${id}"`)}${externalLink("Amap", localPlace(p))}</div></article>`;
+      return `<article class="stay-pick">${venueVisual({ photo: imageForPlace(p), name: p.name, type: active === "food" ? "food" : "spa", mapUrl })}<h3>${esc(p.name)}</h3><p lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${p.src !== "override" && Number.isFinite(km) ? `<small>~${km.toFixed(1)} km straight-line</small>` : id === 101 ? "<small>Branch location to confirm</small>" : ""}<div class="actions">${link("View place", `place/${id}`, "secondary", "", `data-action="details" data-id="${id}"`)}${externalLink("Amap", localPlace(p))}</div></article>`;
     })
     .join(
       "",

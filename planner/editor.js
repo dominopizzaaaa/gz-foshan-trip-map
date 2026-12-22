@@ -1,3 +1,10 @@
+import {
+  venueVisual,
+  imageForPlace,
+  PHOTOS,
+  jiangPhoto,
+} from "../src/media.js";
+import { localPlace } from "../src/common.js";
 import { conciseNote } from "../data/journey.js";
 import { venueHours, templeShow } from "../src/venue.js";
 import { createModel, LIMIT, scheduleNotes } from "./model.js";
@@ -185,6 +192,18 @@ export function createPlanner({
     const p = byPlace.get(s.place),
       name = nameOf(s),
       attrs = memoAttrs(day.date, s.id);
+    const original = originalOf(s);
+    const photo = p
+      ? imageForPlace(p) || (p.id === 51 && jiangPhoto)
+      : original &&
+        (["landing", "flight-home"].includes(s.id) ? PHOTOS.airport : null);
+    const visual = venueVisual({
+      photo,
+      type: visitType(s),
+      mapUrl: p && localPlace(p),
+      name,
+      compact: true,
+    });
     const source =
       originalOf(s)?.stop.time && originalOf(s).stop.time === s.time
         ? "Trip time"
@@ -195,7 +214,7 @@ export function createPlanner({
       <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(timing.time || s.timeLabel || "Flexible")}</span>${source ? `<small class="pl-time-source">${source}</small>` : ""}${timing.duration ? `<small>${timing.duration} min</small>` : ""}</div>
       <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${venueHours(p, { linked: true })}</div>
       ${button("done", "", s.done ? "check" : "", `${attrs} aria-pressed="${!!s.done}" aria-label="${esc(`${s.done ? "Mark not complete" : "Mark complete"}: ${name}`)}" title="${s.done ? "Completed" : "Mark complete"}"`, "pl-complete")}</div>
-      ${templeShow(p)}${conciseNote(s.note) ? `<p class="pl-description">${esc(conciseNote(s.note))}</p>` : ""}
+      ${visual}${templeShow(p)}${conciseNote(s.note) ? `<p class="pl-description">${esc(conciseNote(s.note))}</p>` : ""}
       ${s.personalNote ? `<p class="pl-personal">${icon("note")}<span><b>My note</b> ${esc(s.personalNote)}</span></p>` : ""}
       ${p && !hasPin(p) ? `<small class="pl-pin-note">${icon("pin")}Entrance unconfirmed</small>` : ""}
       ${warnings?.length ? `<ul class="pl-warnings">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
