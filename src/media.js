@@ -1,3 +1,4 @@
+import { FOOD_PHOTOS } from "../assets/photos/food.js";
 // Media is an enhancement: a blocked asset must never strand travellers outside their plan.
 const { PHOTOS } = await import("../assets/photos/photos.js").catch(() => ({
   PHOTOS: {},
@@ -8,7 +9,32 @@ export { PHOTOS };
 const exact = new Map();
 for (const p of Object.values(PHOTOS))
   for (const id of p.places || []) if (!exact.has(id)) exact.set(id, p);
-export const imageForPlace = (p) => exact.get(p.id);
+const operatorPhotos = {
+  34: {
+    src: "https://omo-oss-image1.thefastimg.com/portal-saas/pg2024112520471771789/cms/image/4b667470-12a8-403e-8c4c-5f26121dd8b6.jpg?vf=B7gH3s",
+    alt: "Dish from BingSheng’s own menu gallery",
+    source: "https://www.bingsheng.com/product_detail_1_1/2.html",
+    label: "BingSheng menu photo",
+  },
+  51: {
+    src: "https://media.ffycdn.net/eu/mandarin-oriental-hotel-group/43weRscvEUREpwkq5sjA.jpg?width=720",
+    alt: "Jiang by Chef Fei, Mandarin Oriental Guangzhou",
+    source:
+      "https://www.mandarinoriental.com/en/guangzhou/tianhe/dine/jiang-by-chef-fei",
+  },
+  42: { ...FOOD_PHOTOS.xihua, label: "Xihua Road · archival photo" },
+};
+export const imageForPlace = (p) => exact.get(p.id) || operatorPhotos[p.id];
+const dishByPlace = {
+  34: "pork",
+  51: "pork",
+  70: "claypot",
+  75: "pork",
+  76: "pork",
+  112: "hotpot",
+  113: "chicken",
+};
+export const dishForPlace = (place) => dishByPlace[place?.id] || "dim";
 // Planner day headings use the catalogued thumbnail, not the detail-sized photo.
 export const photoSrc = (k) =>
   PHOTOS[k]?.srcset?.split(/\s+/)[0] || PHOTOS[k]?.src || "";
@@ -18,7 +44,7 @@ export function photoTag(p, opts = {}) {
 }
 export function photoCredits() {
   return `<p>Near-hotel venue photos link to the original operator galleries on each card.</p><ol class="credit-list">${Object.values(
-    PHOTOS,
+    { ...PHOTOS, ...FOOD_PHOTOS },
   )
     .map(
       (p) =>
@@ -62,17 +88,13 @@ export function venueVisual({
   photo,
   type,
   mapUrl,
+  dish,
   name = "this stop",
   compact = false,
 }) {
+  const basePhoto = FOOD_PHOTOS[dish || (type === "food" ? "dim" : "")];
   const art = illustration(type);
-  const label = compact ? "Illustration" : "Illustration · find photos ↗";
-  return `<figure class="venue-visual${compact ? " venue-visual-compact" : ""}">${mapUrl ? `<a class="venue-visual-base" href="${esc(mapUrl)}"${ext} aria-label="Find photos of ${esc(name)} in Amap">${art}<small>${label}</small></a>` : `<div class="venue-visual-base">${art}<small>Illustration</small></div>`}${photo ? `<a class="venue-visual-photo" href="${esc(photo.source)}"${ext} aria-label="Photo source for ${esc(name)}" inert>${photoTag(photo, { sizes: compact ? "(max-width: 550px) 100vw, 450px" : "(max-width: 550px) 100vw, 360px" })}${compact ? "" : "<small>Venue photo ↗</small>"}</a>` : ""}</figure>`;
+  const sourceLabel = compact ? "Illustration" : "Illustration · find photos ↗";
+  const base = `<${mapUrl ? `a href="${esc(mapUrl)}"${ext} aria-label="Find photos of ${esc(name)} in Amap"` : "div"} class="venue-visual-base">${art}${basePhoto ? photoTag(basePhoto) : ""}<small>${basePhoto ? "Example dish · not the venue" : sourceLabel}</small></${mapUrl ? "a" : "div"}>`;
+  return `<figure class="venue-visual${compact ? " venue-visual-compact" : ""}">${base}${photo ? `<a class="venue-visual-photo" href="${esc(photo.source)}"${ext} aria-label="Photo source for ${esc(name)}" inert>${photoTag(photo, { sizes: compact ? "(max-width: 550px) 100vw, 450px" : "(max-width: 550px) 100vw, 360px" })}<small>${esc(photo.label || "Venue photo")} ↗</small></a>` : ""}</figure>`;
 }
-
-export const jiangPhoto = Object.freeze({
-  src: "https://media.ffycdn.net/eu/mandarin-oriental-hotel-group/43weRscvEUREpwkq5sjA.jpg?width=720",
-  alt: "Jiang by Chef Fei, Mandarin Oriental Guangzhou",
-  source:
-    "https://www.mandarinoriental.com/en/guangzhou/tianhe/dine/jiang-by-chef-fei",
-});

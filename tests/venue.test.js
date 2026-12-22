@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DAYS, conciseNote } from "../data/journey.js";
+import { readFileSync } from "node:fs";
+import { FOOD_PHOTOS } from "../assets/photos/food.js";
+import { visitType } from "../planner/timing.js";
+import { dishForPlace, imageForPlace, venueVisual } from "../src/media.js";
+import { DAYS, conciseNote, refreshTripDetails } from "../data/journey.js";
 import { VENUE_HOURS } from "../data/venue-hours.js";
 import { getPlace } from "../src/common.js";
 import { templeShow, venueHours } from "../src/venue.js";
@@ -44,14 +48,23 @@ test("nearby venue cards each have an exact photo or a shop-specific photo searc
     for (const [, card] of cards) {
       assert.match(card, /<figure class="venue-visual">/);
       assert.match(card, /<svg class="venue-art"/);
-      assert.match(card, /Illustration/);
-      assert.match(card, /aria-label="Find photos of .* in Amap"/);
-      searches.push(card.match(/class="venue-visual-base" href="([^"]+)"/)[1]);
-      if (card.includes("<img")) {
-        images.push(card.match(/<img src="([^"]+)"/)[1]);
+      assert.match(
+        card,
+        filter === "food" ? /Example dish · not the venue/ : /Illustration/,
+      );
+      searches.push(
+        card.match(
+          /href="([^"]+)"[^>]*aria-label="Find photos of [^"]+" class="venue-visual-base"/,
+        )[1],
+      );
+      const photo = card.match(
+        /class="venue-visual-photo"[^>]*><img src="([^"]+)"/,
+      );
+      if (photo) {
+        images.push(photo[1]);
         assert.match(card, /Venue photo ↗/);
         assert.match(card, /loading="lazy"/);
-      } else assert.doesNotMatch(card, /Venue photo ↗/);
+      }
     }
     assert.equal(new Set(searches).size, count);
     assert.equal(images.length, photoCount);
@@ -67,4 +80,59 @@ test("old boilerplate is hidden on existing saved plans without hiding user-auth
     "",
   );
   assert.equal(conciseNote("Meet Mei at the gate."), "Meet Mei at the gate.");
+});
+
+test("every itinerary food stop has a real local dish image, with operator photos on top where available", () => {
+  for (const photo of Object.values(FOOD_PHOTOS)) {
+    assert.deepEqual(
+      [
+        ...readFileSync(new URL(`../${photo.src}`, import.meta.url)).subarray(
+          0,
+          3,
+        ),
+      ],
+      [255, 216, 255],
+    );
+    assert.match(photo.licenseUrl, /^https:\/\//);
+  }
+  for (const s of DAYS.flatMap((d) => d.stops).filter(
+    (s) => visitType(s) === "food",
+  )) {
+    const p = getPlace(s.place);
+    const html = venueVisual({
+      type: "food",
+      photo: p && imageForPlace(p),
+      dish: dishForPlace(p),
+      compact: true,
+    });
+    assert.match(html, /assets\/photos\/food-[a-z]+\.jpg/);
+    assert.match(html, /Example dish · not the venue/);
+  }
+  assert.match(imageForPlace(getPlace(34)).label, /menu photo/);
+  assert.match(imageForPlace(getPlace(42)).label, /archival photo/);
+});
+
+test("old unchanged meal choices refresh without overwriting another branch or a personal note", () => {
+  const day = {
+    "2027-01-01": [
+      {
+        id: "qingyuan-lunch",
+        name: "Qingyuan chicken lunch",
+        note: "Restaurant TBD.",
+      },
+      {
+        id: "feidachu",
+        name: "Fei Da Chu dinner",
+        place: 76,
+        personalNote: "Meet at 18:30",
+      },
+      { id: "bingsheng", name: "BingSheng dinner", place: 51 },
+    ],
+  };
+  const [lunch, dinner, changed] = refreshTripDetails(day)["2027-01-01"];
+  assert.equal(lunch.place, 113);
+  assert.equal(lunch.note, undefined);
+  assert.equal(dinner.place, 112);
+  assert.equal(dinner.personalNote, "Meet at 18:30");
+  assert.equal(changed.place, 51);
 });

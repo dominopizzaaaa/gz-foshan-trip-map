@@ -239,3 +239,12 @@
 .venue-visual a:focus-visible {
   outline-offset: -4px;
 }
+
+/* Same-site dish photos sit below the operator photo; no remote request is needed to show them. */
+.venue-visual-base img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

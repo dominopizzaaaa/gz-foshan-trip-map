@@ -19,7 +19,7 @@ test("both independently profiled snapshots exist offline for every eligible pub
   assert.notEqual(ROAD_BASELINE_SOURCES.driving, ROAD_BASELINE_SOURCES.walking);
   const pairs = [...publishedPairs().values()];
   assert.deepEqual(pairs.map(({ from, to }) => [from.id, to.id]), [
-    [103, 102], [102, 104], [7, 92], [92, 32], [2, 42], [95, 52], [52, 100], [100, 51], [91, 0],
+    [33, 103], [103, 102], [102, 104], [104, 34], [7, 92], [92, 32], [2, 42], [95, 52], [52, 100], [100, 51], [113, 112], [91, 0],
   ]);
   for (const { from, to } of pairs) {
     for (const mode of profiles) {
@@ -92,7 +92,7 @@ test("unresolved venues, intervening custom stops and day boundaries have no roa
     for (const mode of profiles) assert.equal(roadBaseline(place(a), place(b), mode), null);
   const days = [
     { stops: [{ place: 91 }, { name: "Unpinned appointment" }, { place: 0 }] },
-    { stops: [{ place: 38 }, { place: 34 }, { place: 7 }] },
+    { stops: [{ place: 38 }, { place: 76 }, { place: 7 }] },
     { stops: [{ place: 0 }, { place: 0 }, { place: 91 }] },
     { stops: [{ place: 0 }, { place: 91 }] },
   ];

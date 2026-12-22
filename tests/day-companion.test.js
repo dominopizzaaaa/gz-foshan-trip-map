@@ -4,7 +4,7 @@ import { DAYS } from "../data/journey.js";
 import { getPlace, catLabel, filterByType, matches } from "../src/common.js";
 import { createDayCompanion } from "../src/day-companion.js";
 import { createModel } from "../planner/model.js";
-import { PLACES } from "../data/places.js";
+import { GUIDE_PLACES as PLACES } from "../data/guide-places.js";
 import {
   dayTiming,
   applyTiming,

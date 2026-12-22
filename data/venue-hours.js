@@ -20,6 +20,7 @@ export const VENUE_HOURS = Object.freeze({
   8: ["Tue–Sun 09:00–17:00", `${osm}way/240896442`],
   10: ["Tue–Sun 09:00–17:30", `${osm}way/298795705`],
   24: ["Tue–Sun 09:00–16:00 · OSM listing", `${osm}way/965382977`],
+  34: ["Daily 11:00–23:00 · map listing", `${osm}node/5066962559`],
   40: ["Daily 09:30–23:00 · OSM listing", `${osm}node/4590296305`],
   51: [
     "Lunch: Mon–Fri 11:30–14:30 · weekends/holidays 10:00–15:00; dinner 17:30–22:00",

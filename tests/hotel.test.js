@@ -147,8 +147,10 @@ test("the day bookends follow Somerset, the correct terminal, and the personal s
     new RegExp(`directions/${BAIYUN_T2.id}/${BASE.id}`),
   );
   assert.match(inbound.start, /Dian Dou De/);
-  assert.match(inbound.end, /BingSheng dinner → Somerset/);
-  assert.doesNotMatch(inbound.end, /directions\/34/);
+  assert.match(inbound.end, /BingSheng Pin Wei · Haiyin flagship → Somerset/);
+  assert.match(inbound.end, /directions\/34\/120/);
+  assert.match(inbound.start, /directions\/120\/33/);
+  assert.match(hotelBookends(gorge, gorge.stops).end, /directions\/112\/120/);
   const reverse = hotelBookends(city, [...city.stops].reverse());
   assert.match(reverse.start, new RegExp(`directions/${BASE.id}/42`));
   assert.match(reverse.end, new RegExp(`directions/7/${BASE.id}`));

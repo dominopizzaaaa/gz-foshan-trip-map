@@ -24,8 +24,7 @@ export const DAYS = [
       {
         id: "dian",
         place: 33,
-        name: "Dian Dou De",
-        note: "Branch undecided.",
+        name: "Dian Dou De · Qiandeng Lake UniCity",
       },
       { id: "lanes", place: 103, name: "Lingnan Tiandi" },
       {
@@ -34,7 +33,11 @@ export const DAYS = [
         name: "Ancestral Temple show",
       },
       { id: "ancient-kiln", place: 104, name: "Nanfeng Kiln" },
-      { id: "bingsheng", place: 34, name: "BingSheng dinner" },
+      {
+        id: "bingsheng",
+        place: 34,
+        name: "BingSheng Pin Wei · Haiyin flagship",
+      },
     ],
   },
   {
@@ -120,10 +123,10 @@ export const DAYS = [
       },
       {
         id: "qingyuan-lunch",
-        name: "Qingyuan chicken lunch",
-        note: "Restaurant TBD.",
+        place: 113,
+        name: "Jin Jue Farmhouse lunch",
       },
-      { id: "feidachu", place: 76, name: "Fei Da Chu dinner" },
+      { id: "feidachu", place: 112, name: "Haidilao · Hopson Plaza" },
     ],
   },
   {
@@ -200,7 +203,8 @@ const conciseNotes = new Map(
   Object.entries({
     "CZ8490 departs Singapore Changi T1 at 03:55. Allow time for immigration, bags and the ride to Somerset before the Foshan outing. Confirm luggage drop with the hotel.":
       "CZ8490 · Singapore Changi T1 03:55 → Baiyun T2 07:55",
-    "Check the branch before leaving for dim sum.": "Branch undecided.",
+    "Check the branch before leaving for dim sum.": "",
+    "Branch undecided.": "",
     "Check the lion dance and kung fu performance times with the temple.": "",
     "Use Shisanhang, not the Baima market also mentioned in the catalogue.":
       "Shisanhang Plaza, not Baima.",
@@ -224,6 +228,12 @@ const conciseNotes = new Map(
   }),
 );
 export const conciseNote = (note) => conciseNotes.get(note) ?? note;
+const oldRestaurantStops = {
+  dian: [33, "Dian Dou De"],
+  bingsheng: [34, "BingSheng dinner"],
+  feidachu: [76, "Fei Da Chu dinner"],
+  "qingyuan-lunch": [undefined, "Qingyuan chicken lunch"],
+};
 const currentTravel = new Map(
   DAYS.flatMap((d) => d.stops.map((s) => [s.id, s])),
 );
@@ -232,6 +242,19 @@ export function refreshTripDetails(plan) {
     Object.entries(plan).map(([date, stops]) => [
       date,
       stops.map((s) => {
+        const previous =
+          Object.hasOwn(oldRestaurantStops, s.id) && oldRestaurantStops[s.id];
+        if (previous && s.place === previous[0] && s.name === previous[1]) {
+          const { place, name } = currentTravel.get(s.id);
+          const updated = { ...s, place, name };
+          if (
+            (s.id === "dian" && conciseNote(s.note) === "") ||
+            (s.id === "qingyuan-lunch" &&
+              conciseNote(s.note) === "Restaurant TBD.")
+          )
+            delete updated.note;
+          return updated;
+        }
         if (!Object.hasOwn(previousTravel, s.id) || s.place !== undefined)
           return s;
         const old = previousTravel[s.id];

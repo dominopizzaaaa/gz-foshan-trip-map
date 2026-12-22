@@ -11,6 +11,7 @@ import {
   esc,
   kmBetween,
   localPlace,
+  placeCity,
 } from "../src/common.js";
 import { guideForPlaces, localFare } from "../src/travel.js";
 import { createDiscovery } from "../src/discovery.js";
@@ -31,12 +32,12 @@ test("all 112 original stable IDs, bilingual names, pin coordinates and outing r
     assert.ok(Number.isFinite(p.lat) && Number.isFinite(p.lon));
     const active = getPlace(String(i));
     assert.equal(active.id, p.id);
-    assert.equal(active.name_zh, p.name_zh);
+    if (![33, 34].includes(i)) assert.equal(active.name_zh, p.name_zh);
     if (i === 38) {
       assert.equal(active.lat, null);
       assert.equal(active.lon, null);
       assert.match(active.pinNote, /entrance is unconfirmed/);
-    } else if (![2, 32, 42, 52, 92, 95].includes(i)) assert.equal(active, p);
+    } else if (![2, 32, 33, 34, 42, 52, 92, 95].includes(i)) assert.equal(active, p);
     else {
       assert.match(
         active.pinSource,
@@ -145,4 +146,15 @@ test("reject malformed, oversized, wrong-version, wrong-trip and decompression-b
       "z" + gzipSync("x".repeat(FILE_LIMIT + 1)).toString("base64url"),
     ),
   );
+});
+
+
+test("selected meal pins and navigation searches agree with their city and branch", () => {
+  const ids = { 33: ["佛山", "千灯湖环宇城"], 34: ["广州", "海印总店"], 112: ["广州", "海珠合生广场"], 113: ["清远", "金爵美食山庄"] };
+  for (const [id, [city, branch]] of Object.entries(ids)) {
+    const p = getPlace(id);
+    assert.equal(placeCity(p), city);
+    assert.match(new URL(localPlace(p)).searchParams.get("keyword"), new RegExp(branch));
+    assert.match(p.pinSource, /^https:\/\/www\.openstreetmap\.org\/node\//);
+  }
 });

@@ -154,3 +154,7 @@ All image files in this directory are local WebP derivatives of the individual W
 The nearby cards link directly to the operator-hosted photos and credit the corresponding galleries: [Ming Court](https://www.langhamhotels.com/en/the-langham/guangzhou/dine/ming-court/), [Langham Place wellness](https://www.langhamhotels.com/en/the-langham/guangzhou/wellness/chuan-spa/), [The Ritz-Carlton Guangzhou](https://www.ritzcarlton.com/en/hotels/canrz-the-ritz-carlton-guangzhou/photos/), and [Mandarin Oriental Guangzhou](https://www.mandarinoriental.com/en/guangzhou/tianhe/wellness). They are not redistributed in this repository. Cards without a matched image link to a venue-specific Amap search instead.
 
 Itinerary: [Jiang by Chef Fei](https://www.mandarinoriental.com/en/guangzhou/tianhe/dine/jiang-by-chef-fei) uses an image from the Mandarin Oriental restaurant page. [Asaya Active](https://www.rosewoodhotels.com/en/guangzhou/wellness) uses the operator’s Guangzhou treatment-room photograph. When a photograph cannot load or is not matched to the venue, the guide shows original, labelled category artwork instead.
+
+### Food photographs
+
+Local food photographs are credited in [the food manifest](food.js). They are resized from the linked originals under the stated licenses. The Xihua Road photograph shows the actual street and is archival. Example dishes show the type of food, not a particular restaurant or current menu item. The separate [BingSheng menu image](https://www.bingsheng.com/product_detail_1_1/2.html) is operator-hosted and credited on the card.

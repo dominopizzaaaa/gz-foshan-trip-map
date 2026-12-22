@@ -259,7 +259,7 @@ test("map list renders even without Leaflet: exact personal stop numbers, escape
   assert.match(get("map-list").innerHTML, /No stops on this day/);
   await map.show([]);
   map.change({ id: "map-city", value: "佛山" });
-  assert.match(get("map-list").innerHTML, /5 places/);
+  assert.match(get("map-list").innerHTML, /6 places/);
   map.input({ id: "map-search", value: "佛山祖庙" });
   assert.match(get("map-list").innerHTML, /1 place</);
   map.input({ id: "map-search", value: "abcxyz" });

@@ -2,11 +2,11 @@ import {
   venueVisual,
   imageForPlace,
   PHOTOS,
-  jiangPhoto,
+  dishForPlace,
 } from "../src/media.js";
 import { localPlace } from "../src/common.js";
 import { conciseNote } from "../data/journey.js";
-import { venueHours, templeShow } from "../src/venue.js";
+import { venueHours, venueRecognition, templeShow } from "../src/venue.js";
 import { createModel, LIMIT, scheduleNotes } from "./model.js";
 import { CAT } from "../data/catalogue.js";
 import { categoryBadge } from "../src/common.js";
@@ -194,12 +194,18 @@ export function createPlanner({
       attrs = memoAttrs(day.date, s.id);
     const original = originalOf(s);
     const photo = p
-      ? imageForPlace(p) || (p.id === 51 && jiangPhoto)
+      ? imageForPlace(p)
       : original &&
         (["landing", "flight-home"].includes(s.id) ? PHOTOS.airport : null);
     const visual = venueVisual({
       photo,
       type: visitType(s),
+      dish:
+        s.id === "qingyuan-lunch" && original
+          ? "chicken"
+          : visitType(s) === "food"
+            ? dishForPlace(p)
+            : undefined,
       mapUrl: p && localPlace(p),
       name,
       compact: true,
@@ -212,7 +218,7 @@ export function createPlanner({
           : "";
     return `<li class="pl-stop${s.done ? " is-done" : ""}" ${attrs} data-plan-drop="before">
       <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(timing.time || s.timeLabel || "Flexible")}</span>${source ? `<small class="pl-time-source">${source}</small>` : ""}${timing.duration ? `<small>${timing.duration} min</small>` : ""}</div>
-      <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${venueHours(p, { linked: true })}</div>
+      <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${venueHours(p, { linked: true })}${venueRecognition(p)}</div>
       ${button("done", "", s.done ? "check" : "", `${attrs} aria-pressed="${!!s.done}" aria-label="${esc(`${s.done ? "Mark not complete" : "Mark complete"}: ${name}`)}" title="${s.done ? "Completed" : "Mark complete"}"`, "pl-complete")}</div>
       ${visual}${templeShow(p)}${conciseNote(s.note) ? `<p class="pl-description">${esc(conciseNote(s.note))}</p>` : ""}
       ${s.personalNote ? `<p class="pl-personal">${icon("note")}<span><b>My note</b> ${esc(s.personalNote)}</span></p>` : ""}

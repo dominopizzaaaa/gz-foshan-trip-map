@@ -54,3 +54,7 @@ See [the original-site audit](AUDIT.md) for the baseline and design decisions, a
 ### Venue hours
 
 The guide displays compact source-linked opening times where a branch-level source was available. Unverified hours are not guessed. Venue hours are ordinary listings, not live or holiday schedules. The Foshan Ancestral Temple performance windows are corroborated by TravelChinaGuide and China Highlights; no date-specific operator confirmation was available. Near-hotel image credits are in `assets/photos/CREDITS.md`.
+
+### Selected meal branches
+
+Dian Dou De uses the mapped [Qiandeng Lake UniCity branch in Foshan](https://www.openstreetmap.org/node/13033551022), on the way into Foshan from Haizhu. BingSheng uses its [Haiyin flagship](https://www.bingsheng.com/mapOffice_Detail_3/14.html) on the return to Somerset. The New Year’s Day lunch uses the [mapped Jin Jue Farmhouse near Gulong Gorge](https://www.openstreetmap.org/node/13097860000); the planned Haizhu dinner uses [Haidilao near Hopson Plaza](https://www.openstreetmap.org/node/9407191513) rather than a generic, unverified Fei Da Chu pin. Route fit determines the picks. The operator’s awards page also identifies the Haiyin flagship as a Michelin Guide selection; no unverified branch review scores are displayed. Existing personal changes are preserved.

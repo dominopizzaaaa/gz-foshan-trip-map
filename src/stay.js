@@ -17,7 +17,7 @@ import {
   placeLabel,
   placeCity,
 } from "./common.js";
-import { imageForPlace, venueVisual } from "./media.js";
+import { dishForPlace, imageForPlace, venueVisual } from "./media.js";
 import { venueHours } from "./venue.js";
 import { navigationLink } from "../atlas/routing.js";
 
@@ -47,7 +47,7 @@ function routeActions(from, to, label = "Compare routes") {
 export const airportRoutes = () =>
   `<div class="actions">${link("Baiyun T2 → Somerset", `directions/${BAIYUN_T2.id}/${BASE.id}`, "secondary", "route")}${link("Somerset → Baiyun T2", `directions/${BASE.id}/${BAIYUN_T2.id}`, "secondary", "route")}</div>`;
 
-const uncertain = new Set([15, 33, 34, 38, 76, 108]);
+const uncertain = new Set([15, 38, 76, 108]);
 function edge(stop, returning) {
   const p = getPlace(stop.place);
   const title = returning ? "Back to Somerset" : "From Somerset";
@@ -203,6 +203,8 @@ const hopsonFood = [
     name: "Haidilao Hot Pot",
     zh: "海底捞火锅",
     node: 9407191513,
+    dish: "hotpot",
+    place: 112,
     area: "Hopson Plaza area · Hot pot",
   },
   {
@@ -215,6 +217,7 @@ const hopsonFood = [
     name: "HEYTEA",
     zh: "喜茶",
     node: 9351933727,
+    dish: "tea",
     area: "Hopson Plaza area · Tea",
   },
   {
@@ -224,12 +227,14 @@ const hopsonFood = [
     search: "熊记虾王 广州海珠",
     area: "West of Somerset · Local restaurant",
   },
-].map(({ name, zh, area, node, search }) => ({
+].map(({ name, zh, area, node, search, dish, place }) => ({
   name,
   zh,
   search: search || `${zh} 广州海珠合生广场`,
   area,
   hours: "Hours unverified",
+  dish,
+  place,
   siteLabel: "Map source",
   url: `https://www.openstreetmap.org/node/${node}`,
 }));
@@ -238,7 +243,7 @@ function sourcedCard(venue, category) {
   const mapUrl = localPlace({
     name_zh: venue.search || venue.zh,
   });
-  return `<article class="stay-pick">${venueVisual({ photo: venue.photo, name: venue.name, type: category, mapUrl })}<h3>${esc(venue.name)}</h3><p lang="zh-Hans">${esc(venue.zh)}</p><small>${esc(venue.area)}</small><small class="venue-hours">${icon("clock")}${esc(venue.hours)}</small><div class="actions">${externalLink(venue.siteLabel || "Official spa", venue.url)}${externalLink("Amap", mapUrl)}${venue.phone ? `<a class="button secondary" href="tel:${venue.phone}">Call</a>` : ""}</div></article>`;
+  return `<article class="stay-pick">${venueVisual({ photo: venue.photo, name: venue.name, type: category, dish: venue.dish, mapUrl })}<h3>${esc(venue.name)}</h3><p lang="zh-Hans">${esc(venue.zh)}</p><small>${esc(venue.area)}</small><small class="venue-hours">${icon("clock")}${esc(venue.hours)}</small><div class="actions">${venue.place ? link("View place", `place/${venue.place}`, "secondary", "", `data-action="details" data-id="${venue.place}"`) : externalLink(venue.siteLabel || "Official spa", venue.url)}${externalLink("Amap", mapUrl)}${venue.phone ? `<a class="button secondary" href="tel:${venue.phone}">Call</a>` : ""}</div></article>`;
 }
 
 export function nearHotelView(filter = "food") {
@@ -259,7 +264,7 @@ export function nearHotelView(filter = "food") {
       const p = getPlace(id),
         km = kmBetween(BASE, p);
       const mapUrl = localPlace(p);
-      return `<article class="stay-pick">${venueVisual({ photo: imageForPlace(p), name: p.name, type: active === "food" ? "food" : "spa", mapUrl })}<h3>${esc(p.name)}</h3><p lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${p.src !== "override" && Number.isFinite(km) ? `<small>~${km.toFixed(1)} km straight-line</small>` : id === 101 ? "<small>Branch location to confirm</small>" : ""}<div class="actions">${link("View place", `place/${id}`, "secondary", "", `data-action="details" data-id="${id}"`)}${externalLink("Amap", localPlace(p))}</div></article>`;
+      return `<article class="stay-pick">${venueVisual({ photo: imageForPlace(p), name: p.name, dish: active === "food" ? dishForPlace(p) : undefined, type: active === "food" ? "food" : "spa", mapUrl })}<h3>${esc(p.name)}</h3><p lang="zh-Hans">${esc(p.name_zh)}</p>${venueHours(p, { linked: true })}${p.src !== "override" && Number.isFinite(km) ? `<small>~${km.toFixed(1)} km straight-line</small>` : id === 101 ? "<small>Branch location to confirm</small>" : ""}<div class="actions">${link("View place", `place/${id}`, "secondary", "", `data-action="details" data-id="${id}"`)}${externalLink("Amap", localPlace(p))}</div></article>`;
     })
     .join(
       "",

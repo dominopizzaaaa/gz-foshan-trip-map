@@ -11,7 +11,7 @@ import {
 } from "../planner/model.js";
 import { DAYS as days } from "../data/journey.js";
 import { LEGACY_DAYS as legacyDays } from "../data/archive.js";
-import { PLACES as places } from "../data/places.js";
+import { GUIDE_PLACES as places } from "../data/guide-places.js";
 
 const input = { days, legacyDays, places };
 const [a, b, c, d, e, f] = days.map((day) => day.date);

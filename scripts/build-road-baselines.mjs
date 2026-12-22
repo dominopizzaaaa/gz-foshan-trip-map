@@ -13,7 +13,7 @@ const userAgent = "LingnanAtlas-baseline/1.0 (+https://github.com/dominopizzaaaa
 const profiles = ["driving", "walking"];
 const withheld = new Set([
   15, // No agreed mountain gate.
-  33, 34, 76, // Chain restaurants; no selected itinerary branch.
+  76, // No verified branch for the catalogue-only Fei Da Chu entry.
   108, // Scenic-area pin, not the glass platform or trailhead.
   ...PLACES.filter(p => !validPoint(p)).map(p => p.id), // Never revive a withdrawn catalogue pin.
 ]);

@@ -71,13 +71,14 @@ export const kmBetween = (a, b) =>
         (a.lon - b.lon) * 111.2 * Math.cos(((a.lat + b.lat) * Math.PI) / 360),
       );
 export const placeCity = (p) =>
-  p.id >= 102 && p.id <= 106
+  p.city ||
+  (p.id >= 102 && p.id <= 106
     ? "佛山"
     : p.id === 107
       ? "江门"
       : [108, 109].includes(p.id)
         ? "清远"
-        : "广州";
+        : "广州");
 export const cityEn = (p) =>
   ({ 佛山: "Foshan", 江门: "Jiangmen", 清远: "Qingyuan", 广州: "Guangzhou" })[
     placeCity(p)

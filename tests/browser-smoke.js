@@ -135,7 +135,7 @@ export async function testEditing({ disposable = false } = {}) {
   act("close");
   reset();
   nav("explore");
-  check("all places accessible", q("#place-count").innerText.includes("112"));
+  check("all places accessible", q("#place-count").innerText.includes("114"));
   change("#place-search", "白云山", "input");
   check(
     "Chinese search",
