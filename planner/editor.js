@@ -1,13 +1,7 @@
 import { createModel, LIMIT, scheduleNotes } from "./model.js";
 import { CAT } from "../data/catalogue.js";
 import { categoryBadge } from "../src/common.js";
-import {
-  applyTiming,
-  dayTiming,
-  visitType,
-  timingCaption,
-  originalOf,
-} from "./timing.js";
+import { applyTiming, dayTiming, visitType, originalOf } from "./timing.js";
 
 const esc = (v) =>
   String(v ?? "").replace(
@@ -186,20 +180,19 @@ export function createPlanner({
     const p = byPlace.get(s.place),
       name = nameOf(s),
       attrs = memoAttrs(day.date, s.id);
-    const source = timing.suggestTime
-      ? "Suggested"
-      : originalOf(s)?.stop.time && originalOf(s).stop.time === s.time
+    const source =
+      originalOf(s)?.stop.time && originalOf(s).stop.time === s.time
         ? "Trip time"
         : s.time
           ? "Your time"
           : "";
     return `<li class="pl-stop${s.done ? " is-done" : ""}" ${attrs} data-plan-drop="before">
-      <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(timing.time || s.timeLabel || "Flexible")}</span>${source ? `<small class="pl-time-source">${source}</small>` : ""}${timing.duration ? `<small>${timing.duration} min${timing.suggestDuration ? " suggested" : ""}</small>` : ""}</div>
+      <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(timing.time || s.timeLabel || "Flexible")}</span>${source ? `<small class="pl-time-source">${source}</small>` : ""}${timing.duration ? `<small>${timing.duration} min</small>` : ""}</div>
       <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}</div>
       ${button("done", "", s.done ? "check" : "", `${attrs} aria-pressed="${!!s.done}" aria-label="${esc(`${s.done ? "Mark not complete" : "Mark complete"}: ${name}`)}" title="${s.done ? "Completed" : "Mark complete"}"`, "pl-complete")}</div>
       ${s.note ? `<p class="pl-description">${esc(s.note)}</p>` : ""}
       ${s.personalNote ? `<p class="pl-personal">${icon("note")}<span><b>My note</b> ${esc(s.personalNote)}</span></p>` : ""}
-      ${!hasPin(p) ? `<p class="pl-pin-note">${icon("pin")}${p ? "No confirmed map pin. Check the exact branch or meeting point." : "No linked place. This stop won’t appear as a pin on the day map."}</p>` : ""}
+      ${!hasPin(p) ? `<p class="pl-pin-note">${icon("pin")}${p ? esc(p.pinNote || "No confirmed map pin. Check the exact branch or meeting point.") : "No linked place. This stop won’t appear as a pin on the day map."}</p>` : ""}
       ${warnings?.length ? `<ul class="pl-warnings">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
       <div class="pl-actions pl-stop-actions">${button("edit", "Edit", "edit", `${attrs} aria-label="Edit ${esc(name)}"`)}${button("move", "Move", "move", `${attrs} draggable="true" data-plan-drag aria-label="Move ${esc(name)}" title="Move to a position or day; drag on desktop"`)}${button("options", "More", "more", `${attrs} aria-label="More options for ${esc(name)}"`)}</div>
       </div>${next ? onward(s, next, timing, nextTiming, day.date) : ""}</li>`;
@@ -226,11 +219,10 @@ export function createPlanner({
     return `<article class="pl-day ${open ? "is-open" : ""}" data-plan-date="${esc(day.date)}">
       <h2 class="pl-day-heading"><button id="${titleId}" type="button" class="pl-day-toggle" data-plan-cmd="day" ${memoAttrs(day.date)} data-plan-drop="end" aria-expanded="${open}" aria-controls="${panelId}">
         <span class="pl-day-num"><small>DAY</small>${num}</span><span class="pl-day-title"><small>${esc(day.tab)}${routeChanged ? " <i> / </i> PERSONAL ROUTE" : day.region ? ` <i> / </i> ${esc(day.region)}` : ""}</small><strong>${routeChanged ? "Your day plan" : esc(day.title)}</strong></span>
-        <span class="pl-count">${complete ? `${complete}/${stops.length} done` : `${stops.length} stops`}</span>${thumb && !routeChanged ? `<img class="pl-thumb" src="${esc(thumb)}" loading="lazy" alt="">` : ""}<span class="pl-expand">${icon(open ? "minus" : "plus")}</span></button></h2>
+        <span class="pl-day-weather" data-forecast-day="${esc(day.date)}">Checking forecast…</span><span class="pl-count">${complete ? `${complete}/${stops.length} done` : `${stops.length} stops`}</span>${thumb && !routeChanged ? `<img class="pl-thumb" src="${esc(thumb)}" loading="lazy" alt="">` : ""}<span class="pl-expand">${icon(open ? "minus" : "plus")}</span></button></h2>
       <div id="${panelId}" role="region" aria-labelledby="${titleId}"${!open ? " hidden" : ""}>${
         open
           ? `<div class="pl-day-intro"><div>${intro}</div><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}</div></div>
-        <div class="pl-day-brief"><section class="pl-weather"><h3>Day weather</h3><div data-forecast-day="${esc(day.date)}" role="status">Checking the forecast…</div></section>${stops.length ? `<section class="pl-timing-brief"><h3>Day timing</h3><p>${timings.some((t) => t.suggestTime || t.suggestDuration) ? "Suggested starts and visit lengths are planning allowances, not reservations or showtimes. Your own times take priority." : "Times below follow your itinerary. Check bookings and allow time for transfers."}</p>${timings.some((t) => t.suggestTime || t.suggestDuration) ? button("timing", "Review suggested times", "note", memoAttrs(day.date)) : ""}</section>` : ""}</div>
         ${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j + 1], timings[j], timings[j + 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
         <div class="pl-day-foot" ${memoAttrs(day.date)} data-plan-drop="end"><span>${complete} of ${stops.length} complete</span>${button("reset-day", "Restore master day", "undo", `${memoAttrs(day.date)} ${!customized ? "disabled" : ""}`)}</div>`
           : ""
@@ -241,7 +233,7 @@ export function createPlanner({
       h = model.history();
     mount.innerHTML = `<div class="pl-editor"><div class="pl-toolbar"><label class="pl-jump"><span class="pl-kicker">JUMP TO DAY</span><select data-plan-jump aria-label="Jump to day">${datesMenu(active)}</select></label><div class="pl-actions">${button("undo", "Undo", "undo", !h.past.length ? "disabled" : "")}${button("redo", "Redo", "redo", !h.future.length ? "disabled" : "")}${button("history", "History", "history")}</div></div>
       <div class="pl-status"><span class="pl-status-dot${model.inMemoryOnly() ? " is-warn" : ""}"></span>${esc(model.saveStatus())}</div>${model.notice() ? `<p class="pl-notice">${esc(model.notice())}</p>` : ""}
-      <div class="pl-days">${days.map((d, i) => daySection(d, i, plan[d.date])).join("")}</div><div class="pl-footer"><p>Times are local. Move stops without changing their times; check travel and opening hours after an edit.</p>${button("reset-all", "Restore entire master", "undo")}</div></div>`;
+      <div class="pl-days">${days.map((d, i) => daySection(d, i, plan[d.date])).join("")}</div><div class="pl-footer"><p>Times are China local time. Planned times are not bookings. Check travel and opening hours after an edit.</p>${button("reset-all", "Restore entire master", "undo")}</div></div>`;
     enhance();
   }
   function stopFields(s, p) {
@@ -258,13 +250,6 @@ export function createPlanner({
   function editDialog(date, s = null, replacing = null) {
     const p = s && byPlace.get(s.place),
       custom = !s;
-    const stops = model.getPlan()[date],
-      at = s ? stops.findIndex((v) => v.id === s.id) : -1;
-    const proposed = at < 0 ? null : dayTiming(byDate.get(date), stops)[at];
-    const offer =
-      proposed && (proposed.suggestTime || proposed.suggestDuration)
-        ? `<p class="pl-hint">Suggested: ${esc(timingCaption(s, proposed))}.</p>${button("fill-timing", "Fill suggested timing", "note")}`
-        : "";
     const source = replacing
       ? {
           time: replacing.time,
@@ -279,7 +264,7 @@ export function createPlanner({
           ? "Replace with a custom stop"
           : "Add a custom stop"
         : "Edit stop",
-      `<p class="pl-kicker">${esc(byDate.get(date).tab)} · ${custom ? "Custom stop" : esc(nameOf(s))}</p><form data-plan-form="fields">${stopFields(s || source, p)}${offer}<p class="pl-hint">Leave time and duration blank if undecided. ${custom ? "Custom stops have no map pin." : p ? "Leave the name blank to use the guide name." : ""}</p><div class="pl-actions">${submit(replacing ? "Replace stop" : custom ? "Add custom stop" : "Save changes")}${button("cancel", "Cancel")}</div></form>`,
+      `<p class="pl-kicker">${esc(byDate.get(date).tab)} · ${custom ? "Custom stop" : esc(nameOf(s))}</p><form data-plan-form="fields">${stopFields(s || source, p)}<p class="pl-hint">Leave time and duration blank if undecided. ${custom ? "Custom stops have no map pin." : p ? "Leave the name blank to use the guide name." : ""}</p><div class="pl-actions">${submit(replacing ? "Replace stop" : custom ? "Add custom stop" : "Save changes")}${button("cancel", "Cancel")}</div></form>`,
       { date, id: s?.id, replaceId: replacing?.id },
     );
   }
@@ -516,43 +501,9 @@ export function createPlanner({
             focusCmd("day", date);
           } else visit(date);
           break;
-        case "timing": {
-          const day = byDate.get(date),
-            stops = model.getPlan()[date],
-            rows = dayTiming(day, stops);
-          dialog(
-            "timing",
-            "Review day timing",
-            `<p class="pl-kicker">${esc(day.tab)} · China local time</p><p>Fill only missing starts and visit lengths. Your existing entries and stop order stay unchanged. These are planning allowances, not reservations, transport schedules or opening hours.</p><ol class="pl-review">${stops.map((v, i) => `<li><strong>${esc(nameOf(v))}</strong><br>${esc(timingCaption(v, rows[i]))}</li>`).join("")}</ol><div class="pl-actions">${button("apply-timing", "Apply to my day", "", "", "pl-primary")}${button("cancel", "Keep as suggestions")}</div>`,
-            { date },
-          );
-          break;
-        }
-        case "apply-timing": {
-          if (!inDialog || context.type !== "timing") break;
-          const plan = model.getPlan();
-          plan[date] = applyTiming(byDate.get(date), plan[date]);
-          model.replacePlan(plan, "Apply suggested day timing");
-          changed("Day timing applied. You can undo this.", { date });
-          break;
-        }
         case "add":
           pickerDialog(date);
           break;
-        case "fill-timing": {
-          if (!inDialog || context.type !== "fields" || !s) break;
-          const stops = model.getPlan()[date],
-            row = dayTiming(byDate.get(date), stops)[
-              stops.findIndex((v) => v.id === id)
-            ],
-            form = dialogRoot.querySelector("form");
-          if (row.suggestTime && !form.elements.time.value)
-            form.elements.time.value = row.time;
-          if (row.suggestDuration && !form.elements.duration.value)
-            form.elements.duration.value = row.duration;
-          target.textContent = "Timing filled — save to keep";
-          break;
-        }
         case "edit":
           editDialog(date, s);
           break;

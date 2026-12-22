@@ -58,7 +58,14 @@ test("expanded date and all-days share a request; expired, partial and failed re
   );
   await assert.rejects(svc(now, "2027-01-01"));
   fail = false;
-  const [one, all] = await Promise.all([svc(now, "2027-01-01"), svc(now)]);
+  const [one, all, header, missing] = await Promise.all([
+    svc(now, "2027-01-01"),
+    svc(now),
+    svc(now, "2027-01-01", true),
+    svc(now, "2026-12-30", true),
+  ]);
+  assert.equal(header, "2–7 °C · 0% rain");
+  assert.equal(missing, "Forecast unavailable");
   assert.match(one, /Gulong Gorge/);
   assert.doesNotMatch(one, /Foshan/);
   assert.match(one, /2–7 °C · 0%/);

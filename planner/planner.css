@@ -224,6 +224,54 @@
     serif;
   letter-spacing: -0.026em;
 }
+.pl-day-weather {
+  flex: none;
+  min-inline-size: 10rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.5rem;
+  background: var(--pl-tint);
+  color: var(--teal);
+  font:
+    600 0.8rem/1.3 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+@media (max-width: 850px) {
+  .pl-day-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    row-gap: 0.3rem;
+  }
+  .pl-day-num {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .pl-day-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pl-day-weather {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    min-inline-size: 0;
+    text-align: start;
+    padding: 0.25rem 0.45rem;
+  }
+  .pl-count {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .pl-thumb {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+  .pl-expand {
+    grid-column: 5;
+    grid-row: 1 / 3;
+  }
+}
 .pl-count {
   font:
     600 0.76rem/1.2 system-ui,
@@ -450,42 +498,6 @@
 .pl-time small.pl-time-source {
   font-weight: 700;
   color: var(--teal);
-}
-.pl-day-brief {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem 2rem;
-  padding: 1rem clamp(0.8rem, 2.5vw, 1.6rem);
-  border-bottom: 1px solid var(--border);
-}
-.pl-day-brief h3 {
-  margin: 0 0 0.25rem;
-  font:
-    600 1rem/1.35 system-ui,
-    sans-serif;
-}
-.pl-day-brief p,
-.pl-weather [role="status"] {
-  margin: 0.2rem 0;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-.pl-weather .weather-list {
-  margin: 0.3rem 0;
-  padding: 0;
-}
-.pl-weather .weather-list li {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0;
-  border: 0;
-}
-.pl-weather .weather-list span {
-  color: var(--teal);
-  font-weight: 650;
-}
-.pl-weather .fine-print {
-  font-size: 0.75rem;
 }
 .transfer {
   grid-column: 1/-1;
@@ -755,7 +767,14 @@
     flex-wrap: nowrap;
   }
   .pl-day-toggle {
-    gap: 0.55rem;
+    gap: 0.3rem 0.55rem;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+  .pl-thumb {
+    grid-column: 3;
+  }
+  .pl-expand {
+    grid-column: 4;
   }
   .pl-count {
     display: none;
@@ -789,6 +808,12 @@
   }
 }
 @media (max-width: 370px) {
+  .pl-day-toggle {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .pl-expand {
+    grid-column: 3;
+  }
   .pl-thumb {
     display: none;
   }

@@ -259,15 +259,23 @@ test("outgoing transfers follow the actual consecutive stops after date or endpo
   assert.doesNotMatch(h.mount.innerHTML, /#directions\/0\/1/);
 });
 
-test("timing suggestions require confirmation, keep existing times and undo as one change", () => {
-  const h = setup(),
-    before = h.api.getPlan();
-  h.click("timing", a);
-  assert.equal(h.opened.title, "Review day timing");
-  assert.deepEqual(h.api.getPlan(), before);
-  h.click("apply-timing", undefined, undefined, true);
-  assert.equal(h.api.getPlan()[a][0].time, "09:30");
-  assert.ok(h.api.getPlan()[a][1].time);
-  h.click("undo");
+test("weather is in every day header, with no timing suggestion controls", () => {
+  const h = setup();
+  const before = h.api.getPlan();
+  h.api.render(a);
+  const headers = [
+    ...h.mount.innerHTML.matchAll(/<h2 class="pl-day-heading">.*?<\/h2>/gs),
+  ];
+  assert.equal(headers.length, Object.keys(before).length);
+  assert.ok(headers.every(([html]) => html.includes("data-forecast-day")));
+  assert.match(
+    h.mount.innerHTML,
+    /aria-expanded="false"[^]*?data-forecast-day/,
+  );
+  assert.match(h.mount.innerHTML, /09:30/);
+  assert.doesNotMatch(h.mount.innerHTML, /Day weather|Day timing|suggested/i);
+  h.click("edit", a, before[a][0].id);
+  assert.equal(h.opened.title, "Edit stop");
+  assert.doesNotMatch(h.opened.html, /suggested|fill-timing/i);
   assert.deepEqual(h.api.getPlan(), before);
 });

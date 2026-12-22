@@ -6,7 +6,6 @@ import {
   stopName,
   placeLabel,
   placeCity,
-  localPlace,
 } from "./common.js";
 import {
   navigationLink,
@@ -70,29 +69,7 @@ export function onward(s, n, timing, nextTiming, date) {
         `<p class="transfer-note">${airport ? `The original ${esc(g.time.split(";")[0])} taxi allowance was from the Canton Tower area, not from Somerset. Check the route from the <a href="#hotel">hotel address</a> to your booked terminal and allow for check-in.` : "Car / hired van budget from Guangzhou to the Gulong scenic area, not a pick-up confirmation. Confirm the actual meeting point."} Source: original trip planning notes, not live traffic. <a href="${esc(url)}"${ext}>${esc(label)}</a>.</p>`,
     );
   }
-  if (!validPoint(a) || !validPoint(b)) {
-    const unconfirmed = [a, b].filter((p) => p?.pinNote && !validPoint(p));
-    if (unconfirmed.length) {
-      const notes = unconfirmed.map((p) => esc(p.pinNote)).join(" ");
-      const searches = unconfirmed.map((p) => `<a href="${esc(localPlace(p))}"${ext}>Find ${esc(p.name)} by name in Amap ↗</a>`).join(" ");
-      return wrap(`<p class="transfer-note">${allowance}Walk · Bus · Train · Taxi — times unavailable. ${notes}</p><div class="transfer-links">${searches}</div>`);
-    }
-    const why =
-      "One or both stops have no confirmed location. Choose a branch, entrance or meeting point first.";
-    const search =
-      a && b
-        ? navigationLink(
-            { ...a, lat: null },
-            b,
-            "transit",
-            placeLabel,
-            placeCity,
-          )
-        : null;
-    return wrap(
-      `<p class="transfer-note">${allowance}Walk · Bus · Train · Taxi — times unavailable. ${why}</p>${search ? `<div class="transfer-links"><a href="${esc(search.url)}"${ext}>Check route by place name ↗</a></div>` : ""}`,
-    );
-  }
+  if (!validPoint(a) || !validPoint(b)) return "";
   const nav = navigationLink(a, b, "transit", placeLabel, placeCity);
   const provisional = [a, b].some((p) => [15, 33, 34, 76, 108].includes(p.id));
   const meetingPoints = [a, b]

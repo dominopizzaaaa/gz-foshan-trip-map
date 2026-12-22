@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DAYS } from "../data/journey.js";
 import { getPlace, catLabel, filterByType, matches } from "../src/common.js";
+import { createDayCompanion } from "../src/day-companion.js";
 import { createModel } from "../planner/model.js";
 import { PLACES } from "../data/places.js";
 import {
@@ -85,15 +86,13 @@ test("onward transfer handling is directed, current, escaped and never guesses m
   const leg = (s, t, date = DAYS[0].date) => onward(s, t, r, n, date);
   assert.match(leg({ place: 0 }, { place: 91 }), /directions\/0\/91/);
   assert.match(leg({ place: 0 }, { place: 91 }), /15 min between/);
-  for (const [from, to] of [[0, 38], [38, 0]]) {
-    const missing = leg({ place: from }, { place: to });
-    assert.match(missing, /15 min between/);
-    assert.match(missing, /Xiajiao Night Market entrance is unconfirmed/);
-    assert.match(missing, /metro station does not confirm the market entrance/);
-    assert.match(missing, /uri\.amap\.com\/search/);
-    assert.doesNotMatch(missing, /data-transfer-from|data-refresh-road|uri\.amap\.com\/navigation/);
+  for (const [from, to] of [
+    [0, 38],
+    [38, 0],
+  ]) {
+    assert.equal(leg({ place: from }, { place: to }), "");
   }
-  assert.match(leg({ place: 0 }, { name: "<new>" }), /&lt;new&gt;/);
+  assert.equal(leg({ place: 0 }, { name: "<new>" }), "");
   assert.doesNotMatch(
     leg({ name: "Meet" }, { place: 0 }),
     /data-transfer-from=/,
@@ -163,4 +162,34 @@ test("refresh retains a dated road result on failure, keeps bus and rail distinc
   complete({ duration: 6000, distance: 7000 });
   await late;
   assert.equal(values.innerHTML, old);
+});
+
+test("the companion populates all six day headers, without writing to detached rows", async () => {
+  const nodes = DAYS.map(({ date }) => ({
+    dataset: { forecastDay: date },
+    isConnected: true,
+    textContent: "Checking forecast…",
+  }));
+  const calls = [];
+  const mount = {
+    addEventListener() {},
+    querySelectorAll: (selector) =>
+      selector === "[data-forecast-day]" ? nodes : [],
+  };
+  const enhance = createDayCompanion(mount, null, async (now, date) => {
+    calls.push([now, date]);
+    if (date === DAYS[0].date) throw Error("offline");
+    return `Forecast ${date}`;
+  });
+  enhance();
+  nodes[1].isConnected = false;
+  await Promise.resolve();
+  assert.deepEqual(
+    calls.map(([, date]) => date),
+    DAYS.map((d) => d.date),
+  );
+  assert.equal(new Set(calls.map(([now]) => now)).size, 1);
+  assert.equal(nodes[0].textContent, "Forecast unavailable");
+  assert.equal(nodes[1].textContent, "Checking forecast…");
+  assert.equal(nodes.at(-1).textContent, `Forecast ${DAYS.at(-1).date}`);
 });

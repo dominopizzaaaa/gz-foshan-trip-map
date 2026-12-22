@@ -3,7 +3,7 @@ import { CAT } from "../data/catalogue.js";
 import { getPlace, kmBetween, placeType } from "../src/common.js";
 
 // Editorial allocations, not venue hours, journey times, reservations or showtimes.
-// Keep outside the published master and the user's saved plan until accepted.
+// Display defaults do not change the published master or the user’s saved plan.
 const slots = {
   dian: ["10:00", 75],
   lanes: ["12:30", 60],
@@ -139,10 +139,7 @@ export function applyTiming(day, stops) {
 export function timingCaption(s, row) {
   return [
     row.time || s.timeLabel || "Flexible",
-    row.suggestTime ? "suggested start" : "",
-    row.duration
-      ? `${row.duration} min${row.suggestDuration ? " suggested" : " planned"}`
-      : "",
+    row.duration ? `${row.duration} min` : "",
     CAT[visitType(s)].label,
   ]
     .filter(Boolean)

@@ -1,24 +1,24 @@
-import { forecast } from "./weather.js";
+import { forecastSummary } from "./weather.js";
 import { createTransferLoader } from "./onward.js";
 // The planner replaces its markup after edits. Never write a late response to a detached day.
-export function createDayCompanion(mount, routeBetween) {
+export function createDayCompanion(
+  mount,
+  routeBetween,
+  readWeather = forecastSummary,
+) {
   const load = createTransferLoader({
     roadData: () => import("../data/road-baselines.js"),
     transitData: () => import("./transit.js"),
     routeBetween,
   });
-  async function weather(node) {
-    node.setAttribute("aria-busy", "true");
+  async function weather(node, now) {
+    let summary;
     try {
-      const html = await forecast(Date.now(), node.dataset.forecastDay);
-      if (node.isConnected) node.innerHTML = html;
+      summary = await readWeather(now, node.dataset.forecastDay);
     } catch {
-      if (node.isConnected)
-        node.innerHTML =
-          '<p>Weather is unavailable for this day. <button type="button" class="transfer-check" data-weather-retry>Try again</button></p>';
-    } finally {
-      if (node.isConnected) node.setAttribute("aria-busy", "false");
+      summary = "Forecast unavailable";
     }
+    if (node.isConnected) node.textContent = summary;
   }
   function show(el, online = false) {
     return load(el, online).catch(() => {
@@ -63,14 +63,13 @@ export function createDayCompanion(mount, routeBetween) {
           { rootMargin: "140px" },
         );
   mount.addEventListener("click", (e) => {
-    if (e.target.closest("[data-weather-retry]"))
-      weather(e.target.closest("[data-forecast-day]"));
     if (e.target.closest("[data-refresh-road]"))
       show(e.target.closest("[data-transfer-from]"), true);
   });
   return () => {
-    const panel = mount.querySelector("[data-forecast-day]");
-    if (panel) weather(panel);
+    const now = Date.now();
+    for (const day of mount.querySelectorAll("[data-forecast-day]"))
+      void weather(day, now);
     observer?.disconnect();
     for (const el of mount.querySelectorAll("[data-transfer-from]"))
       show(el).then((missing) => {

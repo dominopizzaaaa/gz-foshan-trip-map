@@ -12,11 +12,13 @@ export function createWeatherService(
   timestamp = () => Date.now(),
 ) {
   let cached = null;
-  return async function read(now, date) {
+  return async function read(now, date, compact = false) {
     const delta = tripDay(now),
       i = date ? DAYS.findIndex((d) => d.date === date) : -1;
     if (date && i < 0) throw Error("Unknown trip date.");
     const scope = date ? `Forecast point: ${cities[cityOfDay[i]][0]}. ` : "";
+    if (compact && (i < 0 || i < delta || i - delta > 15))
+      return "Forecast unavailable";
     if (delta > 5)
       return (
         scope +
@@ -69,16 +71,24 @@ export function createWeatherService(
       const a = v?.temperature_2m_min?.[j],
         b = v?.temperature_2m_max?.[j],
         r = v?.precipitation_probability_max?.[j];
+      const hasForecast = j >= 0 && Number.isFinite(a) && Number.isFinite(b);
+      const rain =
+        Number.isFinite(r) && r >= 0 && r <= 100
+          ? ` · ${r}% ${compact ? "rain" : "rain probability"}`
+          : "";
       const summary =
         n < delta
           ? "Past date"
-          : j < 0 || !Number.isFinite(a) || !Number.isFinite(b)
+          : !hasForecast
             ? "No forecast for this date yet"
-            : `${Math.round(a)}–${Math.round(b)} °C${Number.isFinite(r) && r >= 0 && r <= 100 ? ` · ${r}% rain probability` : ""}`;
+            : `${Math.round(a)}–${Math.round(b)} °C${rain}`;
+      if (compact) return hasForecast ? summary : "Forecast unavailable";
       return `<li><strong>${d.tab} · ${cities[c][0]}</strong><span>${summary}</span></li>`;
     }).join("");
+    if (compact) return rows;
     return `<ul class="kit-list weather-list">${rows}</ul><p class="fine-print">Retrieved ${esc(new Date(entry.at).toLocaleString("en-GB", { timeZone: "Asia/Shanghai" }))} (China time) · <a href="https://open-meteo.com/"${ext}>Open-Meteo</a>${date ? " · Forecast for this point, not every stop." : ". Mountain conditions may differ from the forecast point."}</p>`;
   };
 }
 const shared = createWeatherService();
 export const forecast = (now = Date.now(), date) => shared(now, date);
+export const forecastSummary = (now, date) => shared(now, date, true);
