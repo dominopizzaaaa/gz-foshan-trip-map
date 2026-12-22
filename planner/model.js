@@ -1,3 +1,4 @@
+import { CAT } from "../data/catalogue.js";
 // The model has no DOM or browser-global dependencies. Pass storage explicitly.
 export const PLAN_KEY = "trip.dayPlans.v2";
 export const LEGACY_KEY = "trip.dayPlans.v1";
@@ -30,6 +31,7 @@ const short = (s, n) =>
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const core = new Set([
   "id",
+  "type",
   "name",
   "place",
   "time",
@@ -75,6 +77,9 @@ export function createSchema(days, legacyDays, places) {
           break;
         case "place":
           if (!Number.isSafeInteger(v) || !ids.has(v)) return false;
+          break;
+        case "type":
+          if (typeof v !== "string" || !Object.hasOwn(CAT, v)) return false;
           break;
         case "time":
           if (!clock(v)) return false;
@@ -394,6 +399,7 @@ export function createModel({
           if (
             ![
               "name",
+              "type",
               "note",
               "personalNote",
               "time",

@@ -166,7 +166,7 @@ export function createMapView(api, routeBetween) {
   function planRow(entry, next) {
     const { p, label } = entry;
     if (!valid(entry))
-      return `<li class="atlas-unpinned"><b class="index">${label}</b><div><strong>${esc(nameOf(entry))}</strong><small>No map pin</small></div></li>`;
+      return `<li class="atlas-unpinned"><b class="index">${label}</b><div>${api.stopBadge?.(entry.stop) || ""}<strong>${esc(nameOf(entry))}</strong><small>No map pin</small></div></li>`;
     const alias =
       nameOf(entry) !== p.name
         ? `<p class="atlas-alias">${esc(nameOf(entry))}</p>`
@@ -180,7 +180,7 @@ export function createMapView(api, routeBetween) {
             "route",
           )
         : "";
-    return `<li>${alias}${placeCard(p, "place-row", label)}${leg}</li>`;
+    return `<li>${alias}${placeCard(p, "place-row", label, false, api.visitType?.(entry.stop))}${leg}</li>`;
   }
   function renderList(entries) {
     switch (target.kind) {

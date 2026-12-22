@@ -28,7 +28,17 @@ test("all 112 original stable IDs, bilingual names, pin coordinates and outing r
     assert.equal(p.id, i);
     assert.ok(p.name && p.name_zh);
     assert.ok(Number.isFinite(p.lat) && Number.isFinite(p.lon));
-    assert.equal(getPlace(String(i)), p);
+    const active = getPlace(String(i));
+    assert.equal(active.id, p.id);
+    assert.equal(active.name_zh, p.name_zh);
+    if (![52, 92, 95].includes(i)) assert.equal(active, p);
+    else {
+      assert.match(
+        active.pinSource,
+        /^https:\/\/www\.openstreetmap\.org\/(way|node)\/\d+$/,
+      );
+      assert.notEqual(active.lon, p.lon);
+    }
   }
   for (const outing of Object.values(OUTINGS))
     for (const i of outing.stops) assert.ok(getPlace(i));

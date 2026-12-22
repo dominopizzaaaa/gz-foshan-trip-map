@@ -444,6 +444,167 @@
 .pl-stop-actions [draggable]:active {
   cursor: grabbing;
 }
+.pl-type {
+  margin-bottom: 0.35rem;
+}
+.pl-time small.pl-time-source {
+  font-weight: 700;
+  color: var(--teal);
+}
+.pl-day-brief {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem 2rem;
+  padding: 1rem clamp(0.8rem, 2.5vw, 1.6rem);
+  border-bottom: 1px solid var(--border);
+}
+.pl-day-brief h3 {
+  margin: 0 0 0.25rem;
+  font:
+    600 1rem/1.35 system-ui,
+    sans-serif;
+}
+.pl-day-brief p,
+.pl-weather [role="status"] {
+  margin: 0.2rem 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.pl-weather .weather-list {
+  margin: 0.3rem 0;
+  padding: 0;
+}
+.pl-weather .weather-list li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0;
+  border: 0;
+}
+.pl-weather .weather-list span {
+  color: var(--teal);
+  font-weight: 650;
+}
+.pl-weather .fine-print {
+  font-size: 0.75rem;
+}
+.transfer {
+  grid-column: 1/-1;
+  min-width: 0;
+  background: var(--pl-tint);
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  margin: 0.2rem 0;
+}
+.transfer-heading {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+}
+.transfer-heading > .icon {
+  align-self: center;
+  width: 1rem;
+  height: 1rem;
+}
+.transfer-heading > span {
+  font-weight: 650;
+  color: var(--teal);
+}
+.transfer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0.45rem 0;
+}
+.transfer-grid > div {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.45rem 0.55rem;
+  min-width: 0;
+}
+.transfer-grid dt {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.transfer-grid dt .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.transfer-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.94rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.transfer-grid dd small {
+  display: block;
+  font-size: 0.72rem;
+  color: #784510;
+  font-weight: 600;
+}
+.transfer-grid dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+}
+.transfer-note,
+.transfer-detail,
+.transfer-check {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.transfer-note {
+  margin: 0.25rem 0;
+}
+.transfer-detail {
+  display: inline-block;
+  vertical-align: top;
+}
+.transfer-detail[open] {
+  display: block;
+}
+.transfer-detail summary,
+.transfer-check,
+.transfer-links a {
+  color: var(--teal);
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.transfer-detail ul {
+  margin: 0.2rem 0;
+  padding-inline-start: 1.2rem;
+}
+.transfer-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.transfer-check {
+  padding: 0 0.7rem 0 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+@media (max-width: 600px) {
+  .transfer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-time {
+    flex-wrap: wrap;
+  }
+}
 .pl-leg {
   margin-top: 0.15rem;
   border-top: 1px dashed var(--border);

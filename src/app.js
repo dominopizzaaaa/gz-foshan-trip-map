@@ -1,5 +1,5 @@
 import * as ui from "./common.js";
-import { PLACES } from "../data/places.js";
+import { GUIDE_PLACES as PLACES } from "../data/guide-places.js";
 import { DAYS } from "../data/journey.js";
 import { OUTINGS } from "../data/catalogue.js";
 import { LEGACY_DAYS } from "../data/archive.js";
@@ -9,6 +9,11 @@ import { createHome } from "./home.js";
 import { createKit } from "./kit.js";
 import { createDiscovery } from "./discovery.js";
 import { guideForPlaces, renderLegGuide, localFare } from "./travel.js";
+import { onward } from "./onward.js";
+import { createDayCompanion } from "./day-companion.js";
+import { createRouter } from "../atlas/routing.js";
+import { visitType } from "../planner/timing.js";
+const routeBetween = createRouter();
 const { $, $$, esc, icon, button, getPlace, store } = ui,
   dialog = $("#dialog"),
   dialogBody = $("#dialog-body");
@@ -123,10 +128,8 @@ planner = createPlanner({
   mount: $("#planner"),
   photo: photoSrc,
   food: (s) => discovery.food(s),
-  leg: (s, t) => {
-    const g = guideForPlaces(getPlace(s?.place), getPlace(t?.place));
-    return g ? renderLegGuide(g) : "";
-  },
+  onward,
+  enhance: createDayCompanion($("#planner"), routeBetween),
   onChange() {
     if (page === "map") atlas?.refresh();
     if (page === "home") home?.render();
@@ -150,6 +153,9 @@ async function openAtlas(view, parts, hash) {
         createAtlas({
           ...dependencies,
           getPlan,
+          routeBetween,
+          visitType,
+          stopBadge: (s) => ui.categoryBadge(visitType(s)),
           openPlace: discovery.openPlace,
           guideForPlaces,
           renderLegGuide,

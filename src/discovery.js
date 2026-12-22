@@ -1,4 +1,4 @@
-import { PLACES } from "../data/places.js";
+import { GUIDE_PLACES as PLACES } from "../data/guide-places.js";
 import { DAYS } from "../data/journey.js";
 import { OUTINGS, ROUTE_TIPS } from "../data/catalogue.js";
 import {
@@ -50,7 +50,7 @@ export function createDiscovery({
     DAYS.filter((d) => plan[d.date].some((s) => s.place === id));
   function card(p, plan = getPlan()) {
     const days = onDays(p.id, plan);
-    return `<a class="place-card editorial-card" href="#place/${p.id}" data-action="details" data-id="${p.id}"><div class="card-plate">${plate(p)}${saved.has(p.id) ? `<span class="saved-flag" aria-label="Saved">${icon("bookmark")}</span>` : ""}</div><div class="card-copy"><p class="eyebrow">${esc(cityEn(p))} <b>/</b> ${esc(p.category === "Day trips" ? "Day trip" : p.category)}</p><h3>${esc(p.name)}</h3><p class="chinese" lang="zh-Hans">${esc(p.name_zh)}</p><p class="card-excerpt">${esc(p.description)}</p><div class="card-tail">${days.length ? `<span>${icon("calendar")} ${days.map((d) => esc(d.tab)).join(" · ")}</span>` : "<span>Place details</span>"}${icon("arrow")}</div></div></a>`;
+    return `<a class="place-card editorial-card" href="#place/${p.id}" data-action="details" data-id="${p.id}"><div class="card-plate">${plate(p)}${saved.has(p.id) ? `<span class="saved-flag" aria-label="Saved">${icon("bookmark")}</span>` : ""}</div><div class="card-copy"><div class="card-metadata">${categoryBadge(placeType(p))}<span class="eyebrow">${esc(cityEn(p))}</span></div><h3>${esc(p.name)}</h3><p class="chinese" lang="zh-Hans">${esc(p.name_zh)}</p><p class="card-excerpt">${esc(p.description)}</p><div class="card-tail">${days.length ? `<span>${icon("calendar")} ${days.map((d) => esc(d.tab)).join(" · ")}</span>` : "<span>Place details</span>"}${icon("arrow")}</div></div></a>`;
   }
   function render() {
     const query = $("#place-search").value,
@@ -127,7 +127,7 @@ export function createDiscovery({
         .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
         .join(
           "",
-        )}</dl><p class="fine-print">${esc(hint)} Opening hours and current prices are not verified.</p><div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${link("Show on map", `map/${p.id}`, "secondary", "map")}${button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass")}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
+        )}</dl><p class="fine-print">${p.pinSource ? `<a href="${esc(p.pinSource)}"${ext}>Map reference: ${esc(p.pinLabel)}</a> · ` : ''}${esc(hint)} Opening hours and current prices are not verified.</p><div class="actions">${link("Directions to here", `directions/${ends.from === p.id ? "-" : (ends.from ?? "-")}/${p.id}`, "secondary", "route")}${link("Show on map", `map/${p.id}`, "secondary", "map")}${button("Places nearby", "nearby", `data-id="${p.id}"`, "secondary", "compass")}${link("Start from here", `directions/${p.id}/${ends.to === p.id ? "-" : (ends.to ?? "-")}`, "quiet", "pin")}${externalLink("Find in Amap", localPlace(p), "quiet")}</div><div class="actions">${button("Show in Chinese", "chinese", `data-id="${p.id}"`, "quiet", "language")}${button("Share place", "share-place", `data-id="${p.id}"`, "quiet", "share")}</div>`,
     );
   }
   function food(s) {

@@ -1,4 +1,4 @@
-import { esc, ext, placeCity, getPlace } from "./common.js";
+import { esc, ext, placeCity } from "./common.js";
 import { TRANSPORT_SOURCES, LEG_GUIDES, LEGACY_DAYS } from "../data/archive.js";
 export function guideForPlaces(from, to) {
   if (!from || !to) return null;
@@ -45,15 +45,4 @@ export function localFare(m, from, to) {
       Math.max(0, km - 25) * rate * 0.5,
     low = Math.max(base, Math.floor(estimate / 5) * 5);
   return `~¥${low}–${Math.max(low + 5, Math.ceil((estimate * 1.28 + 6) / 5) * 5)} per taxi (planning estimate)`;
-}
-export function archiveMarkup() {
-  return `<p>This is the <strong>earlier proposal</strong>, retained for comparison. Its dates, some stops, train examples and departure assumption differ from the group’s current itinerary. Do not use these as current bookings.</p>${LEGACY_DAYS.map(
-    (d) =>
-      `<details><summary>${esc(d.tab)} · ${esc(d.title)}</summary><p>${esc(d.intro)}</p><ol class="archive-stops">${d.stops
-        .map((s, i) => {
-          const g = i && LEG_GUIDES[`${d.stops[i - 1].id}>${s.id}`];
-          return `<li><strong>${esc(s.time)} · ${esc(s.name || getPlace(s.place)?.name)}</strong><p>${esc(s.note)}</p>${s.leg ? `<p>${esc(s.leg)}</p>` : ""}${g ? `<details><summary>Earlier travel notes</summary>${renderLegGuide(g)}</details>` : ""}</li>`;
-        })
-        .join("")}</ol><p>${esc(d.returnNote)}</p></details>`,
-  ).join("")}`;
 }

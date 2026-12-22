@@ -91,9 +91,11 @@ function setup() {
     navigate: (hash) => routes.push(hash),
     onChange: () => changes++,
     food: (s) => foods.push(s.id),
-    leg: (s, t, date) => {
+    onward: (s, t, time, nextTime, date) => {
       legs.push([s.id, t.id, date]);
-      return s.place === 0 && t.place === 1 ? "<p>Known endpoints</p>" : "";
+      return s.place === 0 && t.place === 1
+        ? '<a href="#directions/0/1">Known endpoints</a>'
+        : "";
     },
     photo: (key) => (key === "street" ? "./assets/street.jpg" : ""),
   });
@@ -236,7 +238,7 @@ test("explorer add waits for an explicit day and the custom replacement form can
   assert.deepEqual(h.api.getPlan()[b][0], { id, name: "Pack bags" });
 });
 
-test("never requests ID-based archived guides after a date or endpoint changes", () => {
+test("outgoing transfers follow the actual consecutive stops after date or endpoint changes", () => {
   const h = setup(),
     p = h.api.getPlan();
   p[a] = [];
@@ -244,7 +246,7 @@ test("never requests ID-based archived guides after a date or endpoint changes",
   assert.ok(h.api.replacePlan(p));
   h.legs.length = 0;
   h.api.render(b);
-  assert.equal(h.legs.length, 0);
+  assert.deepEqual(h.legs, [["archived", "heritage", b]]);
   p[a] = [
     { id: "archived", place: 1 },
     { id: "heritage", place: 1 },
@@ -253,5 +255,19 @@ test("never requests ID-based archived guides after a date or endpoint changes",
   h.api.replacePlan(p);
   h.legs.length = 0;
   h.api.render(a);
-  assert.equal(h.legs.length, 0);
+  assert.deepEqual(h.legs, [["archived", "heritage", a]]);
+  assert.doesNotMatch(h.mount.innerHTML, /#directions\/0\/1/);
+});
+
+test("timing suggestions require confirmation, keep existing times and undo as one change", () => {
+  const h = setup(),
+    before = h.api.getPlan();
+  h.click("timing", a);
+  assert.equal(h.opened.title, "Review day timing");
+  assert.deepEqual(h.api.getPlan(), before);
+  h.click("apply-timing", undefined, undefined, true);
+  assert.equal(h.api.getPlan()[a][0].time, "09:30");
+  assert.ok(h.api.getPlan()[a][1].time);
+  h.click("undo");
+  assert.deepEqual(h.api.getPlan(), before);
 });

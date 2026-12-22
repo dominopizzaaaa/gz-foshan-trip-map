@@ -10,6 +10,12 @@
 - Loaded the actual Open-Meteo forecast for the trip and checked a simulated outage and retry UI. Live estimates and forecasts are necessarily point-in-time checks, not guarantees about the future.
 - Checked responsive browser viewports at 320, 390, 768 and 1440 CSS pixels and enlarged text. Fixed the tablet masthead and rechecked it. Verified that all 28 default photo sources decoded. These are browser viewport tests, not physical-device or on-location navigation tests.
 
+## Day-planner update
+
+- Checked suggested timing for all 29 original stops, preservation of the five supplied times, single-stop fill, per-day review/apply/undo, custom category editing, export and the protected master.
+- In the actual interface, switched between Foshan, Guangzhou and Gulong forecast points, reviewed the four onward modes, verified the Hike filter and removed menu entries, and checked that the timeline fits 320, 768 and 1440 px viewports.
+- Compared corrected venue locations to their named OpenStreetMap records. Road samples are directional and coordinate-matched, not estimates copied from a different leg. Bus and metro coverage and modeling are documented under `data/transit/`. Unresolved stops, independent family departures and unavailable routes have explicit states.
+
 ## Repeat without touching someone's trip
 
 Serve the repository root with `npm start`, open a **fresh private tab** at `http://127.0.0.1:4173/`, and run:

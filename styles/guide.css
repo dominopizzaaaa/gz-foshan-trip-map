@@ -557,6 +557,17 @@
   background-color: #eadfcf;
   color: #79563c;
 }
+.card-metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  margin-bottom: 0.45rem;
+}
+.card-metadata .eyebrow {
+  margin: 0;
+}
+.index-art.art-hike,
 .index-art.art-scenery {
   background-color: #d4dece;
   color: #476748;

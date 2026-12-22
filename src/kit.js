@@ -18,7 +18,8 @@ import {
   envelope,
   FILE_LIMIT,
 } from "./handoff.js";
-import { archiveMarkup } from "./travel.js";
+import { dayTiming, timingCaption, visitType } from "../planner/timing.js";
+import { CAT } from "../data/catalogue.js";
 import { forecast } from "./weather.js";
 import { pocketGuide } from "./pocket.js";
 import { photoCredits } from "./media.js";
@@ -82,7 +83,6 @@ export function createKit({
         ["pocket", "book", "Download offline pocket guide"],
         ["print", "download", "Print / save PDF"],
         ["master", "calendar", "Original six-day master"],
-        ["archive", "book", "Earlier trip proposal"],
         ["credits", "compass", "Photo credits"],
       ]
         .map(
@@ -91,22 +91,24 @@ export function createKit({
         )
         .join(
           "",
-        )}</div><div class="settings-row"><span>Reading size</span>${button(large ? "Larger text on" : "Use larger text", "text-size", `aria-pressed="${large}"`)}</div><details><summary>About this guide</summary><p>Saved places, packing and itinerary edits stay in this browser. Sharing makes an independent snapshot, not a group edit. Map tiles, routes and forecasts need an internet connection. No location permission or account is required.</p></details>`,
+        )}</div><div class="settings-row"><span>Reading size</span>${button(large ? "Larger text on" : "Use larger text", "text-size", `aria-pressed="${large}"`)}</div>`,
     );
   }
   function printGuide() {
     const plan = planner.getPlan();
     $("#print-guide").innerHTML =
       `<header><p>LINGNAN ATLAS · WINTER FIELD GUIDE</p><h1>Guangzhou &amp; Foshan</h1><p>29 Dec 2026 – 3 Jan 2027 · Personal copy · China local time</p></header>${DAYS.map(
-        (d) =>
-          `<article><h2>${d.tab} · ${esc(d.title)}</h2><ol>${plan[d.date]
-            .map((s) => {
+        (d) => {
+          const timings = dayTiming(d, plan[d.date]);
+          return `<article><h2>${d.tab} · ${esc(d.title)}</h2><ol>${plan[d.date]
+            .map((s, i) => {
               const p = getPlace(s.place);
-              return `<li><strong>${esc(s.time || "Flexible")} · ${esc(stopName(s))}${s.done ? " ✓" : ""}</strong>${p?.name_zh ? ` <span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${s.duration ? ` · ${esc(s.duration)} min planned` : ""}${s.note ? `<p>${esc(s.note)}</p>` : ""}${s.personalNote ? `<p>Personal: ${esc(s.personalNote)}</p>` : ""}</li>`;
+              return `<li><strong>${esc(stopName(s))}${s.done ? " ✓" : ""}</strong> · ${esc(timingCaption(s, timings[i]))}${p?.name_zh ? ` <span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}${s.note ? `<p>${esc(s.note)}</p>` : ""}${s.personalNote ? `<p>Personal: ${esc(s.personalNote)}</p>` : ""}</li>`;
             })
             .join(
               "",
-            )}</ol>${plan[d.date].length ? "" : "<p>No stops planned.</p>"}</article>`,
+            )}</ol>${plan[d.date].length ? "" : "<p>No stops planned.</p>"}</article>`;
+        },
       ).join(
         "",
       )}<p>Confirm hotel, terminal, bookings and current service before leaving.</p>`;
@@ -242,7 +244,7 @@ export function createKit({
         openDialog(
           "trip-info",
           "Flight & hotel notes",
-          `<p class="eyebrow">PRACTICAL INFORMATION</p><dl class="place-facts"><div><dt>Base · Haizhu</dt><dd>The original estimates assume a hotel near Canton Tower. No hotel address or booking reference has been confirmed here.</dd></div><div><dt>Arrival · Baiyun Airport</dt><dd>The earlier trip notes list a 01:00 arrival on 29 December and a later traveller at 09:30 on 31 December. Check everyone’s tickets and terminals.</dd></div><div><dt>Sunday, 3 January · Going home</dt><dd>Tans leave about 07:00. Kohs check out at 08:45. The supplied itinerary lists CZ3039 at 12:30. Confirm timing and baggage cutoffs with the airline.</dd></div><div><dt>Local time</dt><dd>China Standard Time · UTC+8 (the same time as Singapore).</dd></div></dl><div class="actions">${button("Earlier proposal & travel notes", "archive")}${button("Packing checklist", "packing")}</div>`,
+          `<p class="eyebrow">PRACTICAL INFORMATION</p><dl class="place-facts"><div><dt>Base · Haizhu</dt><dd>The original estimates assume a hotel near Canton Tower. No hotel address or booking reference has been confirmed here.</dd></div><div><dt>Arrival · Baiyun Airport</dt><dd>The earlier trip notes list a 01:00 arrival on 29 December and a later traveller at 09:30 on 31 December. Check everyone’s tickets and terminals.</dd></div><div><dt>Sunday, 3 January · Going home</dt><dd>Tans leave about 07:00. Kohs check out at 08:45. The supplied itinerary lists CZ3039 at 12:30. Confirm timing and baggage cutoffs with the airline.</dd></div><div><dt>Local time</dt><dd>China Standard Time · UTC+8 (the same time as Singapore).</dd></div></dl><div class="actions">${button("Packing checklist", "packing")}</div>`,
         );
         break;
       case "master": {
@@ -250,15 +252,12 @@ export function createKit({
         openDialog(
           "master",
           "Original six-day master",
-          `<p class="eyebrow">READ-ONLY REFERENCE</p><p>The itinerary supplied by the group. Viewing this does not change your personal plan.</p>${DAYS.map((d) => `<details><summary>${esc(d.tab)} · ${esc(d.title)}</summary><p>${esc(d.intro)}</p><ol>${d.stops.map((s) => `<li>${s.time ? `<strong>${esc(s.time)}</strong> · ` : ""}${esc(stopName(s))}</li>`).join("")}</ol><p class="fine-print">${JSON.stringify(personal[d.date]) === JSON.stringify(d.stops) ? "Your day matches the master." : "Your personal version differs."}</p></details>`).join("")}<div class="actions">${button("Share master link", "master-link", "", "primary", "share")}${button("Open my itinerary", "open-personal")}</div>`,
+          `<p class="eyebrow">READ-ONLY REFERENCE</p><p>The itinerary supplied by the group. Viewing this does not change your personal plan.</p>${DAYS.map((d) => `<details><summary>${esc(d.tab)} · ${esc(d.title)}</summary><p>${esc(d.intro)}</p><ol>${d.stops.map((s) => `<li>${s.time ? `<strong>${esc(s.time)}</strong> · ` : ""}${esc(stopName(s))} · ${esc(CAT[visitType(s)].label)}</li>`).join("")}</ol><p class="fine-print">${JSON.stringify(personal[d.date]) === JSON.stringify(d.stops) ? "Your day matches the master." : "Your personal version differs."}</p></details>`).join("")}<div class="actions">${button("Share master link", "master-link", "", "primary", "share")}${button("Open my itinerary", "open-personal")}</div>`,
         );
         break;
       }
       case "open-personal":
         navigate("itinerary");
-        break;
-      case "archive":
-        openDialog("archive", "Earlier trip proposal", archiveMarkup());
         break;
       case "credits":
         openDialog("credits", "Photography credits", photoCredits());

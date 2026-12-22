@@ -6,7 +6,7 @@ import { createDirections } from "./directions.js";
 // Parent controls page visibility and hash navigation; atlas handles only its
 // map/directions controls. Other data actions and ordinary links pass through.
 export function createAtlas(api) {
-  const routeBetween = createRouter();
+  const routeBetween = api.routeBetween ?? createRouter();
   const map = createMapView(api, routeBetween),
     directions = createDirections(api, routeBetween);
   document.addEventListener(

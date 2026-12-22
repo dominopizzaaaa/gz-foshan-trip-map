@@ -4,7 +4,7 @@ The planner is a local, editable copy of the published trip. It uses browser ES 
 
 ## Host interface
 
-`createPlanner({ days, legacyDays, places, mount, navigate, openDialog, closeDialog, announce, photo, onChange, food, leg })` from `planner/editor.js` returns:
+`createPlanner({ days, legacyDays, places, mount, navigate, openDialog, closeDialog, announce, photo, onChange, food, onward, enhance })` from `planner/editor.js` returns:
 
 | Method                                  | Contract                                                                                                                                                                                                                                                                                 |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,7 +19,7 @@ Pass the six published day objects and the original, unmodified v1 day objects f
 
 The host supplies the mount element and synchronous `openDialog(page, title, html)` / `closeDialog()` adapters. `openDialog` must insert the HTML in the same document as `mount` before returning. The host owns dialog labeling, native modal behavior, Escape and focus management. The editor delegates commands to the mount or its specific dialog content, not to the document. All planner commands use `data-plan-*`.
 
-`navigate` takes a route **without** the leading `#`. Place, day-map, and directions links also work as normal hash anchors. `photo(day.photo)` returns a relative or HTTP(S) image URL, or an empty string. `onChange()` invalidates host views after mutations. `announce(message, true)` communicates results. `food(stop)` handles a catalogue-linked stop and explains when no recommendations exist. `leg(previous, stop, date)` may return **trusted host-produced HTML** for a known pair, otherwise `''`; two-argument adapters work. The host must exclude guidance specific to an old date. The editor additionally skips old stop IDs linked to a different date or endpoint, and never renders an imported `leg` string.
+`navigate` takes a route **without** the leading `#`. Place, day-map, and directions links also work as normal hash anchors. `photo(day.photo)` returns a relative or HTTP(S) image URL, or an empty string. `onChange()` invalidates host views after mutations. `announce(message, true)` communicates results. `food(stop)` handles a catalogue-linked stop and explains when no recommendations exist. `onward(stop, next, timing, nextTiming, date)` renders the outgoing comparison from the current personal order. `enhance()` fills the expanded day's weather and comparison slots after paint. Imported strings are never interpreted as guidance or markup.
 
 ## Editing and data
 
@@ -27,7 +27,7 @@ The host supplies the mount element and synchronous `openDialog(page, title, htm
 - Each visit has its own globally unique `id`, independent of its `place`. Repeated visits to a place are valid. Moving or replacing a visit keeps its ID. A guide-place replacement retains time, duration and personal note, while resetting content and completion. Custom replacements let the user change or clear those retained details.
 - A custom stop requires a nonblank name. A catalogue stop can omit `name` to use the catalogue name. `time` is local `HH:MM`, `duration` an integer number of minutes (1–1440); either can be absent. `note` is the description, `personalNote` a separate field. `done` is boolean. Optional `airport`, `food`, `foodArea` and archived `timeLabel` are supported. `timeLabel` is display text, **not** a scheduled time. Additional published metadata can only take known published values. Do not interpret any stop string as markup.
 - Restore-day and restore-all require confirmation. Restoring one day does **not** remove a stop previously moved to another day: if needed, the restored copy receives a distinct ID. Restore-all recreates the published IDs and fields exactly. The master data is never mutated.
-- No times are invented and no stops automatically reorder. Conflicts compare supplied times and durations on each day, identify out-of-order times, and flag visits extending past midnight. Missing durations are treated as point-in-time commitments. Times do not include travel/buffer time; overnight warning does not attempt multi-day scheduling. No pin is invented for a custom activity or unlocated branch.
+- Published trip times are never changed by a suggestion and no stops automatically reorder. `timing.js` previews editorial starts and duration allowances; acceptance fills missing fields once, and supports undo/redo. An optional `type` is validated against the activity taxonomy. Conflicts compare scheduled and proposed times and durations on each day, identify out-of-order times, and flag visits extending past midnight. Missing durations are treated as point-in-time commitments. Times do not include travel/buffer time; overnight warning does not attempt multi-day scheduling. No pin is invented for a custom activity or unlocated branch.
 
 ## Persistence and migration
 

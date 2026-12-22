@@ -5,8 +5,10 @@ import {
   TYPE_OVERRIDES,
   GROUP_PINS,
 } from "../data/catalogue.js";
-import { PLACES } from "../data/places.js";
+import { GUIDE_PLACES as PLACES } from "../data/guide-places.js";
 const paths = {
+  bus: '<rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 12h16M8 3v9m8 4h1m-10 0h1M6 20v1m12-1v1"/>',
+  plane: '<path d="m2 13 8-3 6-7c1-1 3-1 3 1l-4 7 6 6-1 2-8-5-5 4-3-1 4-4z"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   home: '<path d="m3 11 9-8 9 8m-15-1v11h12V10"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
@@ -109,20 +111,21 @@ export const link = (
   `<a class="button ${style}" href="#${esc(hash)}" ${attrs}>${icon(symbol)}<span>${esc(label)}</span></a>`;
 export const externalLink = (label, url, style = "secondary") =>
   `<a class="button ${style}" href="${esc(url)}"${ext}>${esc(label)} ${icon("external")}</a>`;
-export const formName = (p) =>
-  `<span class="place-name">${categoryBadge(placeType(p))}<strong>${esc(p.name)}</strong><small lang="zh-Hans">${esc(p.name_zh)}</small></span>`;
+export const formName = (p, type = placeType(p)) =>
+  `<span class="place-name">${categoryBadge(type)}<strong>${esc(p.name)}</strong><small lang="zh-Hans">${esc(p.name_zh)}</small></span>`;
 export const placeCard = (
   p,
   cls = "place-row",
   index = null,
   current = false,
+  type = placeType(p),
 ) =>
-  `<a class="${cls}" data-action="details" data-id="${p.id}" href="#place/${p.id}" ${current ? 'aria-current="step"' : ""}>${index === null ? "" : `<b class="index">${esc(index)}</b>`}${formName(p)}${icon("chevron")}</a>`;
+  `<a class="${cls}" data-action="details" data-id="${p.id}" href="#place/${p.id}" ${current ? 'aria-current="step"' : ""}>${index === null ? "" : `<b class="index">${esc(index)}</b>`}${formName(p, type)}${icon("chevron")}</a>`;
 export const categories = (current) =>
   [
     ["", "All categories"],
     ...Object.entries(CAT)
-      .filter(([k]) => k !== "transfer")
+      .filter(([k]) => PLACES.some((p) => placeType(p) === k))
       .map(([k, v]) => [k, v.label]),
     ["day-trip", "Day trips"],
   ]

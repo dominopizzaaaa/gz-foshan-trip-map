@@ -1,4 +1,13 @@
 import { createModel, LIMIT, scheduleNotes } from "./model.js";
+import { CAT } from "../data/catalogue.js";
+import { categoryBadge } from "../src/common.js";
+import {
+  applyTiming,
+  dayTiming,
+  visitType,
+  timingCaption,
+  originalOf,
+} from "./timing.js";
 
 const esc = (v) =>
   String(v ?? "").replace(
@@ -69,7 +78,8 @@ export function createPlanner({
   photo = () => "",
   onChange = () => {},
   food,
-  leg,
+  onward = () => "",
+  enhance = () => {},
 }) {
   const model = createModel({
       days,
@@ -78,12 +88,7 @@ export function createPlanner({
       storage: getStorage(),
     }),
     byPlace = new Map(places.map((p) => [p.id, p]));
-  const byDate = new Map(days.map((d) => [d.date, d])),
-    legacyStops = new Map(
-      legacyDays.flatMap((d) =>
-        d.stops.map((s) => [s.id, { date: d.date, stop: s }]),
-      ),
-    );
+  const byDate = new Map(days.map((d) => [d.date, d]));
   const nameOf = (s) => s.name || byPlace.get(s.place)?.name || "Custom stop";
   const doc = mount.ownerDocument;
   let active = days[0].date,
@@ -177,40 +182,27 @@ export function createPlanner({
     focused?.scrollIntoView?.({ block: "nearest" });
     tell(`${label} ${model.saveStatus()}`);
   }
-  function safeLegEndpoint(date, s) {
-    const original = legacyStops.get(s.id);
-    // A replaced visit keeps its ID. Do not request its old ID-based guidance at a new endpoint or on another date.
-    return (
-      !original ||
-      (original.date === date &&
-        original.stop.place === s.place &&
-        (s.place !== undefined || original.stop.name === s.name))
-    );
-  }
-  function renderStop(day, s, i, prev, warnings) {
+  function renderStop(day, s, i, next, timing, nextTiming, warnings) {
     const p = byPlace.get(s.place),
-      prevPlace = prev && byPlace.get(prev.place),
       name = nameOf(s),
       attrs = memoAttrs(day.date, s.id);
-    const canRoute = prev && p && prevPlace && p.id !== prevPlace.id;
-    const guide =
-      prev &&
-      leg &&
-      safeLegEndpoint(day.date, prev) &&
-      safeLegEndpoint(day.date, s)
-        ? leg(prev, s, day.date)
-        : "";
+    const source = timing.suggestTime
+      ? "Suggested"
+      : originalOf(s)?.stop.time && originalOf(s).stop.time === s.time
+        ? "Trip time"
+        : s.time
+          ? "Your time"
+          : "";
     return `<li class="pl-stop${s.done ? " is-done" : ""}" ${attrs} data-plan-drop="before">
-      <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(s.time || s.timeLabel || "Flexible")}</span>${s.duration ? `<small>${s.duration} min</small>` : ""}</div>
-      <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}</div>
+      <div class="pl-time"><span class="pl-seq">STOP ${String(i + 1).padStart(2, "0")}</span><span>${esc(timing.time || s.timeLabel || "Flexible")}</span>${source ? `<small class="pl-time-source">${source}</small>` : ""}${timing.duration ? `<small>${timing.duration} min${timing.suggestDuration ? " suggested" : ""}</small>` : ""}</div>
+      <div class="pl-stop-main"><div class="pl-stop-top"><div class="pl-stop-name"><div class="pl-type">${categoryBadge(visitType(s))}</div><h4>${p ? `<a href="#place/${p.id}">${esc(name)}</a>` : esc(name)}</h4>${p?.name_zh ? `<span lang="zh-Hans">${esc(p.name_zh)}</span>` : ""}</div>
       ${button("done", "", s.done ? "check" : "", `${attrs} aria-pressed="${!!s.done}" aria-label="${esc(`${s.done ? "Mark not complete" : "Mark complete"}: ${name}`)}" title="${s.done ? "Completed" : "Mark complete"}"`, "pl-complete")}</div>
       ${s.note ? `<p class="pl-description">${esc(s.note)}</p>` : ""}
       ${s.personalNote ? `<p class="pl-personal">${icon("note")}<span><b>My note</b> ${esc(s.personalNote)}</span></p>` : ""}
       ${!hasPin(p) ? `<p class="pl-pin-note">${icon("pin")}${p ? "No confirmed map pin. Check the exact branch or meeting point." : "No linked place. This stop won’t appear as a pin on the day map."}</p>` : ""}
       ${warnings?.length ? `<ul class="pl-warnings">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
       <div class="pl-actions pl-stop-actions">${button("edit", "Edit", "edit", `${attrs} aria-label="Edit ${esc(name)}"`)}${button("move", "Move", "move", `${attrs} draggable="true" data-plan-drag aria-label="Move ${esc(name)}" title="Move to a position or day; drag on desktop"`)}${button("options", "More", "more", `${attrs} aria-label="More options for ${esc(name)}"`)}</div>
-      ${guide || canRoute ? `<div class="pl-leg">${guide ? `<details><summary>Archived travel notes from ${esc(nameOf(prev))}</summary>${guide}</details>` : ""}${canRoute ? `<a href="#directions/${prevPlace.id}/${p.id}">${icon("route")} Directions from ${esc(nameOf(prev))}${icon("arrow")}</a>` : ""}</div>` : ""}
-      </div></li>`;
+      </div>${next ? onward(s, next, timing, nextTiming, day.date) : ""}</li>`;
   }
   function daySection(day, i, stops) {
     const open = active === day.date && expanded,
@@ -229,7 +221,8 @@ export function createPlanner({
       : `<p class="pl-kicker">${esc(day.pace)}${customized ? " · Your version" : ""}</p>${outline}`;
     const titleId = `pl-title-${day.date}`,
       panelId = `pl-body-${day.date}`,
-      warnings = open ? scheduleNotes(stops, nameOf) : null;
+      timings = open ? dayTiming(day, stops) : [],
+      warnings = open ? scheduleNotes(applyTiming(day, stops), nameOf) : null;
     return `<article class="pl-day ${open ? "is-open" : ""}" data-plan-date="${esc(day.date)}">
       <h2 class="pl-day-heading"><button id="${titleId}" type="button" class="pl-day-toggle" data-plan-cmd="day" ${memoAttrs(day.date)} data-plan-drop="end" aria-expanded="${open}" aria-controls="${panelId}">
         <span class="pl-day-num"><small>DAY</small>${num}</span><span class="pl-day-title"><small>${esc(day.tab)}${routeChanged ? " <i> / </i> PERSONAL ROUTE" : day.region ? ` <i> / </i> ${esc(day.region)}` : ""}</small><strong>${routeChanged ? "Your day plan" : esc(day.title)}</strong></span>
@@ -237,7 +230,8 @@ export function createPlanner({
       <div id="${panelId}" role="region" aria-labelledby="${titleId}"${!open ? " hidden" : ""}>${
         open
           ? `<div class="pl-day-intro"><div>${intro}</div><div class="pl-actions">${link(`map/day/${day.date}`, "Day map", "map")}${button("add", "Add stop", "plus", memoAttrs(day.date), "pl-primary")}</div></div>
-        ${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j - 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
+        <div class="pl-day-brief"><section class="pl-weather"><h3>Day weather</h3><div data-forecast-day="${esc(day.date)}" role="status">Checking the forecast…</div></section>${stops.length ? `<section class="pl-timing-brief"><h3>Day timing</h3><p>${timings.some((t) => t.suggestTime || t.suggestDuration) ? "Suggested starts and visit lengths are planning allowances, not reservations or showtimes. Your own times take priority." : "Times below follow your itinerary. Check bookings and allow time for transfers."}</p>${timings.some((t) => t.suggestTime || t.suggestDuration) ? button("timing", "Review suggested times", "note", memoAttrs(day.date)) : ""}</section>` : ""}</div>
+        ${stops.length ? `<ol class="pl-timeline">${stops.map((s, j) => renderStop(day, s, j, stops[j + 1], timings[j], timings[j + 1], warnings.get(s.id))).join("")}</ol>` : '<p class="pl-empty">An open day. Add a place from the guide or make a custom stop.</p>'}
         <div class="pl-day-foot" ${memoAttrs(day.date)} data-plan-drop="end"><span>${complete} of ${stops.length} complete</span>${button("reset-day", "Restore master day", "undo", `${memoAttrs(day.date)} ${!customized ? "disabled" : ""}`)}</div>`
           : ""
       }</div></article>`;
@@ -248,15 +242,29 @@ export function createPlanner({
     mount.innerHTML = `<div class="pl-editor"><div class="pl-toolbar"><label class="pl-jump"><span class="pl-kicker">JUMP TO DAY</span><select data-plan-jump aria-label="Jump to day">${datesMenu(active)}</select></label><div class="pl-actions">${button("undo", "Undo", "undo", !h.past.length ? "disabled" : "")}${button("redo", "Redo", "redo", !h.future.length ? "disabled" : "")}${button("history", "History", "history")}</div></div>
       <div class="pl-status"><span class="pl-status-dot${model.inMemoryOnly() ? " is-warn" : ""}"></span>${esc(model.saveStatus())}</div>${model.notice() ? `<p class="pl-notice">${esc(model.notice())}</p>` : ""}
       <div class="pl-days">${days.map((d, i) => daySection(d, i, plan[d.date])).join("")}</div><div class="pl-footer"><p>Times are local. Move stops without changing their times; check travel and opening hours after an edit.</p>${button("reset-all", "Restore entire master", "undo")}</div></div>`;
+    enhance();
   }
   function stopFields(s, p) {
-    return `<div class="pl-fields"><label>Stop name<input name="name" maxlength="${LIMIT.name}" ${p ? "" : "required"} value="${esc(s.name || "")}" placeholder="${esc(p?.name || "e.g. A slow dim sum lunch")}"></label><div class="pl-field-pair"><label>Start time<input type="time" step="60" name="time" value="${esc(s.time || "")}"></label><label>Duration (minutes)<input type="number" inputmode="numeric" min="1" max="${LIMIT.duration}" step="1" name="duration" value="${esc(s.duration ?? "")}" placeholder="Optional"></label></div>
+    return `<div class="pl-fields"><label>Stop name<input name="name" maxlength="${LIMIT.name}" ${p ? "" : "required"} value="${esc(s.name || "")}" placeholder="${esc(p?.name || "e.g. A slow dim sum lunch")}"></label><label>Activity type<select name="type">${opt("", `Automatic · ${CAT[visitType({ ...s, type: undefined })].label}`, !s.type)}${Object.entries(
+      CAT,
+    )
+      .map(([k, v]) => opt(k, v.label, s.type === k))
+      .join(
+        "",
+      )}</select></label><div class="pl-field-pair"><label>Start time<input type="time" step="60" name="time" value="${esc(s.time || "")}"></label><label>Duration (minutes)<input type="number" inputmode="numeric" min="1" max="${LIMIT.duration}" step="1" name="duration" value="${esc(s.duration ?? "")}" placeholder="Optional"></label></div>
       ${s.timeLabel ? `<p class="pl-hint">Earlier timing: ${esc(s.timeLabel)}. Setting a clock time replaces this label.</p>` : ""}
       <label>Description<textarea name="note" rows="3" maxlength="${LIMIT.note}" placeholder="Meeting point, booking details, or what to see">${esc(s.note || "")}</textarea></label><label>Personal note<textarea name="personalNote" rows="2" maxlength="${LIMIT.personalNote}" placeholder="Something to remember">${esc(s.personalNote || "")}</textarea></label></div>`;
   }
   function editDialog(date, s = null, replacing = null) {
     const p = s && byPlace.get(s.place),
       custom = !s;
+    const stops = model.getPlan()[date],
+      at = s ? stops.findIndex((v) => v.id === s.id) : -1;
+    const proposed = at < 0 ? null : dayTiming(byDate.get(date), stops)[at];
+    const offer =
+      proposed && (proposed.suggestTime || proposed.suggestDuration)
+        ? `<p class="pl-hint">Suggested: ${esc(timingCaption(s, proposed))}.</p>${button("fill-timing", "Fill suggested timing", "note")}`
+        : "";
     const source = replacing
       ? {
           time: replacing.time,
@@ -271,7 +279,7 @@ export function createPlanner({
           ? "Replace with a custom stop"
           : "Add a custom stop"
         : "Edit stop",
-      `<p class="pl-kicker">${esc(byDate.get(date).tab)} · ${custom ? "Custom stop" : esc(nameOf(s))}</p><form data-plan-form="fields">${stopFields(s || source, p)}<p class="pl-hint">Leave time and duration blank if undecided. ${custom ? "Custom stops have no map pin." : p ? "Leave the name blank to use the guide name." : ""}</p><div class="pl-actions">${submit(replacing ? "Replace stop" : custom ? "Add custom stop" : "Save changes")}${button("cancel", "Cancel")}</div></form>`,
+      `<p class="pl-kicker">${esc(byDate.get(date).tab)} · ${custom ? "Custom stop" : esc(nameOf(s))}</p><form data-plan-form="fields">${stopFields(s || source, p)}${offer}<p class="pl-hint">Leave time and duration blank if undecided. ${custom ? "Custom stops have no map pin." : p ? "Leave the name blank to use the guide name." : ""}</p><div class="pl-actions">${submit(replacing ? "Replace stop" : custom ? "Add custom stop" : "Save changes")}${button("cancel", "Cancel")}</div></form>`,
       { date, id: s?.id, replaceId: replacing?.id },
     );
   }
@@ -406,6 +414,7 @@ export function createPlanner({
           const fields = {};
           for (const k of [
             "name",
+            "type",
             "note",
             "personalNote",
             "time",
@@ -507,9 +516,43 @@ export function createPlanner({
             focusCmd("day", date);
           } else visit(date);
           break;
+        case "timing": {
+          const day = byDate.get(date),
+            stops = model.getPlan()[date],
+            rows = dayTiming(day, stops);
+          dialog(
+            "timing",
+            "Review day timing",
+            `<p class="pl-kicker">${esc(day.tab)} · China local time</p><p>Fill only missing starts and visit lengths. Your existing entries and stop order stay unchanged. These are planning allowances, not reservations, transport schedules or opening hours.</p><ol class="pl-review">${stops.map((v, i) => `<li><strong>${esc(nameOf(v))}</strong><br>${esc(timingCaption(v, rows[i]))}</li>`).join("")}</ol><div class="pl-actions">${button("apply-timing", "Apply to my day", "", "", "pl-primary")}${button("cancel", "Keep as suggestions")}</div>`,
+            { date },
+          );
+          break;
+        }
+        case "apply-timing": {
+          if (!inDialog || context.type !== "timing") break;
+          const plan = model.getPlan();
+          plan[date] = applyTiming(byDate.get(date), plan[date]);
+          model.replacePlan(plan, "Apply suggested day timing");
+          changed("Day timing applied. You can undo this.", { date });
+          break;
+        }
         case "add":
           pickerDialog(date);
           break;
+        case "fill-timing": {
+          if (!inDialog || context.type !== "fields" || !s) break;
+          const stops = model.getPlan()[date],
+            row = dayTiming(byDate.get(date), stops)[
+              stops.findIndex((v) => v.id === id)
+            ],
+            form = dialogRoot.querySelector("form");
+          if (row.suggestTime && !form.elements.time.value)
+            form.elements.time.value = row.time;
+          if (row.suggestDuration && !form.elements.duration.value)
+            form.elements.duration.value = row.duration;
+          target.textContent = "Timing filled — save to keep";
+          break;
+        }
         case "edit":
           editDialog(date, s);
           break;

@@ -25,6 +25,20 @@ export const CAT = {
     tint: "#f0e7f8",
   },
   spa: { label: "Spa", icon: "spa", color: "#11646b", tint: "#dff4f1" },
+  hike: { label: "Hike", icon: "walk", color: "#3e5c31", tint: "#e8efdb" },
+  appointment: {
+    label: "Appointment",
+    icon: "calendar",
+    color: "#6a477a",
+    tint: "#f1e7f2",
+  },
+  flight: { label: "Flight", icon: "plane", color: "#28528a", tint: "#e4edfa" },
+  custom: {
+    label: "Custom activity",
+    icon: "book",
+    color: "#485767",
+    tint: "#e9edf2",
+  },
   transfer: {
     label: "Transfer",
     icon: "car",
@@ -47,6 +61,7 @@ export const TYPE_OVERRIDES = {
   5: "activity",
   6: "scenery",
   14: "sights",
+  15: "hike",
   27: "sights",
   30: "sights",
   88: "sights",
