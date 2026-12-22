@@ -219,6 +219,7 @@ function route(force = false, first = false) {
   if (p === "places") $("#places-title").focus({ preventScroll: true });
   if (p === "copy") kit.shared(parts[0]);
   if (p === "master") kit.action("master");
+  if (p === "hotel") kit.action("trip-info");
   document.title = `${page === "home" ? "Guangzhou & Foshan" : nav.find(([id]) => id === page)[1] + " · Guangzhou & Foshan"} — Lingnan Atlas`;
 }
 document.addEventListener("click", async (event) => {

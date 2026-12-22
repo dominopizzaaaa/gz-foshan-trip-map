@@ -644,6 +644,33 @@
   font-size: 0.72rem;
   color: var(--muted);
 }
+.hotel-card {
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.dialog-body .hotel-card {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.dialog-body .hotel-zh {
+  padding: 0.8rem 1rem;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--mint);
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+.hotel-card .button {
+  min-height: 44px;
+}
+#hotel-copy-status {
+  color: var(--teal);
+  font-weight: 600;
+}
+#hotel-copy-status:empty {
+  margin: 0;
+}
 .driver-name {
   font-size: clamp(1.65rem, 6vw, 3rem);
   background: var(--mint);

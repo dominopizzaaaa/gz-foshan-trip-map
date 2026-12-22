@@ -42,7 +42,7 @@ export function createHome({ getPlan, getSaved, card }) {
     }).join("");
     $("#home-kit").innerHTML = [
       ["packing", "bag", "Packing checklist"],
-      ["trip-info", "book", "Flight & hotel notes"],
+      ["trip-info", "pin", "Hotel address, deliveries & flights"],
       ["share-site", "share", "Share your itinerary"],
     ]
       .map(

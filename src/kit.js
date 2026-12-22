@@ -23,6 +23,7 @@ import { CAT } from "../data/catalogue.js";
 import { forecast } from "./weather.js";
 import { pocketGuide } from "./pocket.js";
 import { photoCredits } from "./media.js";
+import { hotelCard, copyHotelAddress } from "./hotel.js";
 const initial = [
   "Passport & travel documents",
   "Flight and hotel confirmations",
@@ -77,7 +78,7 @@ export function createKit({
       "Trip kit",
       `<p class="eyebrow">YOUR POCKET COMPANION</p><div class="kit-menu">${[
         ["packing", "bag", "Packing checklist"],
-        ["trip-info", "book", "Flight & hotel notes"],
+        ["trip-info", "pin", "Hotel address, deliveries & flights"],
         ["weather", "sun", "Trip weather"],
         ["share-site", "share", "Share or import itinerary"],
         ["pocket", "book", "Download offline pocket guide"],
@@ -97,7 +98,7 @@ export function createKit({
   function printGuide() {
     const plan = planner.getPlan();
     $("#print-guide").innerHTML =
-      `<header><p>LINGNAN ATLAS · WINTER FIELD GUIDE</p><h1>Guangzhou &amp; Foshan</h1><p>29 Dec 2026 – 3 Jan 2027 · Personal copy · China local time</p></header>${DAYS.map(
+      `<header><p>LINGNAN ATLAS · WINTER FIELD GUIDE</p><h1>Guangzhou &amp; Foshan</h1><p>29 Dec 2026 – 3 Jan 2027 · Personal copy · China local time</p></header>${hotelCard()}${DAYS.map(
         (d) => {
           const timings = dayTiming(d, plan[d.date]);
           return `<article><h2>${d.tab} · ${esc(d.title)}</h2><ol>${plan[d.date]
@@ -237,14 +238,17 @@ export function createKit({
         openDialog(
           "offline",
           "Your offline pocket guide",
-          "<p>Open the downloaded HTML file in a browser for your six days and Chinese driver cards, even without a connection. Map links need internet. This is a snapshot; download again after editing. Personal notes are not included.</p>",
+          "<p>Open the downloaded HTML file in a browser for your six days, hotel delivery address and Chinese driver cards, even without a connection. Map links need internet. This is a snapshot; download again after editing. Personal notes are not included.</p>",
         );
+        break;
+      case "copy-hotel":
+        void copyHotelAddress(t.dataset.lang);
         break;
       case "trip-info":
         openDialog(
           "trip-info",
-          "Flight & hotel notes",
-          `<p class="eyebrow">PRACTICAL INFORMATION</p><dl class="place-facts"><div><dt>Base · Haizhu</dt><dd>The original estimates assume a hotel near Canton Tower. No hotel address or booking reference has been confirmed here.</dd></div><div><dt>Arrival · Baiyun Airport</dt><dd>The earlier trip notes list a 01:00 arrival on 29 December and a later traveller at 09:30 on 31 December. Check everyone’s tickets and terminals.</dd></div><div><dt>Sunday, 3 January · Going home</dt><dd>Tans leave about 07:00. Kohs check out at 08:45. The supplied itinerary lists CZ3039 at 12:30. Confirm timing and baggage cutoffs with the airline.</dd></div><div><dt>Local time</dt><dd>China Standard Time · UTC+8 (the same time as Singapore).</dd></div></dl><div class="actions">${button("Packing checklist", "packing")}</div>`,
+          "Hotel address, deliveries & flights",
+          `${hotelCard(true)}<h3>Flight notes</h3><dl class="place-facts"><div><dt>Arrival · Baiyun Airport</dt><dd>The earlier trip notes list a 01:00 arrival on 29 December and a later traveller at 09:30 on 31 December. Check everyone’s tickets and terminals.</dd></div><div><dt>Sunday, 3 January · Going home</dt><dd>Tans leave about 07:00. Kohs check out at 08:45. The supplied itinerary lists CZ3039 at 12:30. Confirm timing and baggage cutoffs with the airline.</dd></div><div><dt>Local time</dt><dd>China Standard Time · UTC+8 (the same time as Singapore).</dd></div></dl><div class="actions">${button("Packing checklist", "packing")}</div>`,
         );
         break;
       case "master": {

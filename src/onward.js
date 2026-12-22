@@ -64,9 +64,9 @@ export function onward(s, n, timing, nextTiming, date) {
         walking: "Not planned",
         bus: "Check service",
         train: "Check connections",
-        driving: g.time.split(";")[0],
+        driving: airport ? "Check from hotel" : g.time.split(";")[0],
       }) +
-        `<p class="transfer-note">${airport ? "Taxi budget from the assumed Canton Tower hotel area to Baiyun Airport. Confirm your hotel, terminal and airline check-in deadline." : "Car / hired van budget from Guangzhou to the Gulong scenic area, not a pick-up confirmation. Confirm the actual meeting point."} Source: original trip planning notes, not live traffic. <a href="${esc(url)}"${ext}>${esc(label)}</a>.</p>`,
+        `<p class="transfer-note">${airport ? `The original ${esc(g.time.split(";")[0])} taxi allowance was from the Canton Tower area, not from Somerset. Check the route from the <a href="#hotel">hotel address</a> to your booked terminal and allow for check-in.` : "Car / hired van budget from Guangzhou to the Gulong scenic area, not a pick-up confirmation. Confirm the actual meeting point."} Source: original trip planning notes, not live traffic. <a href="${esc(url)}"${ext}>${esc(label)}</a>.</p>`,
     );
   }
   if (!validPoint(a) || !validPoint(b)) {
