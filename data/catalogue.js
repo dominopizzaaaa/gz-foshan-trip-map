@@ -1,0 +1,138 @@
+export const CAT = {
+  food: { label: "Food", icon: "food", color: "#9e303f", tint: "#fde8e8" },
+  scenery: {
+    label: "Scenery",
+    icon: "tree",
+    color: "#245f40",
+    tint: "#e3f4e8",
+  },
+  sights: {
+    label: "Sights & culture",
+    icon: "landmark",
+    color: "#28528a",
+    tint: "#e4edfa",
+  },
+  activity: {
+    label: "Activities & shows",
+    icon: "spark",
+    color: "#815015",
+    tint: "#fbedd6",
+  },
+  shopping: {
+    label: "Shopping",
+    icon: "bag",
+    color: "#654389",
+    tint: "#f0e7f8",
+  },
+  spa: { label: "Spa", icon: "spa", color: "#11646b", tint: "#dff4f1" },
+  transfer: {
+    label: "Transfer",
+    icon: "car",
+    color: "#485767",
+    tint: "#e9edf2",
+  },
+};
+export const PLACE_TYPES = {
+  Sights: "sights",
+  "Parks and mountains": "scenery",
+  "Activities and shows": "activity",
+  Food: "food",
+  Shopping: "shopping",
+  Spas: "spa",
+};
+// A trip outside Guangzhou is a geographic grouping, not a type of place.
+export const TYPE_OVERRIDES = {
+  2: "scenery",
+  4: "scenery",
+  5: "activity",
+  6: "scenery",
+  14: "sights",
+  27: "sights",
+  30: "sights",
+  88: "sights",
+  102: "sights",
+  103: "sights",
+  104: "sights",
+  105: "scenery",
+  106: "scenery",
+  107: "sights",
+  108: "scenery",
+  109: "scenery",
+  110: "sights",
+  111: "sights",
+};
+export const OUTINGS = {
+  river: {
+    title: "Pearl River after dark",
+    meta: "Evening · 3 stops",
+    description:
+      "Start at Huacheng Square, then cross the river for Canton Tower and a night cruise.",
+    icon: "moon",
+    color: "#f5ddb1",
+    stops: [6, 0, 5],
+    tip: "Choose your cruise departure pier before routing to the boat. Check the last metro if you’re staying out late.",
+  },
+  oldtown: {
+    title: "Dim sum & old Guangzhou",
+    meta: "Morning or afternoon · 4 stops",
+    description:
+      "A classic dim sum stop, heritage streets, double-skin milk and a stroll on Shamian Island.",
+    icon: "food",
+    color: "#f2d9d7",
+    stops: [32, 86, 40, 2],
+    tip: "Use the Liwan flagship of Tao Tao Ju for this outing. The stops are close enough to consider walking if everyone’s comfortable.",
+  },
+  foshan: {
+    title: "A day in Foshan",
+    meta: "Day trip · 3 stops",
+    description:
+      "See the Ancestral Temple, pause for lunch in Lingnan Tiandi, then visit the ancient kiln.",
+    icon: "landmark",
+    color: "#ddebd9",
+    stops: [102, 103, 104],
+    tip: "Check the lion dance schedule before setting off. The Guangfo metro is an option from Guangzhou; compare directions from your actual starting point.",
+  },
+  family: {
+    title: "A family day at Chimelong",
+    meta: "Day trip · 2 stops",
+    description:
+      "Spend the day at the safari park and finish with the circus if everyone still has the energy.",
+    icon: "spark",
+    color: "#dce8f2",
+    stops: [21, 22],
+    tip: "Check tickets and the showtime before you book. Build in a break between the park and the circus.",
+  },
+};
+export const GROUP_PINS = {
+  5: "广州塔码头",
+  6: "花城广场",
+  8: "广东省博物馆",
+  14: "永庆坊",
+  23: "广州塔",
+  24: "粤剧艺术博物馆",
+  29: "广州塔有轨电车站",
+  31: "广州塔",
+  32: "陶陶居 第十甫路",
+  87: "广州太古汇",
+  89: "清平市场",
+  92: "十三行服装批发市场",
+  96: "琶洲万象城",
+  97: "从化碧水湾温泉度假村",
+  105: "清晖园",
+  109: "洞天仙境",
+};
+export const ROUTE_TIPS = {
+  5: "Confirm your departure pier on the ticket.",
+  8: "The map represents the museum rather than the opera house.",
+  14: "Directions use Yongqing Fang as a meeting point.",
+  15: "Choose a mountain entrance before leaving.",
+  24: "This pin represents the opera museum. A booked show may be at a different venue.",
+  29: "This pin represents the Canton Tower end of the line.",
+  87: "Directions use Taikoo Hui as the meeting point.",
+  89: "Directions use Qingping Market. Yide Road is a separate stop.",
+  92: "Directions use Shisanhang. Baima is a separate stop.",
+  96: "The list suggests the Pazhou branch; confirm the location before going.",
+  97: "This search is for a suggested resort, not the entire hot spring area.",
+  108: "Use the main scenic area entrance, not the rafting exit.",
+  109: "The pin marks the cave area. Confirm the visitor entrance in Jiulong (九龙镇).",
+};

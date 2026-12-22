@@ -1,1269 +1,347 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f6ef">
-  <meta name="description" content="A pocket guide to Guangzhou and Foshan. Find our trip spots, explore short itineraries, and compare ways to get there.">
-  <title>Guangzhou &amp; Foshan · Our Trip Map</title>
-  <style>:root {
-  color-scheme: light;
-  --paper: #f8f6ef; --white: #fffdf8; --ink: #1b332d; --muted: #485b54;
-  --teal: #144d41; --teal-dark: #0d392f; --mint: #e6f0e8; --border: #d4dcd2;
-  --radius: 18px; --focus: #9c410f; --control-border: #74877b; --nav-height: 66px;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 100%; line-height: 1.5; background: var(--paper); color: var(--ink);
-}
-:root.large { font-size: 118.75%; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-inline-size: 0; }
-:where(h1,h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
-:where(button,input,select) { font: inherit; }
-:where(button,a,input,select,summary) { -webkit-tap-highlight-color: transparent; }
-:where(button,a,input,select,summary,[tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-button:disabled { cursor: not-allowed; opacity: .58; }
-a { color: var(--teal); text-underline-offset: .2em; }
-[hidden] { display: none !important; }
-svg.icon { inline-size: 1.25em; block-size: 1.25em; flex: none; vertical-align: middle; }
-.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip-link { position: fixed; top: 8px; left: 8px; z-index: 2000; transform: translateY(-150%); background: white; padding: .75rem; }
-.skip-link:focus { transform: none; }
-.wrap { width: min(100% - 2rem, 76rem); margin-inline: auto; }
-.site-header { background: var(--white); border-bottom: 1px solid var(--border); }
-.header-inner { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.brand { display: inline-flex; align-items: center; gap: .62rem; font-weight: 780; text-decoration: none; line-height: 1.15; color: var(--ink); }
-.brand small { display: block; color: var(--muted); font-size: .82rem; font-weight: 550; margin-top: .28rem; }
-.brand-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--mint); color: var(--teal); }
-.main-nav { display: flex; align-items: center; gap: .35rem; }
-.mobile-nav { display: none; }
-.main-nav a { min-height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: .48rem; padding: .45rem .9rem; color: var(--ink); font-weight: 700; text-decoration: none; }
-.main-nav a[aria-current="page"] { background: var(--mint); color: var(--teal-dark); }
-.main-nav a[aria-current="page"] span { text-decoration: underline; text-decoration-thickness: .11em; text-underline-offset: .26em; }
-.button { min-height: 48px; padding: .59rem .94rem; border: 1px solid transparent; border-radius: 12px; background: var(--white); color: var(--teal-dark); text-decoration: none; font-weight: 700; line-height: 1.35; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .48rem; text-align: center; min-width: 0; overflow-wrap: anywhere; }
-.primary { background: var(--teal); color: #fff; }
-.secondary { border-color: var(--border); }
-.quiet { background: transparent; }
-.button[aria-pressed="true"] { color: var(--teal-dark); background: var(--mint); border-color: var(--teal); }
-@media (hover: hover) { .button:hover:not(:disabled), .main-nav a:hover { background: var(--mint); } .primary:hover:not(:disabled) { background: var(--teal-dark); } }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
-.hero { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr); min-height: 340px; position: relative; isolation: isolate; margin-block-start: 1.5rem; border-radius: 26px; overflow: hidden; background: #204b42; color: #fffdf5; }
-.hero-copy { align-self: center; padding: clamp(1.25rem, 4vw, 3.3rem); z-index: 1; }
-.hero .eyebrow { color: #f9dba4; }
-.hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.65rem, 5.3vw, 4.45rem); letter-spacing: -.05em; line-height: .99; font-weight: 600; margin-block: .58rem .9rem; }
-.hero-lead { color: #f0f4e9; font-size: 1.13rem; max-width: 32ch; }
-.hero-actions { margin-top: 1.25rem; }
-.hero .primary { color: #183a31; background: #f6dfa9; }
-.hero .primary:hover { background: #fff0ce; }
-.hero-secondary { color: #fffdf5; background: transparent; border-color: #a1bfb4; }
-.hero-secondary:hover:not(:disabled) { background: #305e52; }
-.hero a:focus-visible { outline-color: #ffda95; }
-.hero-art { position: absolute; width: 49%; height: 100%; right: 0; bottom: 0; display: block; }
-.eyebrow { color: var(--teal); text-transform: uppercase; letter-spacing: .085em; font-size: .81rem; font-weight: 800; }
-.section-block { margin-top: clamp(1.75rem, 4vw, 3.1rem); scroll-margin-top: 12px; }
-.section-heading { display: flex; justify-content: space-between; align-items: end; gap: .5rem 1rem; margin-bottom: .85rem; }
-.section-heading > p { color: var(--muted); }
-h2 { font-size: 1.65rem; line-height: 1.16; letter-spacing: -.028em; }
-.page-heading { margin-block: 1.65rem 1.05rem; }
-.page-heading h1 { font-size: clamp(2.15rem, 4vw, 3.25rem); letter-spacing: -.045em; line-height: 1.12; margin: .15rem 0 .32rem; }
-.page-heading > p:not(.eyebrow) { color: var(--muted); }
-.outing-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; }
-.outing-card { display: flex; flex-direction: column; align-items: start; border: 1px solid var(--border); background: var(--white); border-radius: var(--radius); padding: .95rem; min-width: 0; }
-.outing-token { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; margin-bottom: .6rem; color: #193d33; background: var(--swatch, var(--mint)); }
-.outing-token .icon { width: 24px; height: 24px; }
-.outing-card .meta { margin: 0 0 .25rem; }
-.outing-card h3 { font-size: 1.18rem; line-height: 1.22; }
-.outing-card p:not(.meta) { color: var(--muted); margin-block: .3rem .55rem; }
-.outing-card .button { margin-top: auto; padding-inline: .6rem; }
-.meta, .fine-print, .filter-status { color: var(--muted); font-size: .94rem; }
-.browse-tools, .map-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: .55rem; }
-.search-control { flex: 1 1 15rem; min-width: 0; }
-.search-control label { display: block; margin-bottom: .2rem; font-weight: 650; }
-.search-box { display: flex; flex: 1 1 15rem; min-width: 0; align-items: center; gap: .5rem; border: 1px solid var(--control-border); border-radius: 12px; padding: 0 .8rem; background: var(--white); color: var(--muted); }
-.search-box:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
-.search-box input { width: 100%; min-width: 0; min-height: 50px; background: transparent; border: 0; color: var(--ink); outline: none; }
-.search-box input::placeholder { color: var(--muted); opacity: 1; }
-.select-control { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; font-weight: 650; }
-select, .text-input { border: 1px solid var(--control-border); border-radius: 12px; background: var(--white); color: var(--ink); min-height: 48px; padding: .46rem .55rem; max-width: 100%; }
-.filter-status { margin-block: .75rem .65rem; }
-.place-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
-.place-card, .place-row { color: var(--ink); text-align: start; display: flex; gap: .7rem; align-items: center; text-decoration: none; width: 100%; min-height: 76px; padding: .6rem .7rem; border-radius: 12px; background: var(--white); border: 1px solid var(--border); }
-.place-card:hover, .place-row:hover { border-color: var(--teal); }
-.place-card strong, .place-row strong { display: block; line-height: 1.23; overflow-wrap: anywhere; }
-.place-card small, .place-row small { display: block; font-size: .9rem; line-height: 1.35; margin-top: .2rem; color: var(--muted); overflow-wrap: anywhere; }
-.place-card > .icon:last-child, .place-row > .icon:last-child { margin-left: auto; color: var(--muted); }
-.place-name { display: block; min-width: 0; }
-.place-name .category-badge { margin-bottom: .28rem; }
-.category-badge { display: inline-flex; align-items: center; gap: .32rem; max-width: 100%; padding: .24rem .48rem; border-radius: .45rem; background: var(--type-tint); color: var(--type-color); text-align: start; font-weight: 750; font-size: .875rem; line-height: 1.25; overflow-wrap: anywhere; }
-.category-badge .icon { width: 1.12em; height: 1.12em; }
-.place-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .55rem; }
-.load-more { margin-top: .85rem; }
-.empty, .panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
-.empty { grid-column: 1/-1; color: var(--muted); }
-.site-footer { margin-top: 2.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem .8rem; padding: .8rem 0; color: var(--muted); }
-.map-toolbar { margin-bottom: .7rem; }
-.map-layout { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr); gap: .8rem; }
-.map-panel { height: clamp(360px, 63vh, 660px); position: relative; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--mint); isolation: isolate; }
-#map { width: 100%; height: 100%; }
-.map-panel:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
-#map.touch-locked { touch-action: auto; }
-.map-access { margin-bottom: .7rem; }
-.map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .65rem; padding: 0; }
-#map-style { margin-top: .55rem; font-weight: 650; }
-.map-overlay { position: absolute; inset: auto .6rem 1.8rem; padding: .7rem .85rem; z-index: 600; border-radius: 10px; border: 1px solid var(--border); background: var(--white); color: var(--ink); pointer-events: none; }
-.map-list { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem; max-height: clamp(360px, 63vh, 660px); overflow-y: auto; }
-.map-list > h2 { font-size: 1.2rem; margin: .2rem .25rem .55rem; }
-.map-list .place-row { margin-bottom: .35rem; }
-.map-list .fine-print { margin-bottom: .5rem; }
-.map-list .place-row[aria-current="step"] { background: var(--mint); border-color: var(--teal); }
-.map-toolbar .map-context { flex: 1 1 13rem; align-self: center; font-weight: 700; }
-#map-note { margin-top: .55rem; }
-.map-panel .leaflet-container { font: inherit; background: var(--mint); }
-.map-panel .leaflet-bar a { width: 46px; height: 46px; line-height: 46px; font-size: 24px; }
-.map-dot { display: grid; place-items: center; background: transparent; border: 0; }
-.pin-symbol, .pin-count { position: relative; display: grid; place-items: center; background: var(--type-color,#485767); color: #fff; border: 2px solid #fff; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 2px 7px #243b36a0; font: 750 14px system-ui,sans-serif; }
-.pin-count { width: 40px; height: 40px; }
-.pin-symbol .icon { width: 18px; height: 18px; }
-.pin-index { position: absolute; top: -5px; right: -7px; display: grid; place-items: center; min-width: 17px; height: 17px; padding-inline: 1px; border-radius: 12px; background: #fff; color: var(--type-color); border: 1px solid currentColor; font: 800 11px/1 system-ui,sans-serif; }
-.directions-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 1rem; }
-.endpoint-row { display: grid; grid-template-columns: 36px minmax(0,1fr); gap: .65rem; align-items: center; }
-.endpoint-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: var(--teal); font-weight: 800; }
-.endpoint-icon.origin { background: #894122; }
-.endpoint-label { font-weight: 700; margin-bottom: .2rem; }
-.endpoint { width: 100%; justify-content: space-between; text-align: start; border-color: var(--control-border); }
-.endpoint small { display: block; color: var(--muted); font-weight: 550; font-size: .89rem; }
-.swap-row { display: flex; justify-content: flex-end; margin: .4rem 0; }
-.swap { padding-inline: .65rem; }
-#route-hint { margin-top: .7rem; }
-.compare-button { margin-top: .7rem; width: 100%; }
-.result-heading { margin-bottom: .7rem; }
-.result-heading p { margin-top: .32rem; }
-.mode-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
-.mode-card { display: flex; flex-direction: column; gap: .4rem; border-radius: 14px; border: 1px solid var(--border); background: var(--white); padding: .8rem; min-width: 0; }
-.mode-card h3 { display: flex; gap: .45rem; align-items: center; font-size: 1.02rem; font-weight: 775; }
-.mode-time { color: var(--teal-dark); font-size: 1.45rem; font-weight: 800; line-height: 1.22; }
-.mode-actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: stretch; margin-top: auto; }
-.mode-actions .button { flex: 1 1 6rem; padding-inline: .5rem; }
-.result-footer { margin-top: .7rem; }
-.mode-body { display: grid; gap: .35rem; }
-.mode-body .button { justify-self: start; }
-.fare-note { font-weight: 700; color: var(--teal-dark); }
-.plan-cover { margin-top: 1.2rem; color: #fffdf5; background: linear-gradient(118deg,#193f37,#2c5f51); border-radius: 24px; padding: clamp(1.15rem,4vw,2.55rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.plan-cover .eyebrow { color: #f6dfa9; }
-.plan-cover h1 { margin-block: .3rem; font: 600 clamp(2rem,5vw,3.8rem)/1.04 Georgia,serif; letter-spacing: -.045em; }
-.plan-cover-badge { display: grid; place-items: center; flex: none; width: clamp(48px,9vw,112px); aspect-ratio:1; border-radius: 1rem; color: #f6dfa9; background: #6e968055; }
-.plan-cover-badge .icon { width: 57%; height: 57%; }
-.plan-notice { color: var(--muted); padding-block: .7rem; }
-.day-tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.45rem; margin-block:.2rem 1rem; }
-.day-tabs .button { padding-inline:.35rem; }
-.day-summary { padding: .95rem 1rem; border: 1px solid var(--border); background: var(--white); border-radius: var(--radius); display:flex; align-items:start; justify-content:space-between; gap:.6rem 1rem; flex-wrap:wrap; }
-.day-summary > div:first-child { flex:1 1 24rem; }
-.day-summary h2 { margin:.2rem 0 .4rem; }
-.edited-note { margin-top:.7rem; }
-.day-list { list-style:none; padding:0; margin:.85rem 0; }
-.day-stop { position:relative; display:grid; grid-template-columns: 33px minmax(0,1fr); align-items:start; gap:.55rem; margin-bottom:.65rem; }
-.day-number { display:grid; place-items:center; width:32px;height:32px;border-radius:50%;background:var(--type-color);color:#fff;font-weight:800;margin-top:.8rem; }
-.day-stop-content { padding:.85rem; background:var(--white); border:1px solid var(--border); border-inline-start:4px solid var(--type-color); border-radius:14px; min-width:0; }
-.stop-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .65rem; }
-.day-time { color:var(--muted); font-weight:750; }
-.day-stop h3 { font-size:1.2rem; line-height:1.2; margin:.45rem 0 .35rem; }
-.stop-actions,.travel-leg .actions { margin-top:.55rem; }
-.travel-leg { padding:.62rem; margin:.65rem 0 0; background:var(--mint); border-radius:10px; }
-.leg-method { margin:.22rem 0 .4rem; font-weight:750; }
-.leg-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; margin:0 0 .48rem; }
-.leg-stats div { min-width:0; background:var(--white); padding:.4rem .45rem; border-radius:8px; overflow-wrap:anywhere; }
-.leg-stats dt { font-size:.88rem; color:var(--muted); }
-.leg-stats dd { margin:.12rem 0 0; font-weight:750; line-height:1.25; }
-.leg-sources ul { margin-top:0; padding-left:1.4rem; }
-.leg-sources a { display:inline-block; padding:.22rem 0; }
-.leg-sources summary { margin-bottom:-.2rem; }
-.day-return { margin-top:.7rem; }
-.dialog-frame { display: flex; flex-direction: column; max-height: inherit; }
-dialog { position: fixed; border: 1px solid var(--border); padding: 0; border-radius: 20px; max-height: min(88dvh, 48rem); width: min(100% - 1.25rem, 37rem); color: var(--ink); background: var(--white); box-shadow: 0 18px 75px #142e2360; }
-dialog::backdrop { background: #172e28aa; }
-body:has(dialog[open]) { overflow: hidden; }
-.dialog-header { display: flex; align-items: flex-start; gap: .5rem; padding: .9rem 1rem .55rem; border-bottom: 1px solid var(--border); }
-.dialog-header h2 { flex: 1; padding-top: .5rem; }
-.close { flex: none; width: 48px; padding: 0; }
-.dialog-body { overflow-y: auto; padding: .9rem 1rem 1rem; overscroll-behavior: contain; }
-.dialog-body > * + * { margin-top: .65rem; }
-.dialog-body label[for] { display: block; font-weight: 700; }
-.dialog-body .text-input { width: 100%; margin-top: .25rem; }
-.place-chinese { font-size: 1.18rem; font-weight: 720; color: var(--teal-dark); }
-.place-facts { display: grid; gap: .46rem; margin: .75rem 0; }
-.place-facts div { padding: .5rem .65rem; background: var(--paper); border-radius: 9px; }
-.place-facts dt { font-weight: 750; }
-.place-facts dd { margin: .15rem 0 0; color: var(--muted); }
-.dialog-body .place-row { margin-bottom: .35rem; }
-.timeline { padding: 0; list-style: none; }
-.timeline li + li { margin-top: .55rem; }
-.timeline .index { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; background: var(--type-tint); color: var(--type-color); font-weight: 800; border-radius: 50%; }
-.timeline .button { width: 100%; }
-.timeline .place-row + .button { width: auto; margin-left: .4rem; }
-.settings-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem; background: var(--paper); padding: .7rem; border-radius: 12px; }
-summary { cursor: pointer; min-height: 48px; padding: .65rem .55rem; font-weight: 750; }
-.toast { position: fixed; inset: auto 1rem max(14px, env(safe-area-inset-bottom)) auto; max-width: min(24rem, 100% - 2rem); padding: .65rem 1rem; border-radius: 12px; color: white; background: var(--teal-dark); box-shadow: 0 4px 18px #19363040; z-index: 1500; }
-@media (max-width: 1050px) { .outing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 760px) {
-  :root { scroll-padding-block-end: calc(var(--nav-height) + 8px); }
-  body { padding-bottom: calc(var(--nav-height) + 8px); }
-  .wrap { width: calc(100% - 1.35rem); }
-  .header-inner { min-height: 65px; flex-wrap: wrap; }
-  .desktop-nav { display: none; }
-  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 810; min-height: 66px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)); background: var(--white); border-top: 1px solid var(--border); box-shadow: 0 -4px 18px #1f302313; }
-  .mobile-nav a { padding: .28rem .1rem; min-height: 54px; min-width: 0; flex-direction: column; gap: .12rem; font-size: .93rem; text-align: center; }
-  .mobile-nav span { max-width: 100%; overflow-wrap: anywhere; }
-  .settings-button { padding-inline: .5rem; }
-  .hero { display: block; min-height: 0; margin-block-start: .85rem; border-radius: 20px; }
-  .hero-copy { padding: 1.25rem 1.05rem .3rem; }
-  .hero h1 { font-size: clamp(2.55rem, 9vw, 3.75rem); }
-  .hero-lead { font-size: 1.02rem; }
-  .hero-actions { margin-top: .85rem; }
-  .hero-art { position: relative; margin-top: .25rem; width: 100%; height: clamp(92px, 32vw, 175px); }
-  .section-heading { display: grid; align-items: start; }
-  .place-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .map-layout, .directions-layout { grid-template-columns: minmax(0,1fr); }
-  .map-panel { height: clamp(240px, 47svh, 470px); }
-  .map-list { max-height: none; overflow: visible; }
-  .toast { bottom: calc(var(--nav-height) + 10px); pointer-events:none; }
-  .day-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  dialog[data-page$="picker"] { width: min(100% - .6rem, 37rem); max-height: 94dvh; }
-}
-@media (max-width: 480px) {
-  .place-grid, .mode-grid { grid-template-columns: minmax(0,1fr); }
-  .outing-grid { gap: .55rem; }
-  .outing-card { padding: .67rem; }
-  .outing-card .button { padding-inline: .27rem; }
-  .browse-tools .search-control { flex-basis:100%; }
-  .day-stop { grid-template-columns: 25px minmax(0,1fr); gap:.37rem; }
-  .day-number { width:25px;height:25px;font-size:.88rem; }
-  .leg-stats { grid-template-columns: 1fr; }
-  .leg-stats div { display:grid; grid-template-columns:minmax(5.5rem,.45fr) minmax(0,1fr); align-items:start; gap:.35rem; }
-  .leg-stats dd { margin:0; }
-}
-@media (max-width: 360px) {
-  .outing-grid { grid-template-columns: minmax(0,1fr); }
-  .large .hero-actions .button { flex-basis: 100%; }
-}
-@media (max-height: 440px) {
-  dialog { overflow-y:auto; overscroll-behavior:contain; }
-  .dialog-frame { display:block; max-height:none; }
-  .dialog-header { position:sticky; top:0; z-index:1; background:var(--white); }
-  .dialog-body { overflow:visible; }
-}
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
-</style>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="header-inner wrap">
-      <a class="brand" href="#itinerary"><span class="brand-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Our Trip Map<small lang="zh-Hans">广州 · 佛山</small></span></a>
-      <nav class="main-nav desktop-nav" aria-label="Main navigation">
-        <a href="#itinerary" data-nav="itinerary"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg><span>Plan</span></a>
-        <a href="#explore" data-nav="explore"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>Explore</span></a>
-        <a href="#map" data-nav="map"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg><span>Map</span></a>
-        <a href="#directions" data-nav="directions"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M18 9.5V13a4 4 0 0 1-4 4H8.5M10 7h3m-1.5-1.5v3"/></svg><span>Directions</span></a>
-      </nav>
-      <button type="button" class="button quiet settings-button" data-action="settings"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6" fill="var(--white,#fff)"/><circle cx="15" cy="17" r="2.6" fill="var(--white,#fff)"/></svg> <span>Settings</span></button>
-    </div>
-  </header>
-  <main id="main" class="wrap" tabindex="-1">
-    <section id="view-itinerary" aria-labelledby="itinerary-title">
-      <div class="plan-cover">
-        <div><p class="eyebrow">29 Dec 2026 – 3 Jan 2027</p><h1 id="itinerary-title" tabindex="-1">Guangzhou &amp; Foshan</h1><p>Your day-by-day trip plan.</p></div>
-        <div class="plan-cover-badge" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta
+      name="description"
+      content="A six-day pocket field guide to Guangzhou, Foshan and Qingyuan. Edit your itinerary, explore 112 places and find your way in English or Chinese."
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Guangzhou &amp; Foshan — Lingnan Atlas</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lingnan Atlas" />
+    <meta property="og:title" content="Guangzhou &amp; Foshan · The winter field guide" />
+    <meta property="og:description" content="29 December – 3 January. Six days of temple courtyards, dim sum and nights along the Pearl River." />
+    <meta property="og:url" content="https://dominopizzaaaa.github.io/gz-foshan-trip-map/" />
+    <meta property="og:image" content="https://dominopizzaaaa.github.io/gz-foshan-trip-map/assets/photos/hero-1600.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="784" />
+    <meta property="og:image:alt" content="Sunset on the Pearl River, Guangzhou. Photograph by William Alen, CC BY 3.0." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/seal.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/guide.css" />
+    <link rel="stylesheet" href="./planner/planner.css" />
+    <link rel="stylesheet" href="./atlas/atlas.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="brand" href="#home"
+          ><img src="./assets/seal.svg" alt="" width="41" height="41" /><span
+            >Lingnan Atlas<small>TRAVEL FIELD GUIDES</small></span
+          ></a
+        >
+        <nav class="main-nav desktop-nav" aria-label="Main navigation"></nav>
+        <button class="button quiet settings-button" data-action="settings">
+          <i data-icon="settings"></i><span>Trip kit</span>
+        </button>
       </div>
-      <p class="plan-notice"><strong>Proposed itinerary.</strong> Travel estimates assume a hotel near Canton Tower and flights via Baiyun Airport. Check your exact hotel, terminal, and bookings. Changes are saved on this device, not synced to the group.</p>
-      <div id="day-tabs" class="day-tabs" role="group" aria-label="Choose a day"></div>
-      <div id="day-content"></div>
-    </section>
-    <section id="view-explore" hidden aria-labelledby="explore-title">
-      <div class="hero" id="intro">
-        <div class="hero-copy">
-          <p class="eyebrow">Our Guangzhou &amp; Foshan trip</p>
-          <h1 id="explore-title" tabindex="-1">Good places.<br>Great days out.</h1>
-          <p class="hero-lead">Find the places on our list, pick an outing, and see how to get there.</p>
-          <div class="actions hero-actions"><a class="button primary" href="#places"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg> Browse places</a><a class="button hero-secondary" href="#map"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg> Open map</a></div>
-        </div>
-        <svg class="hero-art" viewBox="0 0 540 335" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs><pattern id="arch-grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#99bfb5" stroke-opacity=".15"/></pattern><pattern id="lattice" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 0l8 10m0-10L0 10" stroke="#ffe8ad" stroke-width=".8" opacity=".6"/></pattern></defs>
-          <path fill="url(#arch-grid)" d="M0 0h540v335H0z"/>
-          <circle cx="351" cy="102" r="83" fill="#efad78"/><circle cx="351" cy="102" r="103" fill="none" stroke="#fbd8a6" stroke-opacity=".45"/>
-          <path d="M4 243C55 199 83 209 127 241S183 232 200 216s32-15 53 5 38 14 69-9 43-31 77-5 56 19 143-25v153H4Z" fill="#416e62"/>
-          <g fill="#669287" opacity=".8"><path d="M103 233v-30h16v-24h22v54zm49 7v-67h29v67zm36 5v-44h28v44zm214-7v-71h21v-19h26v90zm60 12v-56h18v-30h19v86zm44-12v-57h18v57z"/><path d="M398 213v-59h7v-22h2v22h6v59zM484 204v-49h2v-14h2v14h4v49z"/></g>
-          <g stroke="#ffe8ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M320 239c22-33 27-52 20-71-9-27-15-58-12-89h44c3 31-3 62-12 89-7 19-2 38 20 71Z" fill="url(#lattice)"/><path d="M328 79h44m-32 89h20m-40 71h60M350 79V25m-7 50 7-22 7 22" fill="none"/></g>
-          <path d="M-16 270c122 46 178 46 275 8s168-56 299-28v90H-16Z" fill="#183f39"/>
-          <path d="M-24 293c122 46 183 40 283 0s183-55 313-21M-24 310c122 46 186 39 286-1s178-51 310-21" fill="none" stroke="#8eb7a8" stroke-opacity=".6" stroke-width="1.3"/>
-          <path d="M88 253c26-30 51-38 92-26s59 19 88-2 59-25 110-15 82-14 106-45" fill="none" stroke="#ffdc9c" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 8"/>
-          <g transform="translate(81 217)"><circle cx="10" cy="9" r="17" fill="#f8e3a6"/><path d="M10 18s-7-5.6-7-10a7 7 0 1 1 14 0c0 4.4-7 10-7 10Z" fill="#286054"/><circle cx="10" cy="8" r="2.4" fill="#f8e3a6"/></g>
-          <g transform="translate(480 145)"><circle cx="10" cy="9" r="17" fill="#f8e3a6"/><path d="M10 18s-7-5.6-7-10a7 7 0 1 1 14 0c0 4.4-7 10-7 10Z" fill="#286054"/><circle cx="10" cy="8" r="2.4" fill="#f8e3a6"/></g>
-          <g fill="#fae9be"><circle cx="147" cy="98" r="2"/><path d="M213 122v16m-8-8h16m224-69v14m-7-7h14" stroke="#fae9be" stroke-width="1.4"/></g>
-        </svg>
-      </div>
-      <div id="outings" class="section-block">
-        <div class="section-heading"><div><p class="eyebrow">Pick an outing</p><h2>Four ways to spend the day</h2></div><p>Follow a few stops in order, or make the day your own.</p></div>
-        <div class="outing-grid" id="outing-grid"></div>
-      </div>
-      <div id="places" class="section-block">
-        <div class="section-heading"><div><p class="eyebrow">The group’s list</p><h2 id="places-title" tabindex="-1">Find a place</h2></div><p>Search all 112 ideas in English or Chinese.</p></div>
-        <div class="browse-tools">
-          <div class="search-control"><label for="place-search">Search places</label>
-            <div class="search-box"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="place-search" placeholder="Dim sum, 广州塔, Foshan…" autocomplete="off"></div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1">
+      <section id="view-home" aria-labelledby="home-title">
+        <div class="cover">
+          <div id="cover-art" class="cover-art" aria-hidden="true"></div>
+          <div class="cover-ink"></div>
+          <div class="cover-top">
+            <span class="issue"><b></b> THE WINTER FIELD GUIDE</span
+            ><span class="count-chip" id="trip-clock">Winter 2026–27</span>
           </div>
-          <label class="select-control" for="place-category">Category <select id="place-category"></select></label>
-          <button class="button secondary" type="button" data-action="saved" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg> <span>Saved</span></button>
+          <div class="cover-story">
+            <p class="cover-region">CHINA &nbsp; / &nbsp; GUANGDONG</p>
+            <h1 id="home-title" tabindex="-1">
+              Guangzhou <em>&amp; Foshan</em>
+            </h1>
+            <p class="cover-deck">
+              Six days of temple courtyards, dim sum and nights along the Pearl
+              River.
+            </p>
+            <div class="cover-actions">
+              <a class="button cover-primary" href="#itinerary"
+                >Open itinerary <i data-icon="arrow"></i></a
+              ><a class="button cover-secondary" href="#map"
+                ><i data-icon="map"></i> View map</a
+              >
+            </div>
+          </div>
+          <div class="cover-foot">
+            <span
+              ><i data-icon="calendar"></i> 29 DEC 2026 <b>—</b> 03 JAN
+              2027</span
+            ><span id="cover-caption"></span>
+          </div>
         </div>
-        <p class="filter-status" id="place-count" role="status"></p>
-        <div class="place-grid" id="place-grid"></div>
-        <button class="button secondary load-more" type="button" data-action="more" hidden>Show more places</button>
-      </div>
-    </section>
-    <section id="view-map" hidden aria-labelledby="map-title">
-      <div class="page-heading"><p class="eyebrow">See what’s nearby</p><h1 id="map-title" tabindex="-1">Trip map</h1><p>Tap a pin or choose a place from the list.</p></div>
-      <div class="map-toolbar" id="map-toolbar"></div>
-      <div class="actions map-access">
-        <a class="button quiet" href="#map-list" data-action="map-list">Skip to place list</a>
-        <button type="button" class="button secondary" data-action="map-gestures" aria-controls="map" aria-pressed="false" hidden>Move map with touch</button>
-      </div>
-      <ul class="map-legend" id="map-legend" role="list" aria-label="Map pin categories" hidden></ul>
-      <div class="map-layout">
-        <div class="map-panel">
-          <div id="map" aria-label="Interactive map of trip places" aria-describedby="map-note"></div>
-          <div class="map-overlay" id="map-overlay" role="status">Loading the map…</div>
+        <div class="home-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                <span class="accent-rule"></span> THE ITINERARY
+              </p>
+              <h2>The six-day journey<span class="period">.</span></h2>
+            </div>
+            <a href="#itinerary" class="text-link"
+              >View full itinerary <i data-icon="arrow"></i
+            ></a>
+          </div>
+          <div id="journey-grid" class="journey-grid"></div>
         </div>
-        <div class="map-list" id="map-list" tabindex="-1" aria-label="Places on the map"></div>
-      </div>
-      <p class="fine-print" id="map-style" role="status">Standard street map · loading</p>
-      <p class="fine-print" id="map-note">Some pins are approximate, especially for places with multiple branches or entrances. Confirm the name and address before leaving.</p>
-    </section>
-    <section id="view-directions" hidden aria-labelledby="directions-title">
-      <div class="page-heading"><p class="eyebrow">Plan the next stop</p><h1 id="directions-title" tabindex="-1">Get directions</h1><p>Pick a starting point and destination to compare ways to get there.</p></div>
-      <div class="directions-layout">
-        <div class="panel route-form" id="route-form">
-          <div class="endpoint-row"><span class="endpoint-icon origin" aria-hidden="true">A</span><div><p class="endpoint-label">Starting point</p><button type="button" class="button endpoint" data-action="pick" data-end="from" id="from-button"></button></div></div>
-          <div class="swap-row"><button type="button" class="button secondary swap" data-action="swap" id="swap-button"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14m-4-4 4 4-4 4M19 17H5m4-4-4 4 4 4"/></svg> Swap places</button></div>
-          <div class="endpoint-row"><span class="endpoint-icon" aria-hidden="true">B</span><div><p class="endpoint-label">Destination</p><button type="button" class="button endpoint" data-action="pick" data-end="to" id="to-button"></button></div></div>
-          <p id="route-hint" class="fine-print"></p>
-          <button class="button primary compare-button" id="compare-button" type="button" data-action="compare"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M18 9.5V13a4 4 0 0 1-4 4H8.5M10 7h3m-1.5-1.5v3"/></svg> Compare travel options</button>
+        <div class="home-section home-lower">
+          <div class="map-postcard">
+            <div id="pocket-map" aria-hidden="true"></div>
+            <div>
+              <p class="eyebrow">THE TRIP ATLAS</p>
+              <h2>Get your bearings.</h2>
+              <p>Follow a day’s stops or find a place on the map.</p>
+              <a class="button secondary" href="#map"
+                >Open trip map <i data-icon="arrow"></i
+              ></a>
+            </div>
+          </div>
+          <div class="toolkit">
+            <p class="eyebrow">BEFORE YOU GO</p>
+            <h2>In your pocket</h2>
+            <div id="home-kit"></div>
+          </div>
         </div>
-        <div class="route-results" id="route-results" aria-busy="false"></div>
+        <div id="home-shelf" class="home-section"></div>
+      </section>
+      <section id="view-itinerary" hidden aria-labelledby="itinerary-title">
+        <header class="page-heading">
+          <p class="eyebrow">FIELD GUIDE &nbsp;/&nbsp; 01</p>
+          <h1 id="itinerary-title" tabindex="-1">
+            Your itinerary<span class="period">.</span>
+          </h1>
+          <p>29 December – 3 January · Guangdong local time (UTC+8)</p>
+        </header>
+        <div id="planner"></div>
+      </section>
+      <section id="view-explore" hidden aria-labelledby="explore-title">
+        <header class="page-heading discover-heading">
+          <p class="eyebrow">FIELD GUIDE &nbsp;/&nbsp; 02</p>
+          <h1 id="explore-title" tabindex="-1">
+            The place index<span class="period">.</span>
+          </h1>
+          <p>
+            112 ideas from the group’s list, from old Canton’s tea houses to
+            mountain trails.
+          </p>
+        </header>
+        <section id="places" aria-labelledby="places-title">
+          <h2 class="sr-only" id="places-title" tabindex="-1">
+            Discover places
+          </h2>
+          <div class="browse-tools">
+            <div class="search-control">
+              <label class="sr-only" for="place-search"
+                >Search places in English or Chinese</label
+              >
+              <div class="search-box">
+                <i data-icon="search"></i
+                ><input
+                  type="search"
+                  id="place-search"
+                  placeholder="Search English or Chinese…"
+                  list="place-suggestions"
+                  autocomplete="off"
+                /><datalist id="place-suggestions"></datalist>
+              </div>
+            </div>
+            <label class="select-control"
+              ><span class="sr-only">Category</span
+              ><select id="place-category"></select></label
+            ><label class="select-control"
+              ><span class="sr-only">Sort places</span
+              ><select id="place-sort">
+                <option value="group">Group favourites</option>
+                <option value="name">Name A–Z</option>
+                <option value="near">Near Canton Tower</option>
+              </select></label
+            ><button
+              class="button secondary"
+              type="button"
+              data-action="saved"
+              aria-pressed="false"
+            >
+              <i data-icon="bookmark"></i> Saved
+            </button>
+          </div>
+          <p class="filter-status" id="place-count" role="status"></p>
+          <div class="place-grid" id="place-grid"></div>
+          <button class="button secondary load-more" data-action="more" hidden>
+            Show more places
+          </button>
+        </section>
+        <section id="outings" class="home-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SIDE TRIPS</p>
+              <h2>Four ways to spend the day</h2>
+            </div>
+          </div>
+          <div class="outing-grid" id="outing-grid"></div>
+        </section>
+      </section>
+      <section id="view-map" hidden aria-labelledby="map-title">
+        <header class="page-heading">
+          <p class="eyebrow">FIELD GUIDE &nbsp;/&nbsp; 03</p>
+          <h1 id="map-title" tabindex="-1">
+            The trip atlas<span class="period">.</span>
+          </h1>
+          <p>
+            See where the day takes you. Choose a pin or browse the place list.
+          </p>
+        </header>
+        <div class="map-toolbar" id="map-toolbar"></div>
+        <div class="actions map-access">
+          <a class="button quiet" href="#map-list" data-action="map-list"
+            >Skip to place list</a
+          ><button
+            class="button secondary"
+            data-action="map-gestures"
+            aria-controls="map"
+            aria-pressed="false"
+            hidden
+          >
+            Move map with touch
+          </button>
+        </div>
+        <ul
+          class="map-legend"
+          id="map-legend"
+          aria-label="Map pin categories"
+          hidden
+        ></ul>
+        <div class="map-layout">
+          <div class="map-panel">
+            <div
+              id="map"
+              aria-label="Interactive map of trip places"
+              aria-describedby="map-note"
+            ></div>
+            <div class="map-overlay" id="map-overlay" role="status">
+              Loading the map…
+            </div>
+          </div>
+          <div
+            class="map-list"
+            id="map-list"
+            tabindex="-1"
+            aria-label="Places on the map"
+          ></div>
+        </div>
+        <p class="fine-print" id="map-style" role="status">
+          Standard street map · loading
+        </p>
+        <p class="fine-print" id="map-note">
+          Pins may represent an area or a suggested branch. Confirm the entrance
+          before leaving.
+        </p>
+      </section>
+      <section id="view-directions" hidden aria-labelledby="directions-title">
+        <header class="page-heading">
+          <p class="eyebrow">FIELD GUIDE &nbsp;/&nbsp; 04</p>
+          <h1 id="directions-title" tabindex="-1">
+            Getting around<span class="period">.</span>
+          </h1>
+          <p>
+            Compare the journey between two places. Check live service before
+            you set off.
+          </p>
+        </header>
+        <div class="directions-layout">
+          <div class="panel route-form" id="route-form">
+            <div class="endpoint-row">
+              <span class="endpoint-icon origin">A</span>
+              <div>
+                <p class="endpoint-label">Starting point</p>
+                <button
+                  class="button endpoint"
+                  data-action="pick"
+                  data-end="from"
+                  id="from-button"
+                >
+                  Choose starting point
+                </button>
+              </div>
+            </div>
+            <div class="swap-row">
+              <button
+                class="button secondary swap"
+                data-action="swap"
+                id="swap-button"
+              >
+                <i data-icon="swap"></i> Swap places
+              </button>
+            </div>
+            <div class="endpoint-row">
+              <span class="endpoint-icon">B</span>
+              <div>
+                <p class="endpoint-label">Destination</p>
+                <button
+                  class="button endpoint"
+                  data-action="pick"
+                  data-end="to"
+                  id="to-button"
+                >
+                  Choose destination
+                </button>
+              </div>
+            </div>
+            <p id="route-hint" class="fine-print"></p>
+            <button
+              class="button primary compare-button"
+              id="compare-button"
+              data-action="compare"
+              disabled
+            >
+              <i data-icon="route"></i> Compare travel options
+            </button>
+          </div>
+          <div class="route-results" id="route-results" aria-busy="false"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer wrap">
+      <span>Lingnan Atlas <b>/</b> Winter field guide Nº 01</span>
+      <div class="actions">
+        <button class="button quiet" data-action="credits">Photo credits</button
+        ><button class="button quiet" data-action="share-site">
+          <i data-icon="share"></i> Share trip
+        </button>
       </div>
-    </section>
-  </main>
-  <footer class="site-footer wrap"><span>Our Trip Map · Guangzhou &amp; Foshan</span><button class="button quiet" type="button" data-action="share-site"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 10.7 7.4-4.4m-7.4 7 7.4 4.4"/></svg> Share trip map</button></footer>
-  <nav class="main-nav mobile-nav" aria-label="Main navigation">
-    <a href="#itinerary" data-nav="itinerary"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg><span>Plan</span></a>
-    <a href="#explore" data-nav="explore"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>Explore</span></a>
-    <a href="#map" data-nav="map"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg><span>Map</span></a>
-    <a href="#directions" data-nav="directions"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M18 9.5V13a4 4 0 0 1-4 4H8.5M10 7h3m-1.5-1.5v3"/></svg><span>Directions</span></a>
-  </nav>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-frame"><header class="dialog-header"><h2 id="dialog-title" tabindex="-1"></h2><button type="button" class="button quiet close" data-action="close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div id="dialog-body" class="dialog-body"></div></div></dialog>
-  <div id="announcer" class="sr-only" role="status"></div>
-  <p class="toast" id="toast" hidden aria-hidden="true"></p>
-  <noscript><p class="wrap">Turn on JavaScript to browse places and use the trip map.</p></noscript>
-  <script type="application/json" id="trip-data">[{"id":0,"name":"Canton Tower","name_zh":"广州塔","category":"Sights","description":"The city's 600 m icon, steps from your hotel. Observation decks, the glass Sky Walk and the 'bubble tram' that rides the rim. Best at sunset into night when the tower lights up.","getting_there":"10–15 min walk or short taxi","booking":"Book ahead","cost":"","tags":["Iconic","Night","Kids"],"yes":8,"must":false,"lat":23.10882,"lon":113.31797,"src":"photon"},{"id":1,"name":"Chen Clan Ancestral Hall","name_zh":"陈家祠","category":"Sights","description":"An 1890s academy covered in intricate wood, stone, brick and ceramic carvings. The best single showcase of Lingnan folk art. Closed Tuesdays.","getting_there":"~30 min metro","booking":"Walk in (~¥10)","cost":"","tags":["Culture","Architecture"],"yes":0,"must":false,"lat":23.12983,"lon":113.24013,"src":"photon"},{"id":2,"name":"Shamian Island","name_zh":"沙面岛","category":"Sights","description":"Leafy former concession island of European colonial buildings, banyan-lined boulevards, cafés and riverside walks. Relaxed and very photogenic.","getting_there":"~30 min metro or taxi","booking":"Free, walk in","cost":"","tags":["Stroll","Photos","Free"],"yes":5,"must":false,"lat":23.10947,"lon":113.23931,"src":"photon"},{"id":3,"name":"Dafo Temple (Big Buddha Temple)","name_zh":"大佛寺","category":"Sights","description":"A 1,000-year-old temple just off Beijing Road with giant golden Buddhas. Go after dark, when it glows orange.","getting_there":"~30 min metro, by Beijing Road","booking":"Free","cost":"","tags":["Night","Free","Near Beijing Rd"],"yes":0,"must":false,"lat":23.12493,"lon":113.26265,"src":"photon"},{"id":4,"name":"Yuexiu Park and Five Rams","name_zh":"越秀公园 · 五羊石像","category":"Sights","description":"The city's largest central park, with the Five Rams statue (the legend of Guangzhou's founding), the Ming-era Zhenhai Tower and lakes.","getting_there":"~35 min metro","booking":"Free","cost":"","tags":["Park","Legend","Free"],"yes":0,"must":false,"lat":23.14245,"lon":113.25608,"src":"photon"},{"id":5,"name":"Pearl River night cruise","name_zh":"珠江夜游","category":"Sights","description":"An hour-ish boat ride past the lit-up skyline, Haixinsha and the bridges. Easy for all ages and pairs well with Canton Tower on the same evening.","getting_there":"10 min (Canton Tower / Dashatou wharf)","booking":"Book ahead","cost":"","tags":["Night","Easy","All ages"],"yes":0,"must":false,"lat":23.1066,"lon":113.3245,"src":"override"},{"id":6,"name":"Huacheng Square skyline walk","name_zh":"花城广场 · 珠江新城","category":"Sights","description":"The modern CBD's central axis between the IFC towers, facing Canton Tower across the river. Lovely after dark, and a likely New Year's Eve gathering spot.","getting_there":"10 min taxi, across the river","booking":"Free","cost":"","tags":["Night","Skyline","Free"],"yes":5,"must":false,"lat":23.12198,"lon":113.3158,"src":"photon"},{"id":7,"name":"Sacred Heart Cathedral","name_zh":"石室圣心大教堂","category":"Sights","description":"A granite Gothic cathedral nicknamed the 'Stone House', near Yide Road's dried-seafood street. Short opening windows, and closed Mondays.","getting_there":"~30 min metro","booking":"Free, limited hours","cost":"","tags":["Architecture","Free"],"yes":9,"must":false,"lat":23.1174,"lon":113.25473,"src":"photon"},{"id":8,"name":"Guangdong Museum and Opera House","name_zh":"广东省博物馆 · 广州大剧院","category":"Sights","description":"Striking 'treasure box' museum on Huacheng Square, opposite Zaha Hadid's pebble-shaped Opera House. Free entry but needs a reservation on WeChat.","getting_there":"~15 min taxi","booking":"Free, reserve online","cost":"","tags":["Museum","Architecture","Free"],"yes":0,"must":false,"lat":23.1174,"lon":113.32142,"src":"photon"},{"id":9,"name":"Temple of the Six Banyan Trees","name_zh":"六榕寺","category":"Sights","description":"1,400-year-old Buddhist temple with the colourful nine-storey Flower Pagoda. Nearby Guangxiao Temple is even older.","getting_there":"~30 min metro","booking":"Walk in (small fee)","cost":"","tags":["Temple","Quick"],"yes":1,"must":false,"lat":23.13047,"lon":113.25454,"src":"photon"},{"id":10,"name":"Nanyue King Museum","name_zh":"西汉南越王博物馆","category":"Sights","description":"A 2,000-year-old royal tomb found under a hillside, with the famous jade burial suit made of 2,291 jade pieces. Compact and impressive.","getting_there":"~35 min metro","booking":"Walk in (~¥10)","cost":"","tags":["History","Museum"],"yes":0,"must":false,"lat":23.14069,"lon":113.25563,"src":"photon"},{"id":11,"name":"Sun Yat-sen Memorial Hall","name_zh":"中山纪念堂","category":"Sights","description":"Elegant octagonal hall with a sapphire-tiled roof honouring the founder of modern China. Quick visit, combine with Yuexiu Park.","getting_there":"~30 min metro","booking":"Walk in (small fee)","cost":"","tags":["History","Quick"],"yes":0,"must":false,"lat":23.1302,"lon":113.2652,"src":"override"},{"id":12,"name":"Whampoa Military Academy","name_zh":"黄埔军校旧址","category":"Sights","description":"Historic 1924 academy on Changzhou Island where many famous generals trained. Good for history buffs; the ferry ride is part of the fun.","getting_there":"~50 min metro + ferry","booking":"Free, ID needed","cost":"","tags":["History","Ferry"],"yes":0,"must":false,"lat":23.08869,"lon":113.41946,"src":"photon"},{"id":13,"name":"Museum of Modern History, Martyrs Park","name_zh":"广州近代史博物馆","category":"Sights","description":"Free museum on 1840–1949, from the Opium Wars to the civil war, set inside the leafy Martyrs Park. Good English labels.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["History","Free"],"yes":0,"must":false,"lat":23.1256,"lon":113.2819,"src":"override"},{"id":14,"name":"Lychee Bay canal and Yongqing Fang","name_zh":"荔枝湾 · 永庆坊","category":"Parks and mountains","description":"Old Xiguan's canal with Lingnan houses, small boats and stone bridges, leading into Yongqing Fang's restored arcade streets and Cantonese Opera Museum.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["Old town","Stroll","Free"],"yes":3,"must":false,"lat":23.1175,"lon":113.2329,"src":"photon"},{"id":15,"name":"Baiyun Mountain","name_zh":"白云山","category":"Parks and mountains","description":"Your must-do. 'White Cloud Mountain' rises over the city with forest trails, Moxing Ridge views, a cable car up and a summer toboggan/zipline. Go early on a clear day; half a day is plenty.","getting_there":"~45 min taxi or metro","booking":"Walk in (¥5); cable car on the day","cost":"","tags":["Must-do","Hike","Views"],"yes":9,"must":true,"lat":23.1836,"lon":113.3016,"src":"override"},{"id":16,"name":"Haizhu National Wetland Park","name_zh":"海珠国家湿地公园","category":"Parks and mountains","description":"A huge green lung right in Haizhu: boardwalks, fruit orchards, birdlife and bike paths. A calm morning or afternoon near the hotel.","getting_there":"~20 min taxi, same district","booking":"Free","cost":"","tags":["Near hotel","Bikes","Free"],"yes":4,"must":false,"lat":23.07565,"lon":113.33151,"src":"photon"},{"id":17,"name":"South China Botanical Garden","name_zh":"华南国家植物园","category":"Parks and mountains","description":"One of China's great botanical gardens: palm and bamboo collections, glasshouses and lakes. Good winter weather for a slow walk.","getting_there":"~40 min taxi","booking":"Walk in (~¥20)","cost":"","tags":["Garden","Easy"],"yes":0,"must":false,"lat":23.18502,"lon":113.3634,"src":"photon"},{"id":18,"name":"Baomo Garden","name_zh":"宝墨园","category":"Parks and mountains","description":"A lavish Lingnan garden of lotus ponds, carved bridges and koi. Pair with Shawan ancient town nearby for a slow half day.","getting_there":"~1 hr (Panyu)","booking":"Walk in (~¥30)","cost":"","tags":["Garden","Photos"],"yes":0,"must":false,"lat":22.8931,"lon":113.3428,"src":"override"},{"id":19,"name":"Yuyin Mountain House","name_zh":"余荫山房","category":"Parks and mountains","description":"One of Guangdong's four great classical gardens: tiny, exquisite and very peaceful.","getting_there":"~45 min (Panyu)","booking":"Walk in","cost":"","tags":["Garden","Quiet"],"yes":2,"must":false,"lat":22.9476,"lon":113.366,"src":"override"},{"id":20,"name":"Ersha Island riverside","name_zh":"二沙岛","category":"Parks and mountains","description":"A quiet green island with riverside lawns, the Xinghai Concert Hall and art museums. A gentle walk with views of Canton Tower.","getting_there":"~15 min taxi","booking":"Free","cost":"","tags":["Stroll","Free"],"yes":0,"must":false,"lat":23.11261,"lon":113.29807,"src":"photon"},{"id":21,"name":"Chimelong Safari Park","name_zh":"长隆野生动物世界","category":"Activities and shows","description":"Huge drive-through safari plus walking zones with koalas, pandas and white tigers. A full, fun day for both families, especially with kids.","getting_there":"~40 min metro or taxi (Panyu)","booking":"Book ahead, busy on holidays","cost":"¥300 adult, ¥210 child or senior (≈S$54 / S$38)","tags":["Kids","Full day","Animals"],"yes":1,"must":false,"lat":23.00531,"lon":113.3093,"src":"photon"},{"id":22,"name":"Chimelong International Circus","name_zh":"长隆国际大马戏","category":"Activities and shows","description":"A big-top evening show with acrobats and animal acts from around the world. Often paired with the Safari Park on the same day.","getting_there":"~40 min (Panyu)","booking":"Book ahead","cost":"¥350–450 ordinary seat; ¥430–610 first class; ¥550–730 VIP (≈S$63–130)","tags":["Evening","Show","Kids"],"yes":4,"must":false,"lat":23.00603,"lon":113.32581,"src":"photon"},{"id":23,"name":"Canton Tower thrill rides","name_zh":"广州塔极速云霄 · 阿尔法乐园","category":"Activities and shows","description":"For the brave: the Sky Drop free-fall near the top, or Landmark α, an obstacle course on levels 32–58 (188–325 m up).","getting_there":"10–15 min walk","booking":"Book ahead","cost":"About ¥290 (US$41) for the bubble tram combo; deck-only from ~¥120 (≈S$53)","tags":["Thrills","Teens"],"yes":2,"must":false,"lat":23.1066,"lon":113.3245,"src":"override"},{"id":24,"name":"Cantonese opera night","name_zh":"粤剧","category":"Activities and shows","description":"Catch a performance or the free Cantonese Opera Art Museum in Yongqing Fang. Elaborate costumes and music unique to the region.","getting_there":"~30 min","booking":"Book a show","cost":"Free museum stage; ¥50–150 teahouse show; ¥80–480 theatre seats","tags":["Culture","Evening"],"yes":0,"must":false,"lat":23.11817,"lon":113.23299,"src":"nominatim"},{"id":25,"name":"Guangzhou Ocean World aquarium","name_zh":"广州海洋馆","category":"Activities and shows","description":"A big aquarium inside Guangzhou Zoo with a coral tunnel, a 10 m deep-sea tank, sharks, penguins and seals, plus sea lion, dolphin and mermaid shows. A good half-day with kids; a zoo combo ticket is available.","getting_there":"~35 min, Guangzhou Zoo","booking":"Buy tickets online","cost":"¥160 adult; ¥110 for kids 1.2–1.5 m, teens and seniors (≈S$29)","tags":["Kids","Indoor","Animals"],"yes":1,"must":false,"lat":23.14638,"lon":113.29928,"src":"photon"},{"id":26,"name":"Chimelong Paradise","name_zh":"长隆欢乐世界","category":"Activities and shows","description":"The main roller-coaster theme park: a 10-inversion coaster, drop towers and water rides. For the thrill-seekers in the group.","getting_there":"~40 min (Panyu)","booking":"Book ahead","cost":"¥250 adult; ¥280–350 on peak days; ¥188 after 4pm (≈S$45)","tags":["Thrills","Full day"],"yes":2,"must":false,"lat":23.00246,"lon":113.32529,"src":"photon"},{"id":27,"name":"Xiaozhou Village","name_zh":"小洲村","category":"Activities and shows","description":"A 700-year-old water village of oyster-shell walls, canals and banyans, now an artists' enclave with studios, cafés and craft shops.","getting_there":"~35 min taxi, in Haizhu","booking":"Free","cost":"Free to wander","tags":["Arts","Old village","Free"],"yes":3,"must":false,"lat":23.034,"lon":113.348,"src":"override"},{"id":28,"name":"Chimelong Birds Park","name_zh":"长隆飞鸟乐园","category":"Activities and shows","description":"A gentler Chimelong park: feed flamingos and pelicans, see bird shows and reptiles. Half a day, ideal for young kids.","getting_there":"~50 min (Panyu)","booking":"Book ahead","cost":"¥95–100 adult; under 1 m free (≈S$18)","tags":["Kids","Half day","Animals"],"yes":0,"must":false,"lat":22.9584,"lon":113.324,"src":"override"},{"id":29,"name":"Haizhu Tram Line 1","name_zh":"海珠有轨电车","category":"Activities and shows","description":"A cheap, scenic 7 km tram ride along the river from Canton Tower past Liede Bridge and the Canton Fair Complex. Easy and right by the hotel.","getting_there":"Starts near Canton Tower","booking":"Pay by card or app","cost":"About ¥7 (US$1) for an unlimited day pass","tags":["Near hotel","Easy","Kids"],"yes":0,"must":false,"lat":23.10912,"lon":113.32606,"src":"nominatim"},{"id":30,"name":"Guangdong Science Center","name_zh":"广东科学中心","category":"Activities and shows","description":"One of the world's largest science museums: seven themed zones, a hands-on kids' zone with water cannons and trike circuits, and VR. A great half day for children.","getting_there":"~40 min taxi (University Town)","booking":"Walk in","cost":"¥60 adult; ¥30 student or 60+; free under 1.2 m (≈S$11)","tags":["Kids","Rainy day","Half day"],"yes":1,"must":false,"lat":23.0326,"lon":113.3843,"src":"override"},{"id":31,"name":"New Year's Eve by the river","name_zh":"跨年夜 · 广州塔灯光秀","category":"Activities and shows","description":"31 Dec falls mid-trip. Canton Tower and the CBD usually run a light show, and hotels host countdown dinners. Some cities limited public countdown crowds in recent years, so confirm closer to the date.","getting_there":"On your doorstep","booking":"Check plans late Dec","cost":"Free (riverside viewing)","tags":["31 Dec","Night","Seasonal"],"yes":8,"must":false,"lat":23.1066,"lon":113.3245,"src":"override"},{"id":32,"name":"Tao Tao Ju","name_zh":"陶陶居","category":"Food","description":"Historic teahouse founded in 1880, a top name for yum cha. The Liwan flagship is the classic; the Beijing Road branch is handy for shopping.","getting_there":"~30 min, Liwan or Beijing Road","booking":"Reserve","cost":"","tags":["Dim sum","Mum's pick","Historic"],"yes":8,"must":false,"lat":23.1216,"lon":113.2474,"src":"override"},{"id":33,"name":"Dian Dou De","name_zh":"点都德 (聚福楼)","category":"Food","description":"Popular dim sum chain that serves dim sum all day, so it works for dinner too. Famous for the crispy red rice roll with shrimp inside.","getting_there":"Many branches, incl. Beijing Road","booking":"Walk in or queue","cost":"","tags":["Dim sum","Mum's pick","All day","Value"],"yes":7,"must":false,"lat":23.12911,"lon":113.26612,"src":"photon"},{"id":34,"name":"Bingsheng (Haizhu)","name_zh":"炳胜","category":"Food","description":"A beloved local Cantonese chain born in Haizhu, known for sliced raw fish, crispy pork and seafood. Its vegetarian Zen tea house sits by Xiaogang Park.","getting_there":"Near hotel, in Haizhu","booking":"Reserve","cost":"","tags":["Fine dining","Near hotel","Dinner"],"yes":1,"must":false,"lat":23.094,"lon":113.317,"src":"override"},{"id":35,"name":"Guangzhou Restaurant (dim sum)","name_zh":"广州酒家 (文昌总店)","category":"Food","description":"One of the oldest and most famous dim sum halls in the city, at the same spot since 1935. Food Ranger's #1 pick for a classic yum cha morning: har gow, siu mai, char siu bao and rice rolls.","getting_there":"~30 min, Shangxiajiu (Liwan)","booking":"Go before 11am","cost":"","tags":["Dim sum","Classic","Must-eat"],"yes":2,"must":false,"lat":23.116,"lon":113.243,"src":"override"},{"id":36,"name":"Min Ji Claypot Rice","name_zh":"民记煲仔饭","category":"Food","description":"Locals' claypot rice shop since 1979: rice cooked in clay until the bottom turns into a crunchy crust. Try beef with egg or ginger pigeon.","getting_there":"~30 min, Huifu East Rd (Beijing Road)","booking":"Walk in","cost":"","tags":["Claypot rice","Mum's pick","Dinner","Cheap"],"yes":4,"must":false,"lat":23.128,"lon":113.262,"src":"override"},{"id":37,"name":"Panxi Restaurant","name_zh":"泮溪酒家","category":"Food","description":"Grand garden restaurant famed for dim sum and Cantonese banquets, beside Liwan Lake. Great for a big two-family meal.","getting_there":"~30 min, by Lychee Bay","booking":"Reserve for groups","cost":"","tags":["Dim sum","Group meal","Garden"],"yes":2,"must":false,"lat":23.124,"lon":113.23072,"src":"photon"},{"id":38,"name":"Xiajiao Night Market","name_zh":"厦滘夜市","category":"Food","description":"A huge open-air market of 100+ stalls in Panyu, open until 3 am. Charcoal-grilled oysters, beef balls, Chaoshan claypot congee, sea snails and sweet soups, with photo spots and weekend performances. Just a few stops down Line 3 from Canton Tower.","getting_there":"~20 min, Line 3 south (Panyu)","booking":"Walk in","cost":"","tags":["Night market","Late night","Big"],"yes":6,"must":false,"lat":23.0276,"lon":113.3328,"src":"override"},{"id":39,"name":"Longdong Pedestrian Street","name_zh":"龙洞步行街","category":"Food","description":"A cheap, young, student-heavy snack street in north Tianhe with food from all over China: grilled squid, fried skewers, stinky tofu, luosifen, wheel cakes and bubble tea. Best on weekend evenings; pairs with the nearby South China Botanical Garden.","getting_there":"~50 min, north Tianhe (Line 6)","booking":"Walk in","cost":"","tags":["Night market","Cheap","Students"],"yes":4,"must":false,"lat":23.204,"lon":113.361,"src":"override"},{"id":40,"name":"Nanxin dessert shop","name_zh":"南信牛奶甜品店","category":"Food","description":"80-year-old dessert shop famous for double-skin milk, the silky steamed milk pudding. Easy stop on a Shangxiajiu walk.","getting_there":"~30 min, Shangxiajiu","booking":"Walk in","cost":"","tags":["Desserts and drinks","Kids","Cheap"],"yes":3,"must":false,"lat":23.11615,"lon":113.23757,"src":"photon"},{"id":41,"name":"Da Ge Fan roast squab","name_zh":"大鸽饭","category":"Food","description":"Michelin Bib Gourmand pigeon specialist: crispy roast squab, braised 'pigeon king' and truffle pigeon rice.","getting_there":"~30 min, Beijing Road area","booking":"Go early","cost":"","tags":["Roast meats","Mum's pick","Must-eat"],"yes":5,"must":false,"lat":23.128,"lon":113.262,"src":"override"},{"id":42,"name":"Xihua Road Night Market","name_zh":"西华路夜市","category":"Food","description":"Old-Guangzhou food street in Liwan: beef offal, sampan congee, rice rolls, double-skin milk and fried wontons, with stir-fried noodles and skewer stalls after dark. Good for a casual grazing dinner near the old town.","getting_there":"~30 min, Liwan (old Xiguan)","booking":"Walk in","cost":"","tags":["Night market","Old town","Cheap"],"yes":5,"must":false,"lat":23.1257,"lon":113.245,"src":"override"},{"id":43,"name":"White Swan Hotel dim sum","name_zh":"白天鹅宾馆","category":"Food","description":"Food Ranger's pick for the best dim sum in Guangzhou, inside the riverside White Swan Hotel on Shamian Island. Pricey but worth it; pairs well with a Shamian walk.","getting_there":"~30 min, Shamian Island","booking":"Queue in the morning","cost":"","tags":["Dim sum","Splurge","Shamian"],"yes":0,"must":false,"lat":23.10851,"lon":113.23738,"src":"photon"},{"id":44,"name":"Yin Deng Shi Fu","name_zh":"银灯食府","category":"Food","description":"An affordable old-style dim sum hall on the 3rd floor of the Guangzhou Hotel, with a big range of dishes from 7am.","getting_there":"~25 min, Haizhu Square","booking":"Get a WeChat queue number","cost":"","tags":["Dim sum","Value","Early"],"yes":2,"must":false,"lat":23.11876,"lon":113.26014,"src":"nominatim"},{"id":45,"name":"Dongshan Xiaochu","name_zh":"东山小厨 (富邦中心店)","category":"Food","description":"Locals' favourite for crispy roast goose and roast duck, plus white-cut chicken and beef hor fun. A chain, but this branch is the one people rate.","getting_there":"~30 min, Liwan","booking":"Walk in","cost":"","tags":["Roast meats","Must-eat"],"yes":3,"must":false,"lat":23.12759,"lon":113.24739,"src":"photon"},{"id":46,"name":"Yin Ji Cheung Fun","name_zh":"银记肠粉店","category":"Food","description":"Classic rice-roll shop for silky shrimp and pork cheung fun in sweet soy. A cheap local breakfast near Beijing Road.","getting_there":"~30 min, Huifu East Rd (Beijing Road)","booking":"Go early","cost":"","tags":["Noodles and rolls","Breakfast","Cheap"],"yes":2,"must":false,"lat":23.128,"lon":113.262,"src":"override"},{"id":47,"name":"Zhicun Night Market","name_zh":"植村夜市","category":"Food","description":"A busy Panyu night market of about 70 stalls, one stop past Xiajiao on Line 3, so the two can be done in one evening. Grilled oysters, crawfish, Guangxi rice rolls, Fuding pork slices, egg waffles and lamb skewers.","getting_there":"~25 min, Line 3 south (Panyu)","booking":"Walk in","cost":"","tags":["Night market","Cheap","Late night"],"yes":3,"must":false,"lat":22.999,"lon":113.333,"src":"override"},{"id":48,"name":"Lian Xiang Lou","name_zh":"莲香楼","category":"Food","description":"Teahouse dating from 1889, famous for its lotus-seed-paste pastries and mooncakes. Old-school yum cha on Shangxiajiu, and a good place to buy boxed pastries as gifts.","getting_there":"~30 min, Shangxiajiu (Liwan)","booking":"Walk in","cost":"","tags":["Dim sum","Historic","Gifts"],"yes":1,"must":false,"lat":23.116,"lon":113.243,"src":"override"},{"id":49,"name":"Beiyuan Restaurant","name_zh":"北园酒家","category":"Food","description":"Garden restaurant from 1928, set around a Lingnan courtyard with ponds and carved wood. One of Guangzhou's 'big three' old garden restaurants with Panxi and Nan Yuan.","getting_there":"~30 min, Xiaobei Rd (Yuexiu)","booking":"Reserve for dinner","cost":"","tags":["Dim sum","Historic","Garden setting"],"yes":2,"must":false,"lat":23.13916,"lon":113.26711,"src":"photon"},{"id":50,"name":"Lei Garden","name_zh":"利苑酒家","category":"Food","description":"Hong Kong's Michelin-starred Cantonese group. Polished dim sum at lunch and double-boiled soups and roast meats at dinner. Good for a smarter family meal.","getting_there":"~25 min, Yuexiu or Zhujiang New Town","booking":"Reserve","cost":"","tags":["Fine dining","Michelin","Dim sum"],"yes":2,"must":false,"lat":23.119,"lon":113.26,"src":"override"},{"id":51,"name":"Jiang by Chef Fei","name_zh":"江 (广州文华东方)","category":"Food","description":"Two-Michelin-star Cantonese restaurant in the Mandarin Oriental, held since 2019. Modern takes on Cantonese classics; the splurge meal of the trip.","getting_there":"~25 min taxi, Tianhe","booking":"Reserve well ahead","cost":"¥¥¥ (top Michelin price tier)","tags":["Fine dining","Michelin","Splurge"],"yes":2,"must":false,"lat":23.13719,"lon":113.32771,"src":"photon"},{"id":52,"name":"Nan Yuan Restaurant","name_zh":"南园酒家","category":"Food","description":"Dim sum in a Lingnan-style garden with ponds and pavilions, in Haizhu near your hotel. Go as much for the setting as the food.","getting_there":"~15 min taxi, in Haizhu","booking":"Reserve for groups","cost":"","tags":["Dim sum","Garden","Near hotel"],"yes":0,"must":false,"lat":23.094,"lon":113.31,"src":"override"},{"id":53,"name":"Guan Lv Cha Ju","name_zh":"观绿茶居 (观绿路店)","category":"Food","description":"A no-frills neighbourhood teahouse where the uncles and aunties do their morning yum cha. Dim sum carts, sugar-dusted fried dough and braised chicken feet at local prices.","getting_there":"~25 min taxi, Haizhu Square (Yuexiu)","booking":"Walk in, go early","cost":"About ¥40–70 a head","tags":["Dim sum","Breakfast","Local","Value"],"yes":1,"must":false,"lat":23.1281,"lon":113.23435,"src":"photon"},{"id":54,"name":"Tao Heung (Canton Tower)","name_zh":"稻香饭店 (广州塔店)","category":"Food","description":"Big, busy Cantonese restaurant a short hop from the hotel. A Rednote local says the roast goose rice rolls are a must, plus molten taro sha weng (fried puffs) made by hand.","getting_there":"~5 min taxi, Four Seasons Tiandi (Haizhu)","booking":"Book for weekends","cost":"About ¥100 a head","tags":["Dim sum","Near hotel","Roast meats","Group meal"],"yes":2,"must":false,"lat":23.11007,"lon":113.32146,"src":"photon"},{"id":55,"name":"Lingnan Haiyanlou","name_zh":"岭南海晏楼 (滨江东路)","category":"Food","description":"Riverside Cantonese restaurant run by two ex-hotel chefs. Try the 'premium trio' of foie gras, crispy plum squab and marinated goose webs. Roast meats are made in small batches daily.","getting_there":"~10 min taxi, Binjiang East Rd (Haizhu)","booking":"Book ahead, hard to get a table","cost":"About ¥100–120 a head","tags":["Dim sum","Near hotel","Michelin Bib","Group meal"],"yes":0,"must":false,"lat":23.099,"lon":113.321,"src":"override"},{"id":56,"name":"Fa Sing Garden","name_zh":"花城苑 (金穗路)","category":"Food","description":"Smart hotel restaurant in Zhujiang New Town for home-style Cantonese and dim sum. Must-order: fried pork ribs in Worcestershire sauce; also double-steamed chicken.","getting_there":"~15 min taxi, Zhujiang New Town (Tianhe)","booking":"Book ahead","cost":"About ¥215 a head","tags":["Dim sum","Michelin Bib","Tianhe","Group meal"],"yes":0,"must":false,"lat":23.121,"lon":113.322,"src":"override"},{"id":57,"name":"Gwongsam Kei Leun Gok","name_zh":"广沁麒麟阁 (江南西店)","category":"Food","description":"Traditional Cantonese spot in Haizhu for white-cut chicken, roast goose with sweet sauce and salted-egg-yolk squash. Works for a small group or late dinner.","getting_there":"~15 min taxi, Jiangnanxi (Haizhu)","booking":"Walk in","cost":"","tags":["Roast meats","Near hotel"],"yes":0,"must":false,"lat":23.106,"lon":113.317,"src":"override"},{"id":58,"name":"East Lake Restaurant, Yongqing Fang","name_zh":"东湖酒家 (永庆坊店)","category":"Food","description":"A traditional Cantonese restaurant right inside Yongqing Fang, good for lunch between Shamian and the old town. About ¥80–120 a head.","getting_there":"~30 min, Yongqing Fang","booking":"Queue or reserve","cost":"","tags":["Roast meats","Cantonese","Old town"],"yes":0,"must":false,"lat":23.1175,"lon":113.2329,"src":"photon"},{"id":59,"name":"Houjie roast goose lai fen","name_zh":"正宗厚街烧鹅濑粉 (雄伟美食, 西华路)","category":"Food","description":"Cantonese roast goose with crisp skin and tender meat, on a bowl of slippery lai fen rice noodles with sweet-sour plum sauce on the side.","getting_there":"~30 min taxi, Xihua Rd (Yuexiu)","booking":"Walk in","cost":"About ¥25–40 a head","tags":["Roast meats","Cheap","Old town","Noodles"],"yes":1,"must":false,"lat":23.1257,"lon":113.245,"src":"override"},{"id":60,"name":"Zhu Zai Ji Shi Fu","name_zh":"朱仔记食府 (江南大道)","category":"Food","description":"Hawker stall turned three-storey restaurant, famous for 20 years for its juicy roast goose. Also salted pork trotters, Zhu Ji steamed chicken and charred char siu.","getting_there":"~15 min taxi, Jiangnan Ave South (Haizhu)","booking":"Walk in; busy","cost":"About ¥100 a head","tags":["Roast meats","Near hotel","Michelin Bib","Cantonese"],"yes":1,"must":false,"lat":23.106,"lon":113.317,"src":"override"},{"id":61,"name":"Wu Ji goose and duck","name_zh":"吴记鹅前鸭后","category":"Food","description":"Chaozhou-style braised goose and duck, with Chenghai goose chosen for its meaty flavour. Pair with wok-fried flat rice noodles made fresh each day.","getting_there":"~10 min taxi, Yile Rd (Haizhu)","booking":"Walk in","cost":"About ¥35 a head","tags":["Roast meats","Near hotel","Michelin Bib","Chaoshan","Cheap"],"yes":1,"must":false,"lat":23.094,"lon":113.31,"src":"override"},{"id":62,"name":"Wen Ji Yixin chicken","name_zh":"文记壹心鸡","category":"Food","description":"Silky white-cut chicken: Qingyuan birds poached slowly in a herb and dried-scallop stock. Also try the rare osmanthus roll glazed in honey.","getting_there":"~30 min taxi, Baohua Rd (Liwan)","booking":"Walk in","cost":"About ¥60–85 a head","tags":["Roast meats","Michelin Bib","Old town","Sightseeing combo"],"yes":0,"must":false,"lat":23.11684,"lon":113.23659,"src":"photon"},{"id":63,"name":"Enning Liu Fu Ji wonton noodles","name_zh":"恩宁刘福记云吞面","category":"Food","description":"Michelin Bib Gourmand noodle shop, founded on Enning Road in the 1940s. Duck-egg noodles and shrimp wontons in a clear broth of dried plaice and shrimp.","getting_there":"~25 min taxi, Dongshankou (Yuexiu)","booking":"Walk in","cost":"¥ (cheapest Michelin tier)","tags":["Noodles and rolls","Mum's pick","Michelin"],"yes":3,"must":false,"lat":23.1235,"lon":113.2365,"src":"override"},{"id":64,"name":"Haichuang Ruifang wonton noodles","name_zh":"海幢瑞芳饮食店","category":"Food","description":"A no-sign local noodle stall near your hotel, barely changed in 25 years. Wonton noodles with beef brisket sauce for ¥16.","getting_there":"~10 min taxi, Shi'er Gong (Haizhu)","booking":"Walk in","cost":"","tags":["Noodles and rolls","Near hotel","Cheap"],"yes":0,"must":false,"lat":23.1,"lon":113.3,"src":"override"},{"id":65,"name":"Yuan Ji Cheung Fun","name_zh":"源记肠粉 (华贵路店)","category":"Food","description":"Old-school rice-roll shop where silk-thin cheung fun is steamed to order in front of you, a recipe going since 1958. Get egg and beef rolls with a bowl of congee.","getting_there":"~25 min taxi, Huagui Rd (Liwan)","booking":"Walk in","cost":"About ¥15–25 a head","tags":["Noodles and rolls","Breakfast","Cheap","Michelin-listed"],"yes":1,"must":false,"lat":23.12522,"lon":113.23655,"src":"photon"},{"id":66,"name":"Gwong Gau cha chaan teng","name_zh":"广九餐室 (白云路店)","category":"Food","description":"Hong Kong-style diner chain. Go for the pork chop bun, ginger-and-scallion noodles and yuenyeung (coffee mixed with milk tea). An easy, kid-friendly lunch.","getting_there":"~25 min taxi, Baiyun Rd (Yuexiu); many branches","booking":"Walk in","cost":"About ¥40–60 a head","tags":["Noodles and rolls","Cha chaan teng","Kids","Cheap"],"yes":1,"must":false,"lat":23.12235,"lon":113.27963,"src":"photon"},{"id":67,"name":"Jian Ji noodles","name_zh":"坚记 (荔湾)","category":"Food","description":"50-year-old noodle shop making its own springy egg noodles and e-fu noodles in a dace and dried-shrimp broth. Toppings: beef brisket, pork hock or zhajiang.","getting_there":"~30 min taxi, Changshou East Rd (Liwan)","booking":"Walk in","cost":"About ¥25 a head","tags":["Noodles and rolls","Michelin Bib","Cheap","Old town"],"yes":1,"must":false,"lat":23.122,"lon":113.244,"src":"override"},{"id":68,"name":"Xiguan Zhuyuan (Lizhiwan)","name_zh":"西关竹园 (荔枝湾)","category":"Food","description":"Noodle shop and factory in Lizhiwan park; you can see its duck-egg noodles drying outside. Try the flying fish roe wontons. Easy to pair with a Lizhiwan walk.","getting_there":"~30 min taxi, Lizhiwan scenic area (Liwan)","booking":"Walk in","cost":"About ¥25 a head","tags":["Noodles and rolls","Michelin Bib","Cheap","Sightseeing combo"],"yes":1,"must":false,"lat":23.1235,"lon":113.2365,"src":"override"},{"id":69,"name":"Chao Ji Claypot Rice","name_zh":"超记煲仔饭 (陈家祠店)","category":"Food","description":"Michelin-selected claypot rice right by the Chen Clan Ancestral Hall, so it pairs with a sightseeing morning. Chinese sausage or pork rib, cooked to order.","getting_there":"~30 min, by Chen Clan Hall","booking":"Walk in, ~20 min wait","cost":"","tags":["Claypot rice","Sightseeing combo"],"yes":0,"must":false,"lat":23.12983,"lon":113.24013,"src":"photon"},{"id":70,"name":"Ze 8 sizzling claypots","name_zh":"啫八 (海珠)","category":"Food","description":"About 30 dishes served sizzling in claypots (ze ze bao) with house sauces. Try the rice-paddy eel. Save room for the ginger milk curd ice cream.","getting_there":"~15 min taxi, Binjiang West Rd (Haizhu)","booking":"Walk in; busy at dinner","cost":"About ¥120 a head","tags":["Claypot rice","Michelin Bib","Dinner"],"yes":0,"must":false,"lat":23.086,"lon":113.31199,"src":"photon"},{"id":71,"name":"Temple Street claypot rice","name_zh":"香港庙街煲仔饭","category":"Food","description":"Tiny, packed Hong Kong dai pai dong-style shop with nearly 30 claypot rices. Get the preserved-meats one for the crispy crust.","getting_there":"~20 min taxi, Dongdi 2nd Rd (Yuexiu)","booking":"Walk in; expect to share tables","cost":"About ¥30 a head","tags":["Claypot rice","Michelin Bib","Cheap"],"yes":1,"must":false,"lat":23.112,"lon":113.262,"src":"override"},{"id":72,"name":"Wu Zhan Ji congee","name_zh":"伍湛记","category":"Food","description":"Old Liwan congee shop for sampan congee (艇仔粥) and 'jidi' pork-offal congee. Cheap and comforting.","getting_there":"~30 min, Longjin Rd (Liwan)","booking":"Walk in","cost":"","tags":["Congee and soup","Comfort","Cheap"],"yes":0,"must":false,"lat":23.122,"lon":113.244,"src":"override"},{"id":73,"name":"Dayang Original Stewed Soups","name_zh":"达扬原味炖品","category":"Food","description":"40-year-old soup house serving Cantonese double-boiled soups in coconut shells. Signature: silkie chicken. Michelin Bib Gourmand.","getting_there":"~25 min, Wenming Rd (Yuexiu)","booking":"Walk in","cost":"","tags":["Congee and soup","Michelin Bib"],"yes":1,"must":false,"lat":23.12522,"lon":113.26875,"src":"nominatim"},{"id":74,"name":"Taishan salty rice balls","name_zh":"台山老表咸汤圆 (西华路)","category":"Food","description":"Tiny spotless shop cooking Taishan home food. The draw is savoury glutinous rice balls in broth with oysters; also oysters with ginger and scallion and smoky eel rice.","getting_there":"~30 min taxi, Xihua Rd (Yuexiu)","booking":"Walk in","cost":"About ¥33 a head","tags":["Congee and soup","Michelin Bib","Cheap","Old town"],"yes":0,"must":false,"lat":23.13879,"lon":113.23697,"src":"photon"},{"id":75,"name":"Hui Cheng Chaoshan (Haizhu)","name_zh":"潮汕菜 · 敦和路","category":"Food","description":"Michelin Bib Gourmand Chaoshan restaurant near your hotel. No printed menu: you pick ingredients on display. Known for soy-marinated pork trotter and threadfin with sour plums.","getting_there":"~10 min taxi, Dunhe Rd (Haizhu)","booking":"Walk in","cost":"","tags":["Regional Chinese","Chaoshan","Near hotel","Michelin Bib"],"yes":2,"must":false,"lat":23.09464,"lon":113.30672,"src":"photon"},{"id":76,"name":"Fei Da Chu chilli pork","name_zh":"费大厨辣椒炒肉","category":"Food","description":"Hunan chain famous for one dish: chilli stir-fried pork, wok-fried at your table. Spicy, rice-friendly and very popular.","getting_there":"Many malls","booking":"Queue","cost":"","tags":["Regional Chinese","Hunan","Spicy","Chain"],"yes":6,"must":false,"lat":23.13,"lon":113.32,"src":"override"},{"id":77,"name":"A Qiang's Sichuan pickled fish","name_zh":"阿强家川菜 (北京路)","category":"Food","description":"A 29-year-old Sichuan restaurant near Beijing Road famous for suan cai yu, fish in tangy pickled-mustard broth. About ¥87 a head; rated 4.6 on Dianping.","getting_there":"~30 min, Beijing Road","booking":"Queue","cost":"","tags":["Regional Chinese","Sichuan","Spicy","Value"],"yes":0,"must":false,"lat":23.12164,"lon":113.26502,"src":"photon"},{"id":78,"name":"Feng Yuan coconut chicken","name_zh":"凤园椰珍","category":"Food","description":"Chicken simmered in fresh coconut water, a light, sweet hotpot that's great for a big table. Feng Yuan 凤园椰珍 is a favourite for taking out-of-town guests.","getting_there":"Several branches","booking":"Queue or reserve","cost":"","tags":["Hotpot and seafood","Group meal","Mild"],"yes":0,"must":false,"lat":23.128,"lon":113.262,"src":"override"},{"id":79,"name":"Seafood dai pai dong near Beijing Road","name_zh":"等我餸上门海鲜大排档","category":"Food","description":"A retro-style seafood street-stall restaurant serving Cantonese comfort food. Order the creamy butter prawns and salt-and-pepper corn.","getting_there":"~30 min, Beijing Road area","booking":"Walk in","cost":"","tags":["Hotpot and seafood","Seafood","Casual","Dinner"],"yes":0,"must":false,"lat":23.1289,"lon":113.262,"src":"override"},{"id":80,"name":"Chi Shu Hong Kong-style Restaurant","name_zh":"翅叔港式酒家 (文明路旗舰店)","category":"Food","description":"Hong Kong-style restaurant known for rich seafood soups simmered in stone pots, oyster claypots and crispy whole fried fish. Signature is a fin soup, but plenty of seafood dishes skip it.","getting_there":"~25 min taxi, Wenming Rd (Yuexiu)","booking":"Walk in; busy at dinner","cost":"About ¥100–150 a head","tags":["Hotpot and seafood","Seafood","Dinner"],"yes":0,"must":false,"lat":23.128,"lon":113.262,"src":"override"},{"id":81,"name":"Kwonglong Egg Tart King","name_zh":"广隆蛋挞王 (江南西店)","category":"Food","description":"Fresh Portuguese-style egg tarts in Haizhu for ¥2 each. Eat them warm on the spot; Jiangnanxi Rd has several dessert shops to crawl.","getting_there":"~15 min taxi, Jiangnanxi (Haizhu)","booking":"Walk in","cost":"","tags":["Desserts and drinks","Near hotel","Cheap"],"yes":2,"must":false,"lat":23.106,"lon":113.317,"src":"override"},{"id":82,"name":"Mr Q hand-pounded lemon tea","name_zh":"丘大叔柠檬茶","category":"Food","description":"Guangzhou's cult drink: lemon pounded into strong iced tea. Mr Q 丘大叔 is the local name to look for.","getting_there":"Many shops","booking":"Walk in","cost":"","tags":["Desserts and drinks","Snack"],"yes":0,"must":false,"lat":23.128,"lon":113.262,"src":"override"},{"id":83,"name":"Xiang Jie coconut fried ice","name_zh":"香姐招牌椰子炒冰 (昌岗店)","category":"Food","description":"Coconut ice scraped and stir-fried on a cold plate, then piled with fresh mango or durian. Plain shop, huge portions; the poster says the coconut flavour blew them away.","getting_there":"~15 min taxi, Xiaogang (Haizhu)","booking":"Walk in","cost":"About ¥15–25 a cup","tags":["Desserts and drinks","Near hotel","Snack","Cheap"],"yes":1,"must":false,"lat":23.094,"lon":113.31,"src":"override"},{"id":84,"name":"Luoxi Food Street","name_zh":"洛溪美食街","category":"Food","description":"A food street in Luoxi New Town, just across the river from Haizhu, with 50+ restaurants and snack stalls. A local supper spot, handy as a short hop from the hotel. Less detail online than the others.","getting_there":"~20 min, just south of Haizhu (Line 2)","booking":"Walk in","cost":"","tags":["Night market","Supper"],"yes":1,"must":false,"lat":23.03255,"lon":113.30766,"src":"photon"},{"id":85,"name":"Beijing Road Pedestrian Street","name_zh":"北京路步行街","category":"Shopping","description":"The city's busiest shopping street for 2,000 years; you can see Song-to-Ming road layers under glass. Brands, snacks and bright lights at night.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["Night","Snacks","Brands"],"yes":4,"must":false,"lat":23.13791,"lon":113.2562,"src":"photon"},{"id":86,"name":"Shangxiajiu Street","name_zh":"上下九步行街","category":"Shopping","description":"Arcaded Xiguan shophouses full of bargain clothes, snack stalls and old-name bakeries. Combine with Chen Clan Hall and Yongqing Fang.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["Bargains","Snacks","Old town"],"yes":0,"must":false,"lat":23.11977,"lon":113.24157,"src":"photon"},{"id":87,"name":"Tianhe malls (Taikoo Hui, Teemall)","name_zh":"太古汇 · 天河城","category":"Shopping","description":"Glossy malls clustered around Tianhe Sports Centre for international brands, cafés, bookshops and dining. A good rainy-day fallback.","getting_there":"~20 min metro","booking":"Free","cost":"","tags":["Brands","Rainy day"],"yes":4,"must":false,"lat":23.13692,"lon":113.32712,"src":"photon"},{"id":88,"name":"Dongshankou","name_zh":"东山口","category":"Shopping","description":"A leafy old district of 1920s red-brick villas, now full of indie boutiques, cafés and stylish locals. Quieter and more relaxed than the big malls.","getting_there":"~25 min metro","booking":"Free","cost":"","tags":["Cafés","Boutiques","Stroll"],"yes":0,"must":false,"lat":23.12709,"lon":113.29109,"src":"photon"},{"id":89,"name":"Qingping and Yide Road markets","name_zh":"清平市场 · 一德路","category":"Shopping","description":"Wholesale streets of dried seafood, Chinese herbs, mushrooms and snacks. The place to buy gifts and New Year goodies to take home.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["Gifts","Local life"],"yes":0,"must":false,"lat":23.11549,"lon":113.25211,"src":"photon"},{"id":90,"name":"Fangcun Tea Market","name_zh":"芳村茶叶市场","category":"Shopping","description":"One of China's biggest tea markets: hundreds of shops where you can taste pu'er, oolong and more before buying.","getting_there":"~25 min metro","booking":"Free","cost":"","tags":["Tea","Gifts"],"yes":1,"must":false,"lat":23.1065,"lon":113.21786,"src":"nominatim"},{"id":91,"name":"Grandview Mall","name_zh":"正佳广场","category":"Shopping","description":"A giant Tianhe mall with an indoor rainforest hall, aquarium, ice rink and snow world. A good rainy-day option with kids.","getting_there":"~20 min metro","booking":"Extra tickets for attractions","cost":"","tags":["Kids","Rainy day"],"yes":0,"must":false,"lat":23.13464,"lon":113.3216,"src":"photon"},{"id":92,"name":"Wholesale fashion markets","name_zh":"十三行 · 白马服装市场","category":"Shopping","description":"Floors of cheap clothing at Shisanhang, Baima and APM near the railway station. Many sell single pieces; go in the morning.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["Bargains","Fashion"],"yes":5,"must":false,"lat":23.142,"lon":113.256,"src":"override"},{"id":93,"name":"Harmay beauty store","name_zh":"HARMAY话梅","category":"Shopping","description":"'The Sephora of China': a warehouse-style beauty store full of mini-sized and sample products from big brands. Fun to browse and good for gifts.","getting_there":"~25 min, Wanlinghui mall","booking":"Free","cost":"","tags":["Beauty","Gifts"],"yes":0,"must":false,"lat":23.129,"lon":113.262,"src":"override"},{"id":94,"name":"Hualin jade street","name_zh":"华林玉器街","category":"Shopping","description":"Rows of jade and antique stalls by the old Hualin Temple, near Shangxiajiu. Fun to browse; bargain hard and buy only what you love.","getting_there":"~30 min metro","booking":"Free","cost":"","tags":["Browse","Bargain"],"yes":0,"must":false,"lat":23.11786,"lon":113.23963,"src":"photon"},{"id":95,"name":"Wanguo Outlets (sportswear deals)","name_zh":"万国奥特莱斯","category":"Shopping","description":"A big discount outlet mall in Haizhu, close to your hotel. Nike and Adidas on B1 have the deepest cuts (Nike: extra 40% off 2 items; Adidas: 4 items 50% off), plus PUMA, FILA and Under Armour. 133 Jiangnan Dadao Zhong; Line 2 Jiangnanxi, Exit E. Daily 10am–10pm.","getting_there":"~15 min taxi or Line 2 to Jiangnanxi (Haizhu)","booking":"Walk in","cost":"","tags":["Outlet","Sportswear","Near hotel"],"yes":7,"must":false,"lat":23.106,"lon":113.317,"src":"override"},{"id":96,"name":"Pazhou MixC Mall (Baietan area)","name_zh":"广州万象城 / 白鹅潭 (琶洲万象城)","category":"Shopping","description":"Guangzhou has no single 'Baietan MixC', so the best match is Pazhou MixC in Haizhu District, a large mall with international brands, family dining and kids' play areas. Baietan (White Swan Pond) is on the western Pearl River, so pair this with a riverside stroll or check the opening hours of the specific mall before you go.","getting_there":"~20 min metro/taxi","booking":"Walk in","cost":"","tags":["mall","family-friendly","dining"],"yes":0,"must":false,"lat":23.098,"lon":113.35,"src":"override"},{"id":97,"name":"Conghua hot springs","name_zh":"从化温泉","category":"Spas","description":"Soda hot springs in the hills north of the city. Resorts like Bishuiwan 碧水湾 (30+ outdoor pools) or Dusit Devarana make a perfect winter day, or a one-night escape.","getting_there":"~1 hr drive, 1.5 hr metro","booking":"Book ahead (holiday rates)","cost":"","tags":["Winter","Day or overnight"],"yes":0,"must":false,"lat":23.56,"lon":113.58,"src":"override"},{"id":98,"name":"YOMA Space 24-hour spa","name_zh":"YOMA Space 悠玛","category":"Spas","description":"A luxe 24-hour bathhouse in Haizhu: thermal pools, saunas, massage, cinema and gaming rooms, and an unlimited seafood buffet. Families stay for hours.","getting_there":"~15 min taxi, Pazhou (Haizhu)","booking":"Book ahead","cost":"","tags":["24 hours","Near hotel","Buffet"],"yes":3,"must":false,"lat":23.098,"lon":113.35,"src":"override"},{"id":99,"name":"No.9 Spa Club","name_zh":"九号行馆","category":"Spas","description":"A popular, better-value 24-hour bathhouse by Guangzhou East station with hot and cold pools, saunas, a movie lounge, sleeping area and buffet plus late-night supper.","getting_there":"~25 min metro, Tianhe","booking":"Arrive by 4pm on weekends","cost":"","tags":["24 hours","Buffet","Value"],"yes":0,"must":false,"lat":23.145,"lon":113.319,"src":"override"},{"id":100,"name":"Yun Yue Xi Yu foot spa","name_zh":"云玥汐语 (天河北店)","category":"Spas","description":"An upmarket foot massage and wellness spa in Tianhe North, with a calm, plush setting. Fruit and a light meal are included with treatments.","getting_there":"~30 min, Tianhe North","booking":"Walk in or book ahead","cost":"","tags":["Foot massage","Tianhe"],"yes":5,"must":false,"lat":23.14404,"lon":113.32169,"src":"photon"},{"id":101,"name":"Osotto Nanmei spa, Haizhu","name_zh":"南美奥索托","category":"Spas","description":"A 24-hour spa hotel on the Haizhu riverfront with sauna, steam rooms, reflexology and full-body massage. Close to your hotel for a late-night foot rub.","getting_there":"~15 min taxi, Haizhu riverfront","booking":"Walk in","cost":"","tags":["24 hours","Near hotel","Foot massage"],"yes":1,"must":false,"lat":23.094,"lon":113.31,"src":"override"},{"id":102,"name":"Foshan Ancestral Temple","name_zh":"佛山祖庙","category":"Day trips","description":"Your must-do. A Song-dynasty temple complex with ornate ceramic roof ridges, plus free kung fu and lion dance shows in the courtyard (check show times). Includes halls for Wong Fei-hung and Ip Man.","getting_there":"~1 hr on the Guangfo metro","booking":"Walk in (~¥20)","cost":"","tags":["Must-do","Kung fu","Lion dance"],"yes":2,"must":true,"lat":23.03163,"lon":113.10809,"src":"photon"},{"id":103,"name":"Lingnan Tiandi","name_zh":"岭南天地","category":"Day trips","description":"Restored Foshan grey-brick lanes beside the Ancestral Temple, now full of cafés, desserts, shops and evening lights. Good for lunch and dessert.","getting_there":"Next to Zumiao, Foshan","booking":"Free","cost":"","tags":["Must-do","Food","Stroll"],"yes":0,"must":true,"lat":23.0335,"lon":113.1111,"src":"override"},{"id":104,"name":"Nanfeng Ancient Kiln, Shiwan","name_zh":"南风古灶","category":"Day trips","description":"A 500-year-old dragon kiln still firing pottery, in Shiwan's ceramics town. Try a pottery class, great for kids.","getting_there":"Foshan, ~20 min from Zumiao","booking":"Walk in","cost":"","tags":["Hands-on","Ceramics"],"yes":0,"must":false,"lat":23.00696,"lon":113.07139,"src":"override"},{"id":105,"name":"Shunde food trip and Qinghui Garden","name_zh":"顺德 · 清晖园","category":"Day trips","description":"Shunde, a UNESCO City of Gastronomy, is the home of double-skin milk and fish dishes. Qinghui Garden is a beautiful classical garden in the centre.","getting_there":"~1 hr by train or car","booking":"Walk in","cost":"","tags":["Foodie","Garden"],"yes":0,"must":false,"lat":22.83839,"lon":113.24983,"src":"photon"},{"id":106,"name":"Liang's Garden, Foshan","name_zh":"梁园","category":"Day trips","description":"Another of the four great Lingnan gardens, with rock gardens and calligraphy halls. Easy to add on to the Foshan day.","getting_there":"Foshan, ~10 min from Zumiao","booking":"Walk in","cost":"","tags":["Garden","Add-on"],"yes":0,"must":false,"lat":23.017,"lon":113.12,"src":"override"},{"id":107,"name":"Kaiping Diaolou","name_zh":"开平碉楼","category":"Day trips","description":"UNESCO-listed fortified towers mixing Chinese and Western styles, among rice fields. A long day; best with a private car for two families.","getting_there":"~2 hr by car","booking":"Tour or car hire","cost":"","tags":["UNESCO","Long day"],"yes":0,"must":false,"lat":22.376,"lon":112.73,"src":"override"},{"id":108,"name":"Gulong Gorge glass skywalk, Qingyuan","name_zh":"清远古龙峡","category":"Day trips","description":"A mountain gorge with a glass Cloud Sky Walk over the valley, plus nearby caves. A long but dramatic day for thrill-seekers.","getting_there":"~1.5–2 hr by car","booking":"Tour or car hire","cost":"","tags":["Views","Long day"],"yes":5,"must":false,"lat":23.774679,"lon":112.956044,"src":"override"},{"id":109,"name":"Yingde caves and peak forest","name_zh":"英德洞天仙境 · 英西峰林","category":"Day trips","description":"A karst cave with an underground river you cross by LED-lit boat, set in the Yingxi peak forest of limestone hills. Long day; pairs with Gulong Gorge only if you stay overnight.","getting_there":"~2 hr by car","booking":"Car hire or train + taxi","cost":"","tags":["Caves","Scenery","Long day"],"yes":7,"must":false,"lat":24.155647,"lon":112.894823,"src":"override"},{"id":110,"name":"Nansha Tin Hau Temple","name_zh":"南沙天后宫","category":"Day trips","description":"A grand seaside temple to the sea goddess on a hill in Nansha, with an easy hike to a pagoda and views over the Pearl River estuary.","getting_there":"~1.5 hr","booking":"Walk in","cost":"","tags":["Temple","Views"],"yes":0,"must":false,"lat":22.816,"lon":113.623,"src":"override"},{"id":111,"name":"Shawan Ancient Town","name_zh":"沙湾古镇","category":"Day trips","description":"An 800-year-old Lingnan town of oyster-shell walls, temples and lanes, famous for its double-skin milk. Pairs with Baomo Garden for a half day.","getting_there":"~1 hr (Panyu)","booking":"Walk in","cost":"","tags":["Old town","Dessert","Half day"],"yes":0,"must":false,"lat":22.933,"lon":113.336,"src":"override"}]</script>
-  <script>(() => {
-'use strict';
-const ICONS = {"pin":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z\"/>\u003ccircle cx=\"12\" cy=\"10\" r=\"2.5\"/>\u003c/svg>","compass":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"12\" cy=\"12\" r=\"9\"/>\u003cpath d=\"m15.5 8.5-2 5-5 2 2-5 5-2Z\"/>\u003c/svg>","map":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15\"/>\u003c/svg>","route":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"6\" cy=\"17\" r=\"2.5\"/>\u003ccircle cx=\"18\" cy=\"7\" r=\"2.5\"/>\u003cpath d=\"M18 9.5V13a4 4 0 0 1-4 4H8.5M10 7h3m-1.5-1.5v3\"/>\u003c/svg>","settings":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M4 7h16M4 17h16\"/>\u003ccircle cx=\"9\" cy=\"7\" r=\"2.6\" fill=\"var(--white,#fff)\"/>\u003ccircle cx=\"15\" cy=\"17\" r=\"2.6\" fill=\"var(--white,#fff)\"/>\u003c/svg>","search":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/>\u003cpath d=\"m16 16 4 4\"/>\u003c/svg>","bookmark":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M6 4h12v17l-6-4-6 4V4Z\"/>\u003c/svg>","swap":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M5 7h14m-4-4 4 4-4 4M19 17H5m4-4-4 4 4 4\"/>\u003c/svg>","share":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"6\" cy=\"12\" r=\"2.5\"/>\u003ccircle cx=\"18\" cy=\"5\" r=\"2.5\"/>\u003ccircle cx=\"18\" cy=\"19\" r=\"2.5\"/>\u003cpath d=\"m8.3 10.7 7.4-4.4m-7.4 7 7.4 4.4\"/>\u003c/svg>","close":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"m6 6 12 12M18 6 6 18\"/>\u003c/svg>","chevron":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"m9 5 7 7-7 7\"/>\u003c/svg>","external":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M14 4h6v6m0-6-9 9M11 4H4v16h16v-7\"/>\u003c/svg>","copy":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"8\" y=\"8\" width=\"12\" height=\"13\" rx=\"2\"/>\u003cpath d=\"M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2\"/>\u003c/svg>","download":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4\"/>\u003c/svg>","language":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M3 6h11M8.5 3v3m-3 2c.5 4 4 7 8 9m-2-10c0 4-3.5 8-8 10m10 4 4-11 4 11m-6.5-3h5\"/>\u003c/svg>","landmark":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"m3 9 9-5 9 5H3Zm2 11h14M7 10v7m5-7v7m5-7v7\"/>\u003c/svg>","tree":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M12 3 6 10h3l-4 6h14l-4-6h3l-6-7Zm0 13v5\"/>\u003c/svg>","spark":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z\"/>\u003c/svg>","food":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M3 13h18a8 8 0 0 1-8 7h-2a8 8 0 0 1-8-7Zm6-2L20 4m-7 7 8-3\"/>\u003c/svg>","bag":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2\"/>\u003c/svg>","calendar":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/>\u003cpath d=\"M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2\"/>\u003c/svg>","spa":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M3 15c2 0 2 2 4.5 2s2.5-2 4.5-2 2 2 4.5 2 2.5-2 4.5-2M3 20c2 0 2 2 4.5 2s2.5-2 4.5-2 2 2 4.5 2 2.5-2 4.5-2M7 11c-2-2 2-3 0-5m5 5c-3-3 3-5 0-8m5 8c-2-2 2-3 0-5\"/>\u003c/svg>","train":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"5\" y=\"3\" width=\"14\" height=\"15\" rx=\"3\"/>\u003cpath d=\"M5 11h14M12 3v8m-4 7-2 3m10-3 2 3M8 15h.01M16 15h.01\"/>\u003c/svg>","moon":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M20.8 15.2A8.8 8.8 0 0 1 9 3.5a9 9 0 1 0 11.8 11.7Z\"/>\u003cpath d=\"M16 3v4m-2-2h4\"/>\u003c/svg>","car":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"3\" y=\"10\" width=\"18\" height=\"7\" rx=\"2\"/>\u003cpath d=\"m5 10 2-5h10l2 5M6 17v3m12-3v3M6 13.5h.01M18 13.5h.01\"/>\u003c/svg>","walk":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"14\" cy=\"4\" r=\"2\"/>\u003cpath d=\"m7 21 3-5 1-6-4 3m4-3 3 3h4m-7 0 4 4 1 4\"/>\u003c/svg>","bike":"\u003csvg class=\"icon\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"5.5\" cy=\"16\" r=\"3.5\"/>\u003ccircle cx=\"18.5\" cy=\"16\" r=\"3.5\"/>\u003cpath d=\"m5.5 16 4-7 3 7h6l-4-11h3M7.5 9h4\"/>\u003c/svg>"};
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const icon = name => ICONS[name] || '';
-const ext = ' target="_blank" rel="noopener noreferrer"';
-const store = {
-  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
-};
-const CAT = {
-  food: {label:'Food', icon:'food', color:'#9e303f', tint:'#fde8e8'},
-  scenery: {label:'Scenery', icon:'tree', color:'#245f40', tint:'#e3f4e8'},
-  sights: {label:'Sights & culture', icon:'landmark', color:'#28528a', tint:'#e4edfa'},
-  activity: {label:'Activities & shows', icon:'spark', color:'#815015', tint:'#fbedd6'},
-  shopping: {label:'Shopping', icon:'bag', color:'#654389', tint:'#f0e7f8'},
-  spa: {label:'Spa', icon:'spa', color:'#11646b', tint:'#dff4f1'},
-  transfer: {label:'Transfer', icon:'car', color:'#485767', tint:'#e9edf2'}
-};
-const PLACE_TYPES = {'Sights':'sights','Parks and mountains':'scenery','Activities and shows':'activity','Food':'food','Shopping':'shopping','Spas':'spa'};
-// A trip outside Guangzhou is a geographic grouping, not a type of place.
-const TYPE_OVERRIDES = {2:'scenery',4:'scenery',5:'activity',6:'scenery',14:'sights',27:'sights',30:'sights',88:'sights',102:'sights',103:'sights',104:'sights',105:'scenery',106:'scenery',107:'sights',108:'scenery',109:'scenery',110:'sights',111:'sights'};
-const MODES = {
-  driving:{label:'Car or taxi',icon:'car',profile:'https://router.project-osrm.org/route/v1/driving/'},
-  transit:{label:'Public transport',icon:'train'},
-  walking:{label:'Walking',icon:'walk',profile:'https://routing.openstreetmap.de/routed-foot/route/v1/foot/'},
-  bicycling:{label:'Cycling',icon:'bike',profile:'https://routing.openstreetmap.de/routed-bike/route/v1/bike/'}
-};
-const OUTINGS = {
-  river:{title:'Pearl River after dark',meta:'Evening · 3 stops',description:'Start at Huacheng Square, then cross the river for Canton Tower and a night cruise.',icon:'moon',color:'#f5ddb1',stops:[6,0,5],tip:'Choose your cruise departure pier before routing to the boat. Check the last metro if you’re staying out late.'},
-  oldtown:{title:'Dim sum & old Guangzhou',meta:'Morning or afternoon · 4 stops',description:'A classic dim sum stop, heritage streets, double-skin milk and a stroll on Shamian Island.',icon:'food',color:'#f2d9d7',stops:[32,86,40,2],tip:'Use the Liwan flagship of Tao Tao Ju for this outing. The stops are close enough to consider walking if everyone’s comfortable.'},
-  foshan:{title:'A day in Foshan',meta:'Day trip · 3 stops',description:'See the Ancestral Temple, pause for lunch in Lingnan Tiandi, then visit the ancient kiln.',icon:'landmark',color:'#ddebd9',stops:[102,103,104],tip:'Check the lion dance schedule before setting off. The Guangfo metro is an option from Guangzhou; compare directions from your actual starting point.'},
-  family:{title:'A family day at Chimelong',meta:'Day trip · 2 stops',description:'Spend the day at the safari park and finish with the circus if everyone still has the energy.',icon:'spark',color:'#dce8f2',stops:[21,22],tip:'Check tickets and the showtime before you book. Build in a break between the park and the circus.'}
-};
-const PLACES = JSON.parse($('#trip-data').textContent);
-const byId = new Map(PLACES.map(p => [p.id,p]));
-const getPlace = value => /^\d+$/.test(String(value ?? '')) ? byId.get(Number(value)) : undefined;
-const GROUP_PINS = {5:'广州塔码头',6:'花城广场',8:'广东省博物馆',14:'永庆坊',23:'广州塔',24:'粤剧艺术博物馆',29:'广州塔有轨电车站',31:'广州塔',32:'陶陶居 第十甫路',87:'广州太古汇',89:'清平市场',92:'十三行服装批发市场',96:'琶洲万象城',97:'从化碧水湾温泉度假村',105:'清晖园',109:'洞天仙境'};
-const ROUTE_TIPS = {5:'Confirm your departure pier on the ticket.',8:'The map represents the museum rather than the opera house.',14:'Directions use Yongqing Fang as a meeting point.',15:'Choose a mountain entrance before leaving.',24:'This pin represents the opera museum. A booked show may be at a different venue.',29:'This pin represents the Canton Tower end of the line.',87:'Directions use Taikoo Hui as the meeting point.',89:'Directions use Qingping Market. Yide Road is a separate stop.',92:'Directions use Shisanhang. Baima is a separate stop.',96:'The list suggests the Pazhou branch; confirm the location before going.',97:'This search is for a suggested resort, not the entire hot spring area.',108:'Use the main scenic area entrance, not the rafting exit.',109:'The pin marks the cave area. Confirm the visitor entrance in Jiulong (九龙镇).'};
-const state = {
-  page:'itinerary', category:'', query:'', limit:12, savedOnly:false, saved:new Set(),
-  mapCategory:'', mapLimit:12, mapFocus:null, mapOuting:null, mapDay:null, mapLeg:null, tourIndex:0,
-  from:null, to:null, results:null, routing:false, routeVersion:0,
-  activeHash:null, picker:null
-};
-const remembered = store.get('trip.saved',[]);
-if (Array.isArray(remembered)) state.saved = new Set(remembered.filter(id => byId.has(id)));
-document.documentElement.classList.toggle('large',store.get('trip.large',false) === true);
-const prefersLess = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dialog = $('#dialog');
-const dialogBody = $('#dialog-body');
-let refreshSavedAfterClose = false;
-dialog.addEventListener('close',()=>{
-  if (!refreshSavedAfterClose || dialog.open) return;
-  refreshSavedAfterClose=false;
-  const previous=$$('#place-grid .place-card').indexOf(document.activeElement);
-  renderPlaces();
-  if (state.page==='explore' && previous>=0) {
-    const cards=$$('#place-grid .place-card');
-    (cards[Math.min(previous,cards.length-1)] || $('[data-action="saved"]')).focus();
-  }
-});
-const mobileNav = $('.mobile-nav');
-const measureNav = () => {
-  const height=mobileNav.offsetHeight;
-  if (height) document.documentElement.style.setProperty('--nav-height',`${height}px`);
-};
-measureNav();
-new ResizeObserver(measureNav).observe(mobileNav);
-document.addEventListener('focusin',event=>{
-  const control=event.target;
-  if (!(control instanceof HTMLElement) || dialog.open || mobileNav.contains(control) || !mobileNav.offsetHeight) return;
-  requestAnimationFrame(()=>{
-    if (document.activeElement!==control) return;
-    const rect=control.getBoundingClientRect();
-    if (rect.top<innerHeight && rect.bottom>mobileNav.getBoundingClientRect().top) {
-      control.scrollIntoView({block:'nearest'});
-    }
-  });
-});
-const placeType = p => p ? (TYPE_OVERRIDES[p.id] || PLACE_TYPES[p.category] || 'sights') : 'transfer';
-const catLabel = p => CAT[placeType(p)].label;
-const categoryStyle = type => `--type-color:${CAT[type].color};--type-tint:${CAT[type].tint}`;
-const categoryBadge = type => `<span class="category-badge" data-type="${type}" style="${categoryStyle(type)}">${icon(CAT[type].icon)}<span>${esc(CAT[type].label)}</span></span>`;
-const filterByType = (p, filter) => !filter || (filter==='day-trip' ? p.category==='Day trips' : placeType(p)===filter);
-const coordinates = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon);
-const safeOuting = id => Object.hasOwn(OUTINGS,id ?? '') ? OUTINGS[id] : null;
-const safeMode = id => Object.hasOwn(MODES,id ?? '') ? MODES[id] : null;
-const button = (label, action, attrs='', style='secondary', symbol='') => `<button type="button" class="button ${style}" data-action="${action}" ${attrs}>${icon(symbol)}<span>${esc(label)}</span></button>`;
-const link = (label, hash, style='secondary', symbol='', attrs='') => `<a class="button ${style}" href="#${hash}" ${attrs}>${icon(symbol)}<span>${esc(label)}</span></a>`;
-const externalLink = (label, url, style='secondary') => `<a class="button ${style}" href="${esc(url)}"${ext}>${esc(label)} ${icon('external')}</a>`;
-const routeHash = (from,to) => `directions/${from ?? '-'}/${to ?? '-'}`;
-function announce(message, show=false) {
-  $('#announcer').textContent = message;
-  if (!show) return;
-  const toast = $('#toast'); toast.textContent = message; toast.hidden = false;
-  clearTimeout(announce.timer);
-  announce.timer = setTimeout(() => { toast.hidden = true; }, 3200);
-}
-function openDialog(page,title,html,focusTitle=true) {
-  dialog.dataset.page = page;
-  $('#dialog-title').textContent = title;
-  dialogBody.innerHTML = html;
-  if (!dialog.open) dialog.showModal();
-  dialogBody.scrollTop = 0;
-  dialog.scrollTop = 0;
-  if (focusTitle) $('#dialog-title').focus();
-}
-function formName(p) {
-  return `<span class="place-name">${categoryBadge(placeType(p))}<strong>${esc(p.name)}</strong>${p.name_zh && p.name_zh !== p.name ? `<small lang="zh-Hans">${esc(p.name_zh)}</small>`:''}</span>`;
-}
-function pickerRow(p,action) {
-  return `<button type="button" class="button place-row" data-action="${action}" data-id="${p.id}">${formName(p)}${icon('chevron')}</button>`;
-}
-function openPlace(p) {
-  if (!p) return;
-  const hint = ROUTE_TIPS[p.id] || (p.src === 'override' ? 'This pin is approximate. Check the branch or entrance before leaving.' : 'Confirm the branch or entrance if there are several.');
-  const facts = [['Booking',p.booking],['Listed price',p.cost],['Travel note from the trip list',p.getting_there]].filter(([,v]) => v);
-  openDialog('place',p.name,`
-    <div class="place-meta">${categoryBadge(placeType(p))}${p.category==='Day trips'?'<span class="fine-print">Day trip</span>':''}${p.must?'<span class="fine-print">Must-do</span>':''}${p.yes?`<span class="fine-print">${p.yes} yes votes</span>`:''}</div>
-    ${p.name_zh ? `<p class="place-chinese" lang="zh-Hans">${esc(p.name_zh)}</p>`:''}
-    <p>${esc(p.description)}</p>
-    <div class="actions">${link('Directions to here',routeHash(state.from === p.id ? null : state.from,p.id),'primary','route')}${link('Show on map',`map/${p.id}`,'secondary','map')}</div>
-    <div class="actions">${link('Start from here',routeHash(p.id,state.to === p.id ? null : state.to),'secondary','pin')}${externalLink('Find in Amap (高德)',localPlace(p))}</div>
-    <dl class="place-facts">${facts.map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <p class="fine-print">${esc(hint)}</p>
-    <div class="actions">${button('Show in Chinese','chinese',`data-id="${p.id}"`,'secondary','language')}
-    ${button(state.saved.has(p.id)?'Saved':'Save place','save',`data-id="${p.id}" aria-pressed="${state.saved.has(p.id)}"`,'secondary','bookmark')}${button('Share place','share-place',`data-id="${p.id}"`,'quiet','share')}</div>`);
-}
-function openChinese(p) {
-  openDialog('chinese','Show this name',`<p>Show the Chinese place name to your driver or copy it into a map app.</p>
-    <p class="place-chinese panel" lang="zh-Hans" style="font-size:clamp(1.7rem,7vw,2.55rem)">${esc(placeLabel(p))}</p>
-    <div class="actions">${button('Copy name','copy-name',`data-id="${p.id}"`,'primary','copy')}${button('Back to place','details',`data-id="${p.id}"`,'secondary','chevron')}</div>`);
-}
-function categories(current) {
-  const types=Object.entries(CAT).filter(([key])=>key!=='transfer').map(([key,type])=>[key,type.label]);
-  return [['','All categories'],...types,['day-trip','Day trips (all types)']].map(([key,label]) => `<option value="${esc(key)}"${key===current?' selected':''}>${esc(label)}</option>`).join('');
-}
-function queryText(p) { return [p.name,p.name_zh,catLabel(p),p.category,p.description,...(p.tags || [])].join(' ').toLowerCase(); }
-function matches(p,q) { const haystack = queryText(p); return q.toLowerCase().trim().split(/\s+/).every(word => haystack.includes(word)); }
-function ranked(items) { return [...items].sort((a,b) => Number(Boolean(b.must))-Number(Boolean(a.must)) || b.yes-a.yes || a.id-b.id); }
-function placeCard(p, cls='place-card', index=null, current=false) {
-  const marker = index === null ? '' : `<span class="index" aria-hidden="true" style="${categoryStyle(placeType(p))}">${esc(index)}</span>`;
-  return `<a href="#place/${p.id}" data-action="details" data-id="${p.id}" class="${cls}" ${current?'aria-current="step"':''}>${marker}${formName(p)}${icon('chevron')}</a>`;
-}
-function renderPlaces() {
-  const list = ranked(PLACES.filter(p => filterByType(p,state.category) && (!state.savedOnly || state.saved.has(p.id)) && matches(p,state.query)));
-  $('#place-count').textContent = `${list.length} ${list.length===1?'place':'places'}${state.savedOnly?' saved':''}`;
-  $('#place-grid').innerHTML = list.length ? list.slice(0,state.limit).map(p=>placeCard(p)).join('') : `<p class="empty">${state.savedOnly && !state.saved.size ? 'No saved places yet. Open a place and tap Save place to keep it on this device.' : 'No places match. Try another name or category.'}</p>`;
-  $('[data-action="saved"]').setAttribute('aria-pressed',state.savedOnly);
-  $('[data-action="more"]').hidden = state.limit >= list.length;
-}
-function renderOutings() {
-  $('#outing-grid').innerHTML = Object.entries(OUTINGS).map(([id,o]) => `<article class="outing-card" style="--swatch:${o.color}"><span class="outing-token" aria-hidden="true">${icon(o.icon)}</span><p class="meta">${esc(o.meta)}</p><h3>${esc(o.title)}</h3><p>${esc(o.description)}</p>${link('See the stops',`outing/${id}`,'quiet','chevron',`aria-label="See the stops: ${esc(o.title)}"`)}</article>`).join('');
-}
-function openOuting(id) {
-  const outing = safeOuting(id); if (!outing) return;
-  const stops = outing.stops.map(getPlace).filter(Boolean);
-  openDialog('outing',outing.title,`<p class="eyebrow">${esc(outing.meta)}</p><p>${esc(outing.description)}</p>
-    <div class="actions">${link('Follow on map',`map/outing/${id}`,'primary','map')}${button('Share outing','share-outing',`data-outing="${id}"`,'secondary','share')}${button('Download for offline','download-outing',`data-outing="${id}"`,'secondary','download')}</div>
-    <ol class="timeline">${stops.map((p,i)=>`<li>${placeCard(p,'place-row',i+1)}${stops[i+1]?link('Directions to next stop',routeHash(p.id,stops[i+1].id),'quiet','route'):''}</li>`).join('')}</ol>
-    <p class="fine-print">${esc(outing.tip)}</p>`);
-}
-function downloadOuting(id) {
-  const outing=safeOuting(id); if(!outing) return;
-  const stops=outing.stops.map(getPlace).filter(Boolean);
-  const notes=[outing.title,outing.meta,'',outing.description,outing.tip,'',...stops.flatMap((p,i)=>[
-    `${i+1}. ${p.name}`,GROUP_PINS[p.id]||p.name_zh||'',p.description,
-    p.booking?`Booking: ${p.booking}`:'',p.cost?`Listed price: ${p.cost}`:'',
-    ROUTE_TIPS[p.id]||'Confirm the address, branch or entrance before leaving.',
-    `Amap (requires a connection): ${localPlace(p)}`,''
-  ]),'Outing notes only; this file does not include offline maps or navigation.'];
-  const url=URL.createObjectURL(new Blob([notes.join('\n')],{type:'text/plain;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download=`guangzhou-foshan-${id}.txt`;
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  announce('Outing notes ready to save.');
-}
-function openPicker(end) {
-  if (end !== 'from' && end !== 'to') return;
-  state.picker = end;
-  openDialog('picker',end==='from'?'Choose a starting point':'Choose a destination',`
-    <label for="picker-search">Search the trip list</label>
-    <div class="search-box">${icon('search')}<input id="picker-search" type="search" placeholder="Search English or Chinese" autocomplete="off"/></div>
-    <p id="picker-count" class="fine-print" role="status"></p><div id="picker-results"></div>`);
-  renderPicker('');
-}
-function renderPicker(query) {
-  const other = state[state.picker==='from'?'to':'from'];
-  const list = ranked(PLACES.filter(p=>p.id!==other && matches(p,query)));
-  $('#picker-count').textContent = query.trim() ? `${Math.min(20,list.length)} of ${list.length} matches` : 'Popular places · or search for any place';
-  $('#picker-results').innerHTML = list.length ? list.slice(0,query.trim()?20:8).map(p=>pickerRow(p,'choose')).join('') : '<p class="empty">No matches. Try a shorter name.</p>';
-}
-function updateForm() {
-  const from = getPlace(state.from), to = getPlace(state.to);
-  for (const [end,p] of Object.entries({from,to})) {
-    const target = $(`#${end}-button`);
-    target.innerHTML = (p ? formName(p) : `<span>${end==='from'?'Choose starting point':'Choose destination'}</span>`) + icon('chevron');
-    target.setAttribute('aria-label',p?`${p.name} · ${catLabel(p)} · change ${end==='from'?'starting point':'destination'}`:`Choose ${end==='from'?'starting point':'destination'}`);
-  }
-  $('#swap-button').disabled = !from && !to;
-  $('#compare-button').disabled = !from || !to || from.id===to.id || state.routing;
-  $('#route-hint').textContent = !from || !to ? 'Choose two places from the trip list to get started.' : from.id===to.id ? 'Choose two different places.' : 'Travel times are estimates. Check the app before leaving.';
-}
-function changedRoute() { state.results = null; state.routing = false; state.routeVersion++; updateForm(); renderResults(); }
-function setEndpoints(from,to) {
-  if (state.from===from && state.to===to) return false;
-  state.from=from; state.to=to; changedRoute(); return true;
-}
-function formatTime(seconds) {
-  const min = Math.max(1,Math.round(seconds/60));
-  return min<60?`${min} min`:`${Math.floor(min/60)} hr${min%60 ? ` ${min%60} min`:''}`;
-}
-function formatDistance(m) { return m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(1)} km`; }
-function syncRouteHash() {
-  const hash=routeHash(state.from,state.to);
-  history.replaceState(null,'',`#${hash}`);state.activeHash=hash;
-}
-function renderResults() {
-  const node = $('#route-results');
-  const from = getPlace(state.from), to = getPlace(state.to);
-  node.setAttribute('aria-busy',String(state.routing));
-  if (!from || !to || from.id===to.id || (!state.routing && !state.results)) {
-    node.innerHTML = `<div class="empty"><h2>Ways to get there</h2><p>Compare car or taxi, public transport, walking and cycling when route data is available.</p></div>`;
-    return;
-  }
-  const guide=guideForPlaces(from,to);
-  node.innerHTML = `<div class="result-heading"><h2 id="results-heading" tabindex="-1">Travel options</h2><p>${esc(from.name)} → ${esc(to.name)}</p></div>
-    <div class="mode-grid">${Object.entries(MODES).map(([id,mode])=>`<article class="mode-card"><h3>${icon(mode.icon)}${mode.label}</h3><div id="mode-${id}" class="mode-body"></div></article>`).join('')}</div>
-    <div class="actions result-footer">${externalLink('Find destination in Amap',localPlace(to))}${button('Copy both place names','copy-route','','secondary','copy')}${button('Share these directions','share-route','','quiet','share')}</div>
-    <p class="fine-print">Road estimates exclude traffic. Taxi budgets exclude tolls and may vary with traffic, time of day and vehicle size. Confirm the branch or entrance in your navigation app.</p>`;
-  Object.keys(MODES).forEach(id=>renderMode(id,from,to,guide));
-}
-function renderMode(id,from,to,guide) {
-  const el=$(`#mode-${id}`); if(!el) return;
-  const r=state.results?.[id];
-  if (id==='transit') {
-    el.innerHTML=`<p>${esc(guide?.transit || 'Bus and train numbers aren’t available for this pair. Check routes in Amap (高德地图) using the two Chinese names below.')}</p>`;
-    return;
-  }
-  el.innerHTML=r?`<p class="mode-time">${formatTime(r.duration)}</p><p class="fine-print">${formatDistance(r.distance)} · ${esc(r.source)}</p>
-    ${id==='driving'?`<p class="fare-note">${esc(guide?.fare || localFare(r.distance,from,to))}</p>`:''}
-    ${r.coords?.length>1?link('Show route',`map/leg/${from.id}/${to.id}/${id}`,'secondary','map'):''}`:
-    `<p class="fine-print">${Object.hasOwn(state.results||{},id)?'No road route time available for these stops.':'Looking for a route…'}</p>${id==='driving'&&guide?`<p>${esc(guide.time)} · ${esc(guide.distance)} · ${esc(guide.fare)}</p>`:''}`;
-}
-async function compare(focusResults=false) {
-  const from = getPlace(state.from), to = getPlace(state.to);
-  if (!from || !to || from.id===to.id || state.routing) return;
-  const version = ++state.routeVersion;
-  state.routing = true; state.results = {}; updateForm(); renderResults();
-  if (focusResults && state.page==='directions') {
-    $('#results-heading')?.focus({preventScroll:true});
-    $('#results-heading')?.scrollIntoView({block:'nearest'});
-  }
-  const guide=guideForPlaces(from,to);
-  await Promise.all(Object.keys(MODES).filter(mode=>mode!=='transit').map(async mode=>{
-    const result=await routeBetween(from,to,mode);
-    if (version!==state.routeVersion) return;
-    state.results[mode]=result;
-    renderMode(mode,from,to,guide);
-  }));
-  if (version!==state.routeVersion) return;
-  state.routing = false;
-  updateForm();$('#route-results').setAttribute('aria-busy','false');
-  if (state.page==='directions') announce('Travel options updated.');
-}
-function setPage(page, focus=true) {
-  state.page=page;
-  for (const name of ['itinerary','explore','map','directions']) $(`#view-${name}`).hidden=name!==page;
-  for (const nav of $$('[data-nav]')) if (nav.dataset.nav===page) nav.setAttribute('aria-current','page'); else nav.removeAttribute('aria-current');
-  if (focus) {
-    $(`#${page}-title`)?.focus({preventScroll:true});
-    window.scrollTo(0,0);
-  }
-}
-function applyHash(force=false,first=false) {
-  const hash = location.hash.slice(1);
-  if (!force && hash===state.activeHash) return;
-  state.activeHash=hash;
-  const [page,a,b,c,d] = hash.split('/');
-  if (page==='main') return;
-  if (dialog.open) dialog.close();
-  if (page==='itinerary' || !page) {
-    const previous=state.page, selected=DAYS.findIndex(day=>day.date===a);
-    if(selected>=0)dayIndex=selected;
-    setPage('itinerary',!first && (previous!=='itinerary' || selected<0));
-    showDay(previous==='itinerary' && !first && selected>=0?`[data-day="${selected}"]`:null);
-  } else if (page==='map') {
-    setPage('map',!first);
-    state.mapLimit=12;
-    state.mapOuting=a==='outing' && safeOuting(b)?b:null; state.tourIndex=0;
-    state.mapDay=a==='day'?DAYS.find(day=>day.date===b)||null:null;
-    state.mapFocus=getPlace(a)?.id ?? null; state.mapLeg=null;
-    const from=getPlace(b),to=getPlace(c);
-    if (a==='leg' && from && to && from.id!==to.id && d!=='transit' && safeMode(d)) state.mapLeg={from:from.id,to:to.id,mode:d};
-    refreshMap(true);
-  } else if (page==='directions') {
-    setPage('directions',!first);
-    if (a!==undefined) setEndpoints(getPlace(a)?.id ?? null,getPlace(b)?.id ?? null);
-    updateForm(); renderResults();
-    if (a!==undefined && getPlace(state.from) && getPlace(state.to) && !state.results) compare();
-  } else {
-    const already = state.page==='explore';
-    setPage('explore', !first && !(already && ['place','outing','places'].includes(page)));
-    if (page==='places') { $('#places-title').focus({preventScroll:true}); $('#places').scrollIntoView({block:'start'}); }
-    if (page==='place') openPlace(getPlace(a));
-    if (page==='outing') openOuting(a);
-  }
-}
-function navigate(hash) {
-  if (location.hash!==`#${hash}`) history.pushState(null,'',`#${hash}`);
-  applyHash(true);
-}
-const shareUrl = hash => {
-  const base = /^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://dominopizzaaaa.github.io/gz-foshan-trip-map/';
-  return `${base}#${hash}`;
-};
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
-}
-function share(hash,title) {
-  const url = shareUrl(hash);
-  openDialog('share','Share a link',`<p>${esc(title)}</p>${location.protocol==='file:'?'<p class="fine-print">This is a local preview. The link will work after the updated site is published.</p>':''}<label for="share-url">Link</label><input class="text-input" id="share-url" value="${esc(url)}" readonly>
-    <div class="actions">${button('Copy link','copy-link','','primary','copy')}${typeof navigator.share==='function'?button('Share…','native-share','','secondary','share'):''}</div>`);
-}
-function openSettings() {
-  const large = document.documentElement.classList.contains('large');
-  openDialog('settings','Settings',`<div class="settings-row"><span><strong>Text size</strong><br><span class="fine-print">Make text larger on this device.</span></span>${button(large?'Larger text on':'Use larger text','text-size',`aria-pressed="${large}"`,'secondary','language')}</div>
-    <details><summary>About maps &amp; directions</summary><p class="fine-print">The trip map uses OpenStreetMap data. Links to Amap (高德地图) search by Chinese place name, so you can choose the right branch or entrance. Travel times, fares and transit service can change.</p></details>`);
-}
-document.addEventListener('input',event=>{
-  const {id,value} = event.target;
-  if (id==='place-search') {state.query=value;state.limit=12;renderPlaces();}
-  if (id==='picker-search') renderPicker(value);
-  if (id==='day-search' && dialog.dataset.page==='day-picker') renderDayPicker(value);
-});
-document.addEventListener('change',event=>{
-  const {id,value} = event.target;
-  if (id==='place-category') {state.category=value;state.limit=12;renderPlaces();}
-  if (id==='map-category') {state.mapCategory=value;state.mapFocus=null;state.mapLimit=12;refreshMap(true,false);}
-});
-document.addEventListener('click',async event=>{
-  const target=event.target.closest('[data-action], a[href^="#"]'); if (!target) return;
-  const action=target.dataset.action; const p=getPlace(target.dataset.id);
-  if (target instanceof HTMLAnchorElement && (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)) return;
-  if (action && target instanceof HTMLAnchorElement) event.preventDefault();
-  if (action==='day' || action?.startsWith('day-')) {handleDayAction(action,target,p);return;}
-  switch (action) {
-    case 'settings': openSettings(); break;
-    case 'close': dialog.close(); break;
-    case 'details': openPlace(p); break;
-    case 'chinese': if(p) openChinese(p); break;
-    case 'saved': state.savedOnly=!state.savedOnly;state.limit=12;renderPlaces();break;
-    case 'save': if (p) {
-      const saved=!state.saved.has(p.id);
-      if (saved) state.saved.add(p.id); else state.saved.delete(p.id);
-      const stored=store.set('trip.saved',[...state.saved]);
-      if(state.savedOnly) refreshSavedAfterClose=true;
-      target.setAttribute('aria-pressed',saved);$('span',target).textContent=saved?'Saved':'Save place';
-      const message=saved?(stored?'Place saved on this device.':'Place saved for this visit.'):'Place removed from saved places.';
-      announce(message);break;
-    } break;
-    case 'more': {const next=$$('#place-grid .place-card').length;state.limit+=12;renderPlaces();$$('#place-grid .place-card')[next]?.focus();break;}
-    case 'pick': openPicker(target.dataset.end);break;
-    case 'choose': if (p && dialog.dataset.page==='picker') {const end=state.picker;setEndpoints(end==='from'?p.id:state.from,end==='to'?p.id:state.to);syncRouteHash();dialog.close();$(`#${end}-button`).focus();}break;
-    case 'swap': if(setEndpoints(state.to,state.from))syncRouteHash();break;
-    case 'compare': compare(true);break;
-    case 'text-size': {
-      const large=document.documentElement.classList.toggle('large');store.set('trip.large',large);target.setAttribute('aria-pressed',large);$('span',target).textContent=large?'Larger text on':'Use larger text';mapDriver?.resize();break;
-    }
-    case 'share-site': share('itinerary','Our Guangzhou & Foshan trip plan');break;
-    case 'share-place': if(p) share(`place/${p.id}`,p.name);break;
-    case 'share-outing': if(safeOuting(target.dataset.outing)) share(`outing/${target.dataset.outing}`,safeOuting(target.dataset.outing).title);break;
-    case 'download-outing': downloadOuting(target.dataset.outing);break;
-    case 'share-route': share(routeHash(state.from,state.to),'Directions for the next stop');break;
-    case 'copy-route': {
-      const from=getPlace(state.from),to=getPlace(state.to); if (!from||!to) break;
-      const names=`${placeLabel(from)} → ${placeLabel(to)}`;
-      openDialog('local-route','Use these names in Amap',`<p>Enter these as the start and destination in Amap (高德地图) to find the exact branch, train or bus.</p><label for="share-url">Starting point → destination</label><input class="text-input" id="share-url" value="${esc(names)}" readonly lang="zh-Hans"><div class="actions">${button('Copy names','copy-link','','primary','copy')}${externalLink('Open Amap',localPlace(to))}</div>`);break;
-    }
-    case 'map-list': $('#map-list').focus();break;
-    case 'map-gestures': touchGestures=!touchGestures;syncMapGestures();break;
-    case 'copy-name': if (p) {
-      if (await copyText(placeLabel(p))) {target.textContent='Name copied';announce('Name copied.');}
-      else if (dialog.open && target.isConnected) {
-        const range=document.createRange();range.selectNodeContents($('.place-chinese',dialogBody));
-        const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
-        announce('Name selected. Use your device’s copy action.');
-      }
-    } break;
-    case 'copy-link': {
-      const input=$('#share-url');if (!input) break;
-      if (await copyText(input.value)) {target.textContent='Link copied';announce('Link copied.');}
-      else {input.focus();input.select();announce('Link selected. Use your device’s copy action.');}
-      break;
-    }
-    case 'native-share': {const url=$('#share-url')?.value;if (url) try {await navigator.share({title:document.title,url});} catch {} break;}
-    case 'map-reset': state.mapFocus=null;state.mapCategory='';navigate('map');break;
-    case 'map-more': {const next=$$('#map-list .place-row').length;state.mapLimit+=12;renderMapList();$$('#map-list .place-row')[next]?.focus();break;}
-    case 'tour-step': stepTour(Number(target.dataset.step));break;
-    default:
-      if (target instanceof HTMLAnchorElement && target.hash && target.hash!=='#main') {event.preventDefault(); navigate(target.hash.slice(1));}
-  }
-});
-window.addEventListener('hashchange',()=>applyHash());
-window.addEventListener('popstate',()=>applyHash());
-
-// Planning distances and door-to-door time ranges. Car prices are CNY per vehicle,
-// not quotes. The same intercity charter covers the outward and return legs.
-const TRANSPORT_SOURCES = {
-  gzFare:['Guangzhou taxi tariff','https://www.gz.gov.cn/gfxwj/sbmgfxwj/gzsfzhggwyh/content/mpost_9952034.html'],
-  fsFare:['Foshan taxi tariff','https://www.foshan.gov.cn/zsk/?kCode=CNH00002426'],
-  metro:['Guangzhou metro map','https://gz.bendibao.com/ditie/linemap.shtml'],
-  gf:['Foshan Metro network','https://passenger.fmetro.net:31680/mobile/railTransit/index.html'],
-  foshanBus:['Chancheng bus guide','https://www.chancheng.gov.cn/fsccjtj/gkmlpt/content/7/7204/mpost_7204197.html'],
-  kilnBus:['Kiln bus route guide','https://m.fs.bendibao.com/tour/84231.shtm'],
-  gulong:['Gulong Gorge official transport guide','https://www.gulongxia.com/html/cn/userpage-303.html'],
-  gulongFare:['Example Gulong charter listing','https://huodong.ctrip.com/ottd-activity/dest/t110377644.html'],
-  yingde:['Dongtian Xianjing transport notes','https://www.ly.com/scenery/BookSceneryTicket_24739.html'],
-  yingdeFare:['Example Yingde charter listing','https://www.klook.cn/zh-CN/activity/228340-yingde-peak-forest-town-dongtian-wonderland-little-zhaozhou-bridge-chartered-day-tour/'],
-  airport:['Baiyun Airport T3 rail connections','https://www.gz.gov.cn/zwfw/zxfw/jtfw/content/post_11132091.html'],
-  railway:['China Railway 12306','https://www.12306.cn/en/index.html'],
-  qyOut:['30 Dec rail timetable: Guangzhou South → Qingyuan','https://huoche.qunar.com/train/tickets/guangzhounan-to-qingyuan/2026-12-30'],
-  qyBack:['30 Dec rail timetable: Qingyuan → Guangzhou South','https://huoche.qunar.com/train/tickets/qingyuan-to-guangzhounan/2026-12-30'],
-  ydOut:['2 Jan rail timetable: Guangzhou South → Yingde West','https://huoche.qunar.com/train/tickets/guangzhounan-to-yingdexi/2027-01-02'],
-  ydBack:['2 Jan rail timetable: Yingde West → Guangzhou South','https://huoche.qunar.com/train/tickets/yingdexi-to-guangzhounan/2027-01-02']
-};
-const LEG_GUIDES = {
-  'flight-in>arrive':{best:'Prebooked taxi or van',distance:'~40–48 km by road',time:'45–75 min after pickup',fare:'~¥170–260 one way',transit:'Do not plan on the metro after a 01:00 arrival. Airport coach availability depends on the terminal and date.',sources:['gzFare','airport']},
-  'arrive>dim-sum':{best:'Taxi, or Metro 3 → 8',distance:'~9–12 km by road',time:'Taxi 25–45 min · metro 40–60 min',fare:'~¥30–55',transit:'From Canton Tower (广州塔), Line 3 to Kecun (客村), then Line 8 toward Cultural Park (文化公园). Walk to the Liwan flagship on Dishifu Road. Check the route from your actual hotel.',sources:['gzFare','metro']},
-  'dim-sum>old-town':{best:'Walk or short taxi',distance:'~1–2 km walking',time:'Walk 15–30 min · taxi 10–20 min',fare:'~¥12–25',transit:'No bus or metro needed for this short walk. Use the Liwan branch, not a branch across town.',sources:['gzFare']},
-  'old-town>shamian':{best:'Walk or short taxi',distance:'~1.5–2.5 km walking',time:'Walk 20–35 min · taxi 10–20 min',fare:'~¥12–25',transit:'Walking avoids transfers. For a shorter walk, take a taxi to the Shamian entrance the group wants.',sources:['gzFare']},
-  'shamian>liwan-back':{best:'Taxi or Metro 8 → 3',distance:'~10–13 km by road',time:'Taxi 25–45 min · metro 40–60 min',fare:'~¥35–65',transit:'Walk to Cultural Park (文化公园), take Line 8 to Kecun (客村), then Line 3 to Canton Tower (广州塔) if that’s near your hotel.',sources:['gzFare','metro']},
-  'old-town>liwan-back':{best:'Taxi or Metro 8 → 3',distance:'~10–13 km by road',time:'Taxi 25–45 min · metro 40–65 min',fare:'~¥35–65',transit:'From Cultural Park (文化公园), take Line 8 to Kecun (客村), then Line 3 to Canton Tower (广州塔). Allow for the walk to the station.',sources:['gzFare','metro']},
-  'gulong-depart>gulong':{best:'Private car / van',distance:'~100–115 km by road',time:'1 hr 30 min–2 hr 15 min',fare:'Example from ¥699 round trip per car',transit:'Rail example: G1164, Guangzhou South (广州南) 08:55 → Qingyuan (清远) 09:18 (23 min; listed ¥41 second class), then taxi or the attraction-listed shuttle. Local bus 220 serves the gorge from Ximentang (西门塘总站). Verify service and seats on 12306.',sources:['gulong','gulongFare','qyOut','railway']},
-  'gulong>gulong-back':{best:'Same private car / van',distance:'~100–115 km by road',time:'1 hr 30 min–2 hr 30 min',fare:'Covered if you book round trip',transit:'If using public transport, allow time to reach Qingyuan station by taxi or shuttle. Rail example: G1151, Qingyuan 17:04 → Guangzhou South 17:28 (24 min; listed ¥41 second class). Verify on 12306 and leave connection time.',sources:['gulong','qyBack','railway']},
-  'late-flight>dec31-arrival':{best:'Taxi or prebooked pickup',distance:'~40–48 km by road',time:'45–80 min after pickup',fare:'~¥170–260 one way',transit:'If arriving at Baiyun T2, check Metro Line 3 from Airport North (机场北), changing at Tiyu Xilu for Canton Tower. If T3, use the Airport East intercity station or a taxi. Confirm terminal and live schedule.',sources:['gzFare','airport','metro']},
-  'dec31-arrival>tower-food':{best:'Walk or short taxi',distance:'~0.5–2 km (hotel-dependent)',time:'Walk 10–30 min · taxi 5–20 min',fare:'~¥12–25 if taking a taxi',transit:'No numbered service needed if you’re staying near Canton Tower. Check the actual hotel and restaurant branch.',sources:['gzFare']},
-  'tower-food>tower':{best:'Walk',distance:'~0.5–1.5 km walking',time:'Walk 10–25 min',fare:'~¥12–25 if roads allow a taxi',transit:'No metro or bus needed. Check barricades and event access close to New Year’s Eve.',sources:['gzFare']},
-  'tower>nye':{best:'Walk to the riverside',distance:'~0.2–0.8 km walking',time:'5–20 min, longer in crowds',fare:'¥0 on foot; taxi not recommended',transit:'Stay on the same bank. Closures and any event schedule are unconfirmed.'},
-  'nye>nye-back':{best:'Walk back to the hotel area',distance:'~0.5–2 km (hotel-dependent)',time:'10–35 min, longer in crowds',fare:'¥0 on foot; taxi may be restricted',transit:'Don’t assume extra metro service after the countdown. Confirm hours and the best place to meet.'},
-  'tower>nye-back':{best:'Walk back to the hotel area',distance:'~0.5–2 km (hotel-dependent)',time:'10–30 min walking',fare:'~¥12–25 if taxi access is open',transit:'No metro or bus needed if the hotel is nearby. Confirm the actual hotel address.',sources:['gzFare']},
-  'foshan-start>zumiao':{best:'Metro 3 → 8 → Guangfo',distance:'~27–35 km by road',time:'Metro 60–90 min · taxi 45–75 min',fare:'~¥100–170 one way',transit:'Canton Tower (广州塔) → Kecun (客村) on Line 3 → Shayuan (沙园) on Line 8 → Zumiao (祖庙) on the Guangfo line. From Zumiao station walk to the Ancestral Temple.',sources:['gzFare','metro','gf']},
-  'zumiao>lingnan':{best:'Walk next door',distance:'~0.4–0.8 km walking',time:'5–15 min walking',fare:'¥0 on foot; taxi not needed',transit:'No bus or train needed. The temple and Lingnan Tiandi are adjacent.'},
-  'lingnan>kiln':{best:'Short taxi or bus 137',distance:'~5–7 km by road',time:'Taxi 15–30 min · bus 30–55 min',fare:'~¥18–35',transit:'Walk to the Ancestral Temple bus stops. Route 137 is listed at Zumiao A (祖庙A) and near Nanfeng Kiln (南风古灶 / 忠信市场). Confirm the current direction and stop before boarding.',sources:['fsFare','foshanBus','kilnBus']},
-  'kiln>foshan-back':{best:'Taxi to Zumiao + metro, or taxi throughout',distance:'~35–42 km by road',time:'Taxi + metro 80–115 min · car 50–90 min',fare:'~¥18–35 to Zumiao; ~¥125–195 direct',transit:'Take bus 137 toward Zumiao, or taxi back to Zumiao station. Guangfo line → Shayuan (沙园) → Line 8 to Kecun (客村) → Line 3 toward Canton Tower.',sources:['fsFare','gf','metro','kilnBus']},
-  'lingnan>foshan-back':{best:'Guangfo → Metro 8 → 3',distance:'~27–35 km by road',time:'Metro 60–90 min · car 45–75 min',fare:'~¥100–170 direct',transit:'Walk to Zumiao. Guangfo line to Shayuan → Line 8 to Kecun → Line 3 to Canton Tower if staying there.',sources:['fsFare','gf','metro']},
-  'yingde-depart>yingde':{best:'Private car / van',distance:'~145–165 km by road',time:'~2 hr 30 min; allow up to 3 hr',fare:'Examples ~¥1,500–1,875 round trip for 5–7 seats',transit:'Rail example: G6290, Guangzhou South (广州南) 08:14 → Yingde West (英德西) 08:48 (34 min; listed ¥65 second class), then a prearranged car to Jiulong (九龙镇). The local coach leaves from Yingde West City bus station (英德城西客运站), not the train station. Verify service and seats on 12306.',sources:['yingde','yingdeFare','ydOut','railway']},
-  'yingde>yingde-back':{best:'Same private car / van',distance:'~145–165 km by road',time:'2 hr 30 min–3 hr',fare:'Covered if you book round trip',transit:'Rail example: G6289, Yingde West (英德西) 17:27 → Guangzhou South (广州南) 18:06 (39 min; listed ¥73 second class). Verify on 12306 and book the car from the caves to the station.',sources:['yingde','ydBack','railway']},
-  'checkout>airport':{best:'Prebooked taxi or van',distance:'~40–48 km by road',time:'45–75 min; leave extra buffer',fare:'~¥170–260 one way',transit:'Don’t rely on the first metro or airport bus for a 07:00 airport target. Verify your terminal; T2 and T3 have different rail stations.',sources:['gzFare','airport']}
-};
-const placeCity = p => {
-  if (p.id>=102 && p.id<=106) return '佛山';
-  if (p.id===107) return '江门';
-  if ([108,109].includes(p.id)) return '清远';
-  return '广州';
-};
-const placeLabel = p => p.id===109?'英德市九龙镇洞天仙境景区':(GROUP_PINS[p.id] || p.name_zh || p.name);
-const localPlace = p => `https://uri.amap.com/search?${new URLSearchParams({keyword:placeLabel(p),city:placeCity(p),view:'map',src:'our-trip-map'})}`;
-const localAirport = 'https://uri.amap.com/search?keyword=%E7%99%BD%E4%BA%91%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=%E5%B9%BF%E5%B7%9E&view=map&src=our-trip-map';
-function localFare(m,from,to) {
-  const city=placeCity(from), km=m/1000;
-  if (city!==placeCity(to) || !['广州','佛山'].includes(city) || km>50) return 'Check a ride quote for this trip';
-  const [base,firstKm,rate,surchargeAt] = city==='广州' ? [12,3,2.6,15] : [10,2.5,2.8,12];
-  const baseline=base+Math.max(0,km-firstKm)*rate+Math.max(0,Math.min(km,25)-surchargeAt)*rate*.2+Math.max(0,km-25)*rate*.5;
-  const low=Math.max(base,Math.floor(baseline/5)*5), high=Math.max(low+5,Math.ceil((baseline*1.28+6)/5)*5);
-  return `~¥${low}–${high} per taxi (estimate)`;
-}
-function renderLegGuide(guide) {
-  return `<p class="leg-method">${esc(guide.best)}</p><dl class="leg-stats">${[['Distance',guide.distance],['Travel time',guide.time],['Car budget',guide.fare]].map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
-    <p class="leg-transit"><strong>Bus / train:</strong> ${esc(guide.transit)}</p>
-    ${guide.sources?.length?`<details class="leg-sources"><summary>Transport sources</summary><ul>${guide.sources.map(k=>{const [name,url]=TRANSPORT_SOURCES[k];return `<li><a href="${esc(url)}"${ext}>${esc(name)}</a></li>`;}).join('')}</ul></details>`:''}`;
-}
-function guideForPlaces(from,to) {
-  for (const day of DAYS) {
-    for (let i=1; i<day.stops.length; i++) {
-      const a=day.stops[i-1],b=day.stops[i];
-      if (a.place===from.id && b.place===to.id) return LEG_GUIDES[`${a.id}>${b.id}`];
-    }
-  }
-  return null;
-}
-
-// Each default leg is tied to its actual pair of endpoints, not to a slot.
-// Clock times here are suggested local times, not bookings.
-const DAYS = [
-  {date:'2026-12-29', tab:'Tue 29 Dec', title:'Arrival & old Guangzhou', pace:'Easy day · Liwan', intro:'After the overnight arrival, sleep in. Stay in one part of town and make Shamian optional.', stops:[
-    {id:'flight-in',time:'01:00 · scheduled',name:'Arrive in Guangzhou',airport:true,note:'Allow time for immigration and bags. Confirm the airport and terminal from the ticket.'},
-    {id:'arrive',time:'Early morning',name:'Transfer to hotel',note:'Confirm hotel check-in for the night of 28 Dec and use the official taxi queue or meet your driver.'},
-    {id:'dim-sum',place:32,time:'11:30',note:'Start with a slow dim sum lunch at the Liwan flagship. Reserve for the group or use a backup below.',leg:'From Haizhu: ~25–45 min by taxi, depending on the hotel and traffic. Metro is a daytime alternative; check your nearest station.',food:[37,35]},
-    {id:'old-town',place:14,time:'13:30',note:'Wander Yongqing Fang and the canal lanes. Take a seated break rather than trying to see the whole area.',leg:'From dim sum: ~10–25 min on foot, depending on branch and pace; short taxi if needed.',food:[58,68,40]},
-    {id:'shamian',place:2,time:'16:00 · optional',note:'End with a short riverside stroll or go straight back to the hotel.',food:[43,40]},
-    {id:'liwan-back',time:'Around 17:30',name:'Return to Haizhu',note:'Keep the evening free to rest after the overnight flight.'}
-  ],returnNote:'Return to Haizhu by taxi or metro once everyone is ready. Keep the evening free.'},
-  {date:'2026-12-30',tab:'Wed 30 Dec',title:'Gulong Gorge',pace:'Voted day trip · Qingyuan',intro:'Do the glass bridge as a separate day trip. This proposed date is before the later arrival on 31 Dec.',stops:[
-    {id:'gulong-depart',time:'08:00',name:'Meet at the hotel',note:'Arrange a return car or van in advance. Confirm capacity, seat belts, pickup point and waiting time.'},
-    {id:'gulong',place:108,time:'10:00–14:30',note:'Allow time for ticketing, the glass walkway and lunch. The group chat says no winter rafting; do not plan around it. Confirm walkway access, weather and stairs with the venue.',leg:'Private car: roughly 1½–2 hours one way from Guangzhou, before holiday traffic or stops.',foodArea:'Lunch at the venue or near its entrance. The trip export doesn’t name a verified restaurant here.'},
-    {id:'gulong-back',time:'Around 15:00',name:'Leave for Guangzhou',note:'Aim to reach Haizhu before dinner. If someone skips the walkway, agree on a meeting point first.',leg:'Return car: budget 1½–2½ hours and keep dinner flexible.'}
-  ],returnNote:'Backup if the glass walkway is closed: switch to a Guangzhou day rather than joining Gulong and Yingde into one day.'},
-  {date:'2026-12-31',tab:'Thu 31 Dec',title:'Meet up & New Year’s Eve',pace:'Easy day · Canton Tower area',intro:'Keep the morning open for the later arrival. The flight is due at 09:30; meet after baggage claim and the transfer, not at 09:30.',stops:[
-    {id:'late-flight',time:'09:30 · scheduled',name:'Later flight arrives',airport:true,note:'Allow extra time for bags and immigration. Confirm the terminal before arranging pickup.'},
-    {id:'dec31-arrival',time:'Late morning',name:'Airport transfer & rest',note:'Keep the rest of the group near the hotel until everyone is ready.'},
-    {id:'tower-food',place:54,time:'13:30 · flexible',note:'Meet for a late lunch near the hotel. Pick a time once the arriving traveler is on their way.',leg:'From the hotel: walk or take a short taxi, depending on the location and road access.',food:[54,55,34]},
-    {id:'tower',place:0,time:'16:30',note:'Go up the tower if you have tickets, or stick to the riverside. Pick an easy meeting point before it gets busy.',leg:'Short walk in the Canton Tower area; allow ~10–20 min and check crossings or detours.',food:[54,55]},
-    {id:'nye',place:31,time:'Evening · optional',note:'Stay on the hotel side of the river. A public countdown, light show or fireworks are not confirmed. If it’s crowded, skip the waterfront and celebrate near the hotel.',food:[54,55]},
-    {id:'nye-back',time:'After dinner or the event',name:'Walk back to Haizhu',note:'Agree a meeting point and exit route before leaving for the waterfront.'}
-  ],returnNote:'Don’t rely on a taxi pickup at the tower after midnight. Agree on a quieter meeting point and a way back before leaving.'},
-  {date:'2027-01-01',tab:'Fri 1 Jan',title:'Foshan: temple & old lanes',pace:'Day trip · Guangfo metro',intro:'A slower day with an easy way to split up. Check holiday opening hours and lion-dance times before setting out.',stops:[
-    {id:'foshan-start',time:'09:30',name:'Leave the hotel area',note:'Meet at the hotel or at the nearest metro station. Allow extra time for holiday crowds.'},
-    {id:'zumiao',place:102,time:'11:00',note:'Allow 60–90 minutes for the temple. Treat the lion dance as a bonus until the schedule is confirmed.',foodArea:'Lunch is planned next door in Lingnan Tiandi.'},
-    {id:'lingnan',place:103,time:'12:45',note:'Lunch in Lingnan Tiandi, then explore the lanes. Good point for a seated break or to head back early.',leg:'Walk from the temple; allow ~5–15 min depending on the exits.',foodArea:'Choose lunch inside Lingnan Tiandi. The export recommends the area, not a named restaurant.'},
-    {id:'kiln',place:104,time:'15:00 · optional',note:'Add the ancient kiln only if the group is still up for it. Check the venue’s holiday hours and prebook pottery if needed.'},
-    {id:'foshan-back',time:'Around 16:30',name:'Return to Haizhu',note:'Head back earlier if you skip the kiln.'}
-  ],returnNote:'Allow about 60–90 min from central Foshan to Haizhu by metro, plus extra time if starting at the kiln.'},
-  {date:'2027-01-02',tab:'Sat 2 Jan',title:'Yingde caves & peak forest',pace:'Voted day trip · longest drive',intro:'Use a separate return car and keep a hard return window so everyone can pack before the morning flight.',stops:[
-    {id:'yingde-depart',time:'07:30',name:'Meet at the hotel',note:'Arrange the driver and pickup point the night before. Bring water, layers and snacks.'},
-    {id:'yingde',place:109,time:'10:00–14:00',note:'Prioritize Dongtian Xianjing (洞天仙境). Keep extra viewpoints optional. Check cave boat service and how far the group will need to walk.',leg:'Private car: ~2½ hours one way per the group chat. Train + taxi is possible in principle, but check schedules and the final transfer before choosing it.',foodArea:'Have lunch near the attraction or have the driver suggest a stop. No verified restaurant was named in the export.'},
-    {id:'yingde-back',time:'By 14:30',name:'Leave for Guangzhou',note:'Allow a traffic buffer and finish packing tonight. Eat near the hotel instead of adding another cross-town stop.',leg:'Budget ~2½–3 hours; allow more if traffic is heavy.'}
-  ],returnNote:'If this feels too tiring before the flight, make it optional or swap in Baiyun Mountain. Avoid combining it with Gulong Gorge.'},
-  {date:'2027-01-03',tab:'Sun 3 Jan',title:'Departure morning',pace:'Transfer only',intro:'The chat says departure is at 10:00. Leave the morning clear and check the airline’s check-in instructions.',stops:[
-    {id:'checkout',time:'Around 05:45',name:'Check out & meet the driver',note:'Confirm the exact airport, terminal, pickup time and luggage capacity the night before.'},
-    {id:'airport',time:'Aim for 07:00',name:'Arrive at the airport',airport:true,note:'This is a planning target for a 10:00 flight, not airline guidance. Bring the pickup earlier if the hotel is farther out or the airline requires it.'}
-  ],returnNote:'No sightseeing before the flight.'}
-];
-const ITIN_STOPS = new Map(DAYS.flatMap(day=>day.stops.map(stop=>[stop.id,stop])));
-const NORMAL_ORDERS = Object.fromEntries(DAYS.map(day=>[day.date,day.stops.map(stop=>stop.id)]));
-const savedOrder = store.get('trip.dayPlans.v1',{});
-const orders=Object.fromEntries(DAYS.map(day=>{
-  const valid=new Set(day.stops.map(s=>s.id));
-  const prev=savedOrder?.[day.date];
-  const isValid=Array.isArray(prev) && prev.length<=20 && new Set(prev).size===prev.length && prev.every(id=>valid.has(id)||(typeof id==='string'&&id.startsWith('p:')&&getPlace(id.slice(2))));
-  return [day.date,isValid?[...prev]:[...NORMAL_ORDERS[day.date]]];
-}));
-let dayIndex=0, editing=null;
-const shownDay = () => DAYS[dayIndex];
-const stopFor = id => ITIN_STOPS.get(id) || (id.startsWith('p:') ? {id,place:getPlace(id.slice(2))?.id} : null);
-const sameList = (a,b) => a.length===b.length && a.every((v,i)=>v===b[i]);
-const dayMapIds=day=>[...new Set(orders[day.date].map(id=>stopFor(id)?.place).filter(id=>getPlace(id)))];
-const FOOD_AREAS={103:'Pick a restaurant inside Lingnan Tiandi. The export doesn’t name a restaurant here.',108:'Have lunch at the attraction or nearby; no named restaurant was verified here.',109:'Have lunch in Jiulong or at the attraction; no named restaurant was verified here.'};
-function foodOptions(s,p) {
-  if (s.food?.length || s.foodArea) return { ids:s.food||[], note:s.foodArea||'' };
-  if (!p) return null;
-  if (FOOD_AREAS[p.id]) return {ids:[],note:FOOD_AREAS[p.id]};
-  if (!coordinates(p)) return null;
-  const byDistance=PLACES.filter(q=>q.category==='Food'&&coordinates(q)&&q.id!==p.id&&placeCity(q)===placeCity(p))
-    .map(q=>({id:q.id,d:Math.hypot((p.lat-q.lat)*111,(p.lon-q.lon)*102)})).filter(q=>q.d<=2.2).sort((a,b)=>a.d-b.d);
-  return byDistance.length?{ids:byDistance.slice(0,3).map(q=>q.id),note:'Nearby based on approximate pins, not walking distance. Check the branch before going.'}:null;
-}
-function showDay(focus=null) {
-  const day=shownDay(), order=orders[day.date];
-  $('#day-tabs').innerHTML=DAYS.map((d,i)=>button(d.tab,'day',`data-day="${i}" aria-pressed="${i===dayIndex}"`)).join('');
-  const customized=!sameList(order,NORMAL_ORDERS[day.date]);
-  $('#day-content').innerHTML=`<div class="day-summary"><div><p class="eyebrow">${esc(day.pace)}</p><h2 id="day-title" tabindex="-1">${esc(day.title)}</h2><p>${esc(day.intro)}</p></div>
-    <div class="actions">${button('Add stop','day-add','','primary','pin')}${dayMapIds(day).length?link('Map this day',`map/day/${day.date}`,'secondary','map'):''}${button('Reset day','day-reset',customized?'':'disabled','secondary')}</div></div>
-    ${customized?'<p class="fine-print edited-note">Your version · saved on this device when storage is available. Original times are hidden where the order changed.</p>':''}
-    ${order.length?`<ol class="day-list">${order.map((id,i)=>renderDayStop(day,order,id,i)).join('')}</ol>`:'<p class="empty">No stops on this day. Add a place or reset to the suggested plan.</p>'}
-    <div class="day-return panel"><h3>End of day</h3><p>${esc(day.returnNote)}</p></div>`;
-  if (focus) $(focus)?.focus({preventScroll:true});
-}
-function renderDayStop(day,order,id,index) {
-  const s=stopFor(id), p=getPlace(s.place), prior= index>0 ? stopFor(order[index-1]) : null;
-  const from=getPlace(prior?.place);
-  const samePrefix=order.slice(0,index+1).every((item,i)=>item===day.stops[i]?.id);
-  const canRoute=Boolean(from && p && from.id!==p.id);
-  const guide=prior && (LEG_GUIDES[`${prior.id}>${s.id}`] || (canRoute && guideForPlaces(from,p)));
-  const meal=foodOptions(s,p), type=placeType(p);
-  const editAttrs=`data-stop="${index}"`;
-  const mapButton=p?link('See place',`place/${p.id}`,'quiet','pin') : s.airport?externalLink('Find Baiyun Airport in Amap',localAirport,'quiet'):'';
-  return `<li class="day-stop" id="day-stop-${index}" style="${categoryStyle(type)}"><span class="day-number" aria-hidden="true">${index+1}</span><div class="day-stop-content">
-    <div class="stop-heading">${categoryBadge(type)}<p class="day-time">${samePrefix && s.time?esc(s.time):'Time to choose'}</p></div>
-    <h3>${esc(p?.name || s.name)}</h3>${p?.name_zh?`<p class="fine-print" lang="zh-Hans">${esc(p.name_zh)}</p>`:''}
-    <p>${esc(s.note || p?.description)}</p>
-    <div class="actions stop-actions">${meal?button('Food nearby','day-food',editAttrs,'secondary','food'):''}${mapButton}${button('Edit stop','day-edit',`${editAttrs} aria-label="Edit stop: ${esc(p?.name || s.name)}"`,'quiet','settings')}</div>
-    ${prior?`<div class="travel-leg"><p class="eyebrow">Getting here from ${esc(from?.name || prior.name)}</p>
-      ${guide?renderLegGuide(guide):`<p>${canRoute?'New leg. Compare road distance, travel times and taxi budget. Transit details need checking.':'New leg. Confirm the exact start and destination before checking travel time or booking a ride.'}</p>`}
-      ${canRoute?`<div class="actions">${link('Compare ways to get here',routeHash(from.id,p.id),'secondary','route')}</div>`:''}</div>`:''}
-  </div></li>`;
-}
-function saveDay(next,focus) {
-  orders[shownDay().date]=next;
-  const saved=store.set('trip.dayPlans.v1',orders);
-  if (dialog.open) dialog.close();
-  showDay(focus);
-  announce(saved?'Day plan saved on this device.':'Day updated for this visit only.',true);
-}
-function editDayStop(index) {
-  const day=shownDay(), order=orders[day.date], s=stopFor(order[index]);
-  if (!s) return;
-  const p=getPlace(s.place);
-  openDialog('day-edit','Edit stop',`<div>${categoryBadge(placeType(p))}</div><p>${esc(p?.name || s.name)}</p><p class="fine-print">Changes only affect this device. Check travel times and meal stops after moving a stop.</p>
-    <div class="actions">${button('Replace with another place','day-replace',`data-stop="${index}"`,'primary')}
-    ${button('Move earlier','day-move',`data-stop="${index}" data-offset="-1"${index===0?' disabled':''}`)}
-    ${button('Move later','day-move',`data-stop="${index}" data-offset="1"${index===order.length-1?' disabled':''}`)}
-    ${button('Remove stop','day-remove',`data-stop="${index}"`,'quiet')}</div>`);
-}
-function openDayPicker(index=null) {
-  if (index===null && orders[shownDay().date].length>=20) {announce('Each day can have up to 20 stops.',true);return;}
-  editing={date:shownDay().date,index};
-  openDialog('day-picker',index===null?'Add a stop':'Choose a replacement',`<label for="day-search">Search the trip list</label>
-    <div class="search-box">${icon('search')}<input id="day-search" type="search" placeholder="Search English or Chinese" autocomplete="off"></div><p id="day-picker-count" class="fine-print" role="status"></p><div id="day-picker-results"></div>`);
-  renderDayPicker('');
-}
-function renderDayPicker(q) {
-  const current=new Set(orders[shownDay().date].map(id=>stopFor(id)?.place));
-  const results=ranked(PLACES.filter(p=>!current.has(p.id)&&matches(p,q)));
-  const limit=q.trim()?24:8;
-  $('#day-picker-count').textContent=`${Math.min(limit,results.length)} of ${results.length} places not already on this day`;
-  $('#day-picker-results').innerHTML=results.length?results.slice(0,limit).map(p=>pickerRow(p,'day-choose')).join(''):'<p class="empty">No matches. Try a shorter name.</p>';
-}
-function openDayFood(index) {
-  const s=stopFor(orders[shownDay().date][index]);
-  const place=getPlace(s?.place), options=s&&foodOptions(s,place);
-  if (!options) return;
-  openDialog('day-food','Food nearby',`<p class="eyebrow">Near ${esc(place?.name || s.name)}</p>
-    <p>${esc(options.note || 'Suggestions from the trip list. Check the branch and opening hours before going.')}</p>
-    ${options.ids.map(getPlace).filter(Boolean).map(p=>placeCard(p,'place-row')).join('')}`);
-}
-function handleDayAction(action,target,p) {
-  const day=shownDay(), order=orders[day.date];
-  const index=Number(target.dataset.stop);
-  const valid=Number.isInteger(index)&&index>=0&&index<order.length;
-  const editFocus=i=>`#day-stop-${i} [data-action="day-edit"]`;
-  switch(action) {
-    case 'day': navigate(`itinerary/${DAYS[Number(target.dataset.day)].date}`); return;
-    case 'day-add': openDayPicker(); return;
-    case 'day-food': if(valid) openDayFood(index);return;
-    case 'day-edit': if(valid) editDayStop(index);return;
-    case 'day-replace': if(valid) openDayPicker(index);return;
-    case 'day-choose': {
-      if (!p||editing?.date!==day.date||dialog.dataset.page!=='day-picker'||order.some(id=>stopFor(id)?.place===p.id)) return;
-      const next=[...order], at=editing.index??next.length;
-      next.splice(at,editing.index===null?0:1,`p:${p.id}`);
-      saveDay(next,editFocus(at));return;
-    }
-    case 'day-move': {
-      const to=index+Number(target.dataset.offset);if(!valid||to<0||to>=order.length||Math.abs(to-index)!==1)return;
-      const next=[...order];[next[index],next[to]]=[next[to],next[index]];
-      saveDay(next,editFocus(to));return;
-    }
-    case 'day-remove': if(valid) {const next=order.filter((_,i)=>i!==index);saveDay(next,next.length?editFocus(Math.min(index,next.length-1)):'[data-action="day-add"]');}return;
-    case 'day-reset':
-      openDialog('day-reset','Reset this day?',`<p>This restores the suggested stops for ${esc(day.tab)}. Other days won’t change.</p>${button('Restore suggested stops','day-reset-confirm','','primary')}`);return;
-    case 'day-reset-confirm': saveDay([...NORMAL_ORDERS[day.date]],'#day-title');return;
-  }
-}
-
-const mapElement = $('#map');
-let mapDriver = null, mapPromise = null, leafletCss = null, leafletJs = null, mapRevision = 0;
-const routeCache = new Map();
-const VECTOR_STYLE='https://tiles.openfreemap.org/styles/liberty';
-const vectorAttribution='<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>';
-function setMapMessage(message) { $('#map-overlay').textContent = message; $('#map-overlay').hidden = !message; }
-function loadMapAsset(tag, attributes) {
-  return new Promise((resolve,reject)=>{
-    const el=Object.assign(document.createElement(tag),{crossOrigin:'anonymous',...attributes});
-    const fail=()=>{clearTimeout(timer);el.remove();reject(new Error('Map library unavailable'));};
-    const timer=setTimeout(fail,8000);
-    el.onload=()=>{clearTimeout(timer);resolve();}; el.onerror=fail;
-    document.head.append(el);
-  });
-}
-async function loadLeaflet() {
-  leafletCss ??= loadMapAsset('link',{rel:'stylesheet',href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='}).catch(error=>{leafletCss=null;throw error;});
-  leafletJs ??= loadMapAsset('script',{src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='}).catch(error=>{leafletJs=null;throw error;});
-  await Promise.all([leafletCss,leafletJs]);
-  return window.L;
-}
-async function addStreetBase(L,map) {
-  const status=$('#map-style');
-  let vector=null,started=false;
-  const fallback=()=>{
-    if(started)return;started=true;
-    if(vector && map.hasLayer(vector))map.removeLayer(vector);
-    status.textContent='Standard street map · fallback';
-    const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-    let any=false;
-    tiles.on('tileload',()=>{any=true;status.textContent='Standard street map · fallback';});
-    tiles.on('load',()=>{if(!any)status.textContent='Street tiles unavailable · place pins and list still work';});
-  };
-  try {
-    if(!window.WebGLRenderingContext)throw new Error('WebGL unavailable');
-    const [, ,response]=await Promise.all([
-      loadMapAsset('link',{rel:'stylesheet',href:'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',integrity:'sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk='}),
-      loadMapAsset('script',{src:'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',integrity:'sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE='}),
-      fetch(VECTOR_STYLE,{signal:AbortSignal.timeout(8000)})
-    ]);
-    if(!response.ok)throw new Error('Vector style unavailable');
-    const style=await response.json();
-    style.layers=style.layers.filter(layer=>layer.type!=='raster');
-    for(const name of Object.keys(style.sources)) if(style.sources[name].type==='raster') delete style.sources[name];
-    await loadMapAsset('script',{src:'https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.1/leaflet-maplibre-gl.js',integrity:'sha256-x8Cjg/A4b5PItlhNceMiluJQYYh88VyVu1gRLRfbYFg='});
-    vector=L.maplibreGL({style,attribution:vectorAttribution,interactive:false});
-    vector.addTo(map);
-    const gl=vector.getMaplibreMap();
-    const timer=setTimeout(fallback,9000);
-    const onContextLoss=()=>{clearTimeout(timer);fallback();};
-    gl.on('webglcontextlost',onContextLoss);
-    gl.once('idle',()=>{
-      clearTimeout(timer);
-      if(started)return;
-      if(!gl.getSource('openmaptiles') || !gl.isSourceLoaded('openmaptiles'))fallback();
-      else status.textContent='Standard street map · vector';
-    });
-  } catch {fallback();}
-}
-function osrmRoute(from,to,mode) {
-  const profile = MODES[mode].profile;
-  if (!profile || !coordinates(from) || !coordinates(to)) return Promise.resolve(null);
-  const url = `${profile}${from.lon},${from.lat};${to.lon},${to.lat}?overview=simplified&geometries=geojson`;
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),7500);
-  return fetch(url,{signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{
-    const route = data?.routes?.[0];
-    if (data?.code!=='Ok' || !Number.isFinite(route?.duration) || !Number.isFinite(route.distance) || route.distance<=0 || !route.geometry?.coordinates?.length) return null;
-    if (data.waypoints?.some(p=>p.distance > (mode==='driving'?1500:650))) return null;
-    return {duration:route.duration,distance:route.distance,coords:route.geometry.coordinates,source:'Road-network estimate'};
-  }).catch(()=>null).finally(()=>clearTimeout(timer));
-}
-function routeBetween(from,to,mode) {
-  if (mode==='transit') return Promise.resolve(null);
-  const key = `${from.id}/${to.id}/${mode}`;
-  const cached=routeCache.get(key);
-  if (cached && Date.now()-cached.at < 600000) return cached.promise;
-  const promise=osrmRoute(from,to,mode);
-  if (routeCache.size>=64) routeCache.delete(routeCache.keys().next().value);
-  routeCache.set(key,{at:Date.now(),promise});
-  promise.then(result=>{if (!result && routeCache.get(key)?.promise===promise) routeCache.delete(key);});
-  return promise;
-}
-function descriptor(p,label=null,select=null) {
-  return {p,label,select:select || (()=>openPlace(p))};
-}
-function markerContent({p,label}) {
-  const type=placeType(p);
-  return `<span class="pin-symbol" data-type="${type}" style="${categoryStyle(type)}" aria-hidden="true">${icon(CAT[type].icon)}${label===null?'':`<span class="pin-index">${esc(label)}</span>`}</span>`;
-}
-const markerTitle = ({p,label}) => `${label===null?'':`${label}. `}${p.name} · ${catLabel(p)}`;
-const touchPointer=matchMedia('(pointer: coarse)');
-let touchGestures=false;
-function syncMapGestures() {
-  const locked=touchPointer.matches && !touchGestures;
-  mapElement.classList.toggle('touch-locked',locked);
-  mapDriver?.gestures(!locked);
-  const control=$('[data-action="map-gestures"]');
-  if (control) {
-    control.hidden=!touchPointer.matches || !mapDriver;
-    control.setAttribute('aria-pressed',String(touchGestures));
-  }
-}
-touchPointer.addEventListener('change',syncMapGestures);
-function leafletDriver(L) {
-  const unlocked=!touchPointer.matches || touchGestures;
-  const map=L.map(mapElement,{scrollWheelZoom:false,zoomControl:false,tapTolerance:20,dragging:unlocked,touchZoom:unlocked}).setView([23.122,113.27],11);
-  L.control.zoom({position:'topright'}).addTo(map);
-  addStreetBase(L,map);
-  const marks=L.layerGroup().addTo(map), lines=L.layerGroup().addTo(map);
-  let descriptors=[], cluster=false;
-  function fit(places,zoom=14) {
-    const pts=places.filter(coordinates).map(p=>[p.lat,p.lon]); if (!pts.length) return;
-    if (pts.length===1 || pts.every(([x,y])=>x===pts[0][0]&&y===pts[0][1])) map.setView(pts[0],zoom,{animate:false});
-    else map.fitBounds(pts,{padding:[35,34],maxZoom:zoom,animate:false});
-  }
-  function addMarker(lat,lng,html,title,onClick,group) {
-    const marker=L.marker([lat,lng],{title,alt:title,keyboard:true,riseOnHover:true,icon:L.divIcon({className:`map-dot${group?' cluster':''}`,html,iconSize:[44,44],iconAnchor:[22,22]})}).addTo(marks);
-    marker.getElement()?.setAttribute('aria-label',title);
-    marker.on('click',onClick);
-  }
-  function redraw() {
-    marks.clearLayers();
-    if (!cluster) { for (const d of descriptors) addMarker(d.p.lat,d.p.lon,markerContent(d),markerTitle(d),d.select,false); return; }
-    const groups=new Map();
-    for (const d of descriptors) {
-      const pt=map.project([d.p.lat,d.p.lon]);
-      const key=`${Math.floor(pt.x/49)}:${Math.floor(pt.y/49)}`;
-      const group=groups.get(key)||[];group.push(d);groups.set(key,group);
-    }
-    for (const group of groups.values()) {
-      if (group.length===1) {const [d]=group;addMarker(d.p.lat,d.p.lon,markerContent(d),markerTitle(d),d.select,false); continue;}
-      const lat=group.reduce((sum,d)=>sum+d.p.lat,0)/group.length, lon=group.reduce((sum,d)=>sum+d.p.lon,0)/group.length;
-      addMarker(lat,lon,`<span class="pin-count" aria-hidden="true">${group.length}</span>`,`${group.length} places. Zoom in or choose a place.`,()=>{
-        if (map.getZoom()<15) {
-          const before=map.getZoom(); fit(group.map(d=>d.p),Math.min(before+2,16));
-          if (map.getZoom()>before) return;
-        }
-        openDialog('cluster','Places at this pin',group.map(d=>placeCard(d.p,'place-row')).join(''));
-      },true);
-    }
-  }
-  map.on('zoomend',redraw);
-  return {name:'OpenStreetMap', fit, resize:()=>map.invalidateSize({pan:false}),
-    gestures(on) { for (const handler of [map.dragging,map.touchZoom]) handler?.[on?'enable':'disable'](); },
-    center(p,zoom=15) { if (coordinates(p)) {if (prefersLess()) map.setView([p.lat,p.lon],zoom,{animate:false}); else map.flyTo([p.lat,p.lon],zoom,{duration:.42});} },
-    markers(entries,useCluster) {descriptors=entries.filter(d=>coordinates(d.p));cluster=useCluster;redraw();},
-    line(coords,schematic) {lines.clearLayers();if (coords?.length>1)L.polyline(coords.map(([lng,lat])=>[lat,lng]),{color:schematic?'#855026':'#145748',weight:schematic?3:6,dashArray:schematic?'4 8':null,interactive:false}).addTo(lines);},
-    destroy() { map.remove(); mapElement.replaceChildren(); }
-  };
-}
-async function ensureMap() {
-  if (mapDriver) {mapDriver.resize();return mapDriver;}
-  if (mapPromise) return mapPromise;
-  setMapMessage('Loading the map…');
-  mapPromise=loadLeaflet().then(L=>mapDriver=leafletDriver(L));
-  try {return await mapPromise;} finally {mapPromise=null;}
-}
-function mapPlaces() {
-  return ranked(PLACES.filter(p=>filterByType(p,state.mapCategory)));
-}
-function outingStops() { return (safeOuting(state.mapOuting)?.stops || []).map(getPlace).filter(Boolean); }
-function renderMapLegend() {
-  const focused=getPlace(state.mapFocus);
-  const places=state.mapDay?dayMapIds(state.mapDay).map(getPlace):state.mapOuting?outingStops():state.mapLeg?[getPlace(state.mapLeg.from),getPlace(state.mapLeg.to)]:focused?[focused]:mapPlaces();
-  const visibleTypes=new Set(places.filter(coordinates).map(placeType));
-  const legend=$('#map-legend');
-  legend.hidden=!visibleTypes.size;
-  legend.innerHTML=Object.keys(CAT).filter(type=>visibleTypes.has(type)).map(type=>`<li>${categoryBadge(type)}</li>`).join('');
-}
-function renderMapToolbar() {
-  let content;
-  if (state.mapDay) {
-    content=`<p class="map-context">${esc(state.mapDay.tab)} · ${esc(state.mapDay.title)}</p>${link('Back to the day plan',`itinerary/${state.mapDay.date}`,'secondary','calendar')}${button('All pins','map-reset')}`;
-  } else if (state.mapOuting) {
-    const o=safeOuting(state.mapOuting);
-    content=`<p class="map-context">${esc(o.title)}</p>${link('See outing details',`outing/${state.mapOuting}`,'secondary','compass')}${button('All pins','map-reset')}`;
-  } else if (state.mapLeg) {
-    const {from,to,mode}=state.mapLeg;
-    content=`<p class="map-context">${esc(MODES[mode].label)}: ${esc(getPlace(from).name)} → ${esc(getPlace(to).name)}</p>${link('Travel options',routeHash(from,to),'secondary','route')}${button('All pins','map-reset')}`;
-  } else {
-    content=`<label class="select-control" for="map-category">Category <select id="map-category">${categories(state.mapCategory)}</select></label>${button('Show all pins','map-reset','','secondary','map')}`;
-  }
-  $('#map-toolbar').innerHTML=content;
-}
-function renderMapList() {
-  const node=$('#map-list');
-  if (state.mapDay) {
-    const pins=dayMapIds(state.mapDay).map(getPlace);
-    node.innerHTML=`<h2>Stops on this day</h2><p class="fine-print">Only places with pins are shown. Dotted lines indicate the order, not directions.</p>${pins.length?`<ol class="timeline">${pins.map((p,i)=>`<li>${placeCard(p,'place-row',i+1)}</li>`).join('')}</ol>`:'<p>No pinned stops on this day.</p>'}`;
-  } else if (state.mapOuting) {
-    const stops=outingStops(), p=stops[state.tourIndex];
-    node.innerHTML=`<h2>Stop ${state.tourIndex+1} of ${stops.length}</h2><p class="fine-print">Follow the stops at your own pace. Dotted lines show the order, not a route.</p>
-      <div class="actions">${button('Previous stop','tour-step',`data-step="-1"${state.tourIndex===0?' disabled':''}`)}${button('Next stop','tour-step',`data-step="1"${state.tourIndex===stops.length-1?' disabled':''}`,'primary','chevron')}</div>
-      <ol class="timeline">${stops.map((s,i)=>`<li>${placeCard(s,'place-row',i+1,i===state.tourIndex)}</li>`).join('')}</ol>
-      ${stops[state.tourIndex+1]?link('Directions to next stop',routeHash(p.id,stops[state.tourIndex+1].id),'quiet','route'):''}`;
-  } else if (state.mapLeg) {
-    const {from,to,mode}=state.mapLeg; const a=getPlace(from),b=getPlace(to);
-    node.innerHTML=`<h2>Route stops</h2><ol class="timeline"><li>${placeCard(a,'place-row','A')}</li><li>${placeCard(b,'place-row','B')}</li></ol>${externalLink('Find destination in Amap',localPlace(b),'primary')}`;
-  } else {
-    const all=mapPlaces(), p=getPlace(state.mapFocus);
-    const ordered = p ? [p] : all;
-    node.innerHTML=`<h2>${p?'Selected place':`${all.length} places`}</h2>${ordered.slice(0,state.mapLimit).map(s=>placeCard(s,'place-row',null,s.id===state.mapFocus)).join('')}
-    ${ordered.length>state.mapLimit?button('Show more places','map-more') : ''}`;
-  }
-}
-function stepTour(offset) {
-  if (offset!==1 && offset!==-1) return;
-  const stops=outingStops(), next=state.tourIndex+offset;
-  if (next<0 || next>=stops.length) return;
-  state.tourIndex=next; renderMapList(); mapDriver?.center(stops[next]);
-  const el=$(`[data-step="${offset}"]:not(:disabled)`) || $(`[data-step="${-offset}"]:not(:disabled)`);
-  el?.focus({preventScroll:true});announce(`Stop ${next+1} of ${stops.length}: ${stops[next].name}`);
-}
-async function refreshMap(recenter=false,renderToolbar=true) {
-  const revision=++mapRevision;
-  if (renderToolbar) renderMapToolbar();
-  renderMapLegend();
-  renderMapList();
-  try {
-    const driver=await ensureMap();
-    if (state.page!=='map'||revision!==mapRevision||!driver) return;
-    driver.resize();syncMapGestures();setMapMessage('');
-    if (state.mapLeg) {
-      const {from,to,mode}=state.mapLeg; const a=getPlace(from),b=getPlace(to);
-      driver.markers([descriptor(a,'A'),descriptor(b,'B')],false);driver.line(null,false);driver.fit([a,b]);
-      setMapMessage('Loading the route…');
-      const result = await routeBetween(a,b,mode);
-      if (state.page!=='map'||revision!==mapRevision) return;
-      if (result?.coords?.length>1) {
-        driver.line(result.coords,false);driver.fit(result.coords.map(([lon,lat])=>({lat,lon})));
-        setMapMessage('');
-      } else setMapMessage('A route line isn’t available. Check the destination in Amap.');
-    } else if (state.mapDay) {
-      const all=dayMapIds(state.mapDay).map(getPlace);
-      driver.markers(all.map((p,i)=>descriptor(p,i+1)),false);
-      driver.line(all.filter(coordinates).map(p=>[p.lon,p.lat]),true);
-      if(recenter)driver.fit(all);
-    } else if (state.mapOuting) {
-      const all=outingStops(); driver.markers(all.map((p,i)=>descriptor(p,i+1,()=>{state.tourIndex=i;renderMapList();openPlace(p);})),false);
-      driver.line(all.filter(coordinates).map(p=>[p.lon,p.lat]),true);if(recenter)driver.fit(all);
-    } else {
-      const all=mapPlaces(), p=getPlace(state.mapFocus);driver.line(null,false);
-      driver.markers((p ? [p] : all).map(item=>descriptor(item)),!p);
-      if(recenter) {if (p) driver.fit([p],15);else if (state.mapCategory) driver.fit(all,13); else driver.fit([getPlace(0),getPlace(102)].filter(Boolean),11);}
-    }
-  } catch {
-    if (revision===mapRevision&&state.page==='map') setMapMessage('The map couldn’t load. You can still browse the place list and find destinations in Amap.');
-  }
-}
-
-
-$('#place-category').innerHTML=categories('');
-renderOutings();renderPlaces();updateForm();renderResults();applyHash(false,true);
-})();
-</script>
-</body>
+    </footer>
+    <nav class="main-nav mobile-nav" aria-label="Main navigation"></nav>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-frame">
+        <header class="dialog-header">
+          <h2 id="dialog-title" tabindex="-1"></h2>
+          <button
+            class="button quiet close"
+            data-action="close"
+            aria-label="Close"
+          >
+            <i data-icon="close"></i>
+          </button>
+        </header>
+        <div id="dialog-body" class="dialog-body"></div>
+      </div>
+    </dialog>
+    <div id="announcer" class="sr-only" role="status"></div>
+    <p class="toast" id="toast" hidden aria-hidden="true"></p>
+    <section id="print-guide" aria-label="Printable itinerary"></section>
+    <noscript
+      ><p class="wrap">
+        Enable JavaScript for the interactive guide. The trip runs from 29
+        December 2026 to 3 January 2027.
+      </p></noscript
+    >
+  </body>
 </html>

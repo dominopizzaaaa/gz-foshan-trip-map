@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+assets/photos/.source-cache/
+assets/photos/.sourcing.py

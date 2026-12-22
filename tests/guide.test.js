@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PLACES } from "../data/places.js";
+import { DAYS } from "../data/journey.js";
+import { LEGACY_DAYS } from "../data/archive.js";
+import { OUTINGS } from "../data/catalogue.js";
+import {
+  getPlace,
+  tripDay,
+  matches,
+  esc,
+  kmBetween,
+  localPlace,
+} from "../src/common.js";
+import { guideForPlaces, localFare } from "../src/travel.js";
+import {
+  unpackLink,
+  packLink,
+  envelope,
+  unwrap,
+  FILE_LIMIT,
+} from "../src/handoff.js";
+const plan = Object.fromEntries(DAYS.map((d) => [d.date, d.stops]));
+test("all 112 original stable IDs, bilingual names, pin coordinates and outing references resolve", () => {
+  assert.equal(PLACES.length, 112);
+  assert.equal(new Set(PLACES.map((p) => p.id)).size, 112);
+  for (const [i, p] of PLACES.entries()) {
+    assert.equal(p.id, i);
+    assert.ok(p.name && p.name_zh);
+    assert.ok(Number.isFinite(p.lat) && Number.isFinite(p.lon));
+    assert.equal(getPlace(String(i)), p);
+  }
+  for (const outing of Object.values(OUTINGS))
+    for (const i of outing.stops) assert.ok(getPlace(i));
+  assert.equal(getPlace(0).name, "Canton Tower");
+  assert.equal(getPlace(null), undefined);
+});
+test("six supplied days, sequence and explicit appointments preserved without assigning missing venues", () => {
+  assert.deepEqual(
+    DAYS.map((d) => d.title),
+    [
+      "Foshan",
+      "Liwan old town",
+      "Haizhu and Tianhe",
+      "Qingyuan (Gulong Gorge)",
+      "Baiyun, Tianhe and Canton Tower",
+      "Haizhu to the airport",
+    ],
+  );
+  assert.deepEqual(
+    DAYS.map((d) => d.date),
+    LEGACY_DAYS.map((d) => d.date),
+  );
+  const stops = DAYS.flatMap((d) => d.stops);
+  assert.equal(new Set(stops.map((s) => s.id)).size, stops.length);
+  for (const s of stops)
+    if (s.place !== undefined) assert.ok(getPlace(s.place));
+  assert.equal(stops.find((s) => s.id === "perm").place, undefined);
+  assert.equal(stops.find((s) => s.id === "van").time, "07:30");
+  assert.deepEqual(
+    DAYS.at(-1).stops.map((s) => s.time),
+    ["07:00", "08:45", "12:30"],
+  );
+  assert.match(DAYS.at(-1).stops[2].name, /CZ3039/);
+});
+test("filters/search and geography keep English and Chinese, do not claim walking distance", () => {
+  assert.ok(matches(getPlace(102), "佛山"));
+  assert.ok(matches(getPlace(102), "foshan ancestral"));
+  assert.equal(kmBetween(getPlace(0), getPlace(0)), 0);
+  assert.ok(kmBetween(getPlace(0), getPlace(102)) > 1);
+  assert.equal(kmBetween(null, getPlace(0)), Infinity);
+  assert.equal(
+    new URL(localPlace(getPlace(103))).searchParams.get("city"),
+    "佛山",
+  );
+  assert.equal(esc("<b>\"&'"), "&lt;b&gt;&quot;&amp;&#39;");
+});
+test("countdown uses Guangdong midnight across December and January", () => {
+  assert.equal(tripDay(Date.parse("2026-12-28T15:59:59Z")), -1);
+  assert.equal(tripDay(Date.parse("2026-12-28T16:00:00Z")), 0);
+  assert.equal(tripDay(Date.parse("2027-01-03T15:59:59Z")), 5);
+  assert.equal(tripDay(Date.parse("2027-01-03T16:00:00Z")), 6);
+});
+test("original travel guide is direction-specific; intercity fares not guessed", () => {
+  assert.ok(guideForPlaces(getPlace(102), getPlace(103)));
+  assert.equal(guideForPlaces(getPlace(103), getPlace(102)), null);
+  assert.equal(guideForPlaces(null, getPlace(1)), null);
+  assert.match(
+    localFare(22000, getPlace(102), getPlace(0)),
+    /Check a ride quote/,
+  );
+});
+test("personal handoff round-trips Chinese, punctuation, notes, dates and order", async () => {
+  const copy = structuredClone(plan);
+  copy[DAYS[0].date][0].personalNote = '佛山 · "Tea"';
+  const code = await packLink(copy);
+  assert.match(code, /^[zu][a-zA-Z0-9_-]+$/);
+  assert.deepEqual(await unpackLink(code), copy);
+  assert.deepEqual(unwrap(envelope(copy)), copy);
+});
+test("reject malformed, oversized, wrong-version, wrong-trip and decompression-bomb payloads", async () => {
+  await assert.rejects(unpackLink("bad"));
+  await assert.rejects(unpackLink("u" + "x".repeat(13000)));
+  await assert.rejects(packLink({ large: "x".repeat(FILE_LIMIT) }));
+  assert.throws(() => unwrap({ ...envelope({}), version: 404 }));
+  assert.throws(() => unwrap({ ...envelope({}), trip: "other" }));
+  const { gzipSync } = await import("node:zlib");
+  await assert.rejects(
+    unpackLink(
+      "z" + gzipSync("x".repeat(FILE_LIMIT + 1)).toString("base64url"),
+    ),
+  );
+});

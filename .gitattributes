@@ -1,0 +1,2 @@
+# Keep upstream Leaflet byte-for-byte identical to the integrity-checked release.
+atlas/vendor/leaflet/** -text -whitespace
