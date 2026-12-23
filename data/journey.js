@@ -1,8 +1,8 @@
 import { KOH_FLIGHTS } from "./stay.js";
+import { DON_DETAILS, DON_STOPS } from "./don-plan.js";
 
-// The traveller’s supplied itinerary, not a timetable. Only supplied times are set.
-// A missing place ID means no matching branch or venue has been identified.
-export const DAYS = [
+// Retained as the baseline for upgrading earlier device saves.
+const previousDays = [
   {
     date: "2026-12-29",
     tab: "Tue 29 Dec",
@@ -182,6 +182,12 @@ export const DAYS = [
   },
 ];
 
+export const DAYS = previousDays.map((day, i) => ({
+  ...day,
+  stops: DON_STOPS[i],
+  details: DON_DETAILS[i],
+}));
+
 // Refresh only fields that still match the previous master. Keep moved/deleted
 // stops, personal edits, notes and completion state intact in existing saves.
 const previousTravel = {
@@ -234,44 +240,95 @@ const oldRestaurantStops = {
   feidachu: [76, "Fei Da Chu dinner"],
   "qingyuan-lunch": [undefined, "Qingyuan chicken lunch"],
 };
+const previousTravelStops = new Map(
+  previousDays.flatMap((day) => day.stops.map((stop) => [stop.id, stop])),
+);
 const currentTravel = new Map(
   DAYS.flatMap((d) => d.stops.map((s) => [s.id, s])),
 );
+function unchangedDay(date, stops) {
+  const former = previousDays.find((day) => day.date === date)?.stops;
+  return (
+    former?.length === stops.length &&
+    former.every((s, i) => {
+      const saved = stops[i];
+      return (
+        new Set([...Object.keys(s), ...Object.keys(saved)]).size ===
+          Object.keys(s).length &&
+        Object.entries(s).every(([field, value]) => saved[field] === value)
+      );
+    })
+  );
+}
+function adoptUneditedFields(saved, baseline, revised) {
+  const result = { ...saved };
+  for (const field of [
+    "place",
+    "name",
+    "time",
+    "timeLabel",
+    "note",
+    "duration",
+    "type",
+  ]) {
+    if (
+      saved[field] !== baseline[field] ||
+      (field === "timeLabel" && saved.time)
+    )
+      continue;
+    if (revised[field] === undefined) delete result[field];
+    else result[field] = revised[field];
+  }
+  return result;
+}
 export function refreshTripDetails(plan) {
   return Object.fromEntries(
     Object.entries(plan).map(([date, stops]) => [
       date,
-      stops.map((s) => {
-        const previous =
-          Object.hasOwn(oldRestaurantStops, s.id) && oldRestaurantStops[s.id];
-        if (previous && s.place === previous[0] && s.name === previous[1]) {
-          const { place, name } = currentTravel.get(s.id);
-          const updated = { ...s, place, name };
-          if (
-            (s.id === "dian" && conciseNote(s.note) === "") ||
-            (s.id === "qingyuan-lunch" &&
-              conciseNote(s.note) === "Restaurant TBD.")
-          )
-            delete updated.note;
-          return updated;
-        }
-        if (!Object.hasOwn(previousTravel, s.id) || s.place !== undefined)
-          return s;
-        const old = previousTravel[s.id];
-        // A renamed or replaced visit is personal, not a stale copy of the master.
-        if (
-          old.name &&
-          s.name !== old.name &&
-          s.name !== currentTravel.get(s.id).name
-        )
-          return s;
-        const update = Object.fromEntries(
-          Object.entries(old)
-            .filter(([key, value]) => s[key] === value)
-            .map(([key]) => [key, currentTravel.get(s.id)[key]]),
-        );
-        return { ...s, ...update };
-      }),
+      unchangedDay(date, stops)
+        ? DAYS.find((day) => day.date === date).stops.map((s) => ({ ...s }))
+        : stops.map((s) => {
+            const baseline = previousTravelStops.get(s.id);
+            const revised = currentTravel.get(s.id);
+            if (
+              baseline &&
+              revised &&
+              s.place === baseline.place &&
+              s.name === baseline.name
+            ) {
+              return adoptUneditedFields(s, baseline, revised);
+            }
+            const previous =
+              Object.hasOwn(oldRestaurantStops, s.id) &&
+              oldRestaurantStops[s.id];
+            if (previous && s.place === previous[0] && s.name === previous[1]) {
+              const { place, name } = currentTravel.get(s.id);
+              const updated = { ...s, place, name };
+              if (
+                (s.id === "dian" && conciseNote(s.note) === "") ||
+                (s.id === "qingyuan-lunch" &&
+                  conciseNote(s.note) === "Restaurant TBD.")
+              )
+                delete updated.note;
+              return updated;
+            }
+            if (!Object.hasOwn(previousTravel, s.id) || s.place !== undefined)
+              return s;
+            const old = previousTravel[s.id];
+            // A renamed or replaced visit is personal, not a stale copy of the master.
+            if (
+              old.name &&
+              s.name !== old.name &&
+              s.name !== currentTravel.get(s.id).name
+            )
+              return s;
+            const update = Object.fromEntries(
+              Object.entries(old)
+                .filter(([key, value]) => s[key] === value)
+                .map(([key]) => [key, currentTravel.get(s.id)[key]]),
+            );
+            return { ...s, ...update };
+          }),
     ]),
   );
 }

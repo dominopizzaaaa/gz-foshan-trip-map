@@ -13,30 +13,17 @@ import {
 } from "../planner/timing.js";
 import { onward, createTransferLoader } from "../src/onward.js";
 
-test("all master stops have planned starts and semantic labels, with the five supplied times unchanged", () => {
-  let fixed = 0,
-    suggested = 0;
-  for (const d of DAYS) {
-    const rows = dayTiming(d, d.stops);
-    let end = 0;
-    for (const [i, s] of d.stops.entries()) {
-      const r = rows[i];
-      assert.ok(r.time, s.id);
-      assert.ok(minutes(r.time) >= end, s.id);
-      end = minutes(r.time) + (r.duration || 0);
-      if (s.time) {
-        fixed++;
-        assert.equal(r.time, s.time);
-        assert.ok(!r.suggestTime);
-      } else {
-        suggested++;
-        assert.ok(r.suggestTime && r.duration > 0);
-      }
+test("Don’s exact schedule is preserved, including the parallel Liwan appointment", () => {
+  for (const day of DAYS) {
+    for (const [i, row] of dayTiming(day, day.stops).entries()) {
+      const s = day.stops[i];
+      assert.equal(row.time, s.time ?? null);
+      assert.ok(s.time || s.timeLabel, s.id);
+      assert.equal(row.suggestTime, false, s.id);
       assert.notEqual(visitType(s), "custom", s.id);
     }
   }
-  assert.equal(fixed, 5);
-  assert.equal(suggested, 24);
+  assert.deepEqual(DAYS[1].stops.filter((s) => s.time === "13:30").map((s) => s.id), ["nanxin", "perm"]);
   assert.equal(visitType(DAYS[4].stops[1]), "food");
   assert.equal(catLabel(getPlace(91)), "Shopping");
   assert.ok(
@@ -50,6 +37,8 @@ test("suggestions protect supplied text times, existing personal fields and late
   stops[0].time = "09:45";
   stops[0].duration = 90;
   stops[3].time = "11:00";
+  delete stops[1].time;
+  delete stops[4].time;
   stops[4].timeLabel = "Meet after the appointment";
   const p = applyTiming(d, stops);
   assert.deepEqual(d.stops, original);

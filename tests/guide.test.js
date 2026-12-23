@@ -95,9 +95,9 @@ test("six supplied days, sequence and explicit appointments preserved without as
   assert.equal(stops.find((s) => s.id === "van").time, "07:30");
   assert.deepEqual(
     DAYS.at(-1).stops.map((s) => s.time),
-    ["07:00", "08:45", "12:30"],
+    ["06:45", "07:00", "08:45", "10:00", "12:30"],
   );
-  assert.match(DAYS.at(-1).stops[2].name, /CZ3039/);
+  assert.match(DAYS.at(-1).stops.at(-1).name, /CZ3039/);
 });
 test("filters/search and geography keep English and Chinese, do not claim walking distance", () => {
   assert.ok(matches(getPlace(102), "佛山"));

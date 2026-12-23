@@ -104,9 +104,10 @@ test("old unchanged meal choices refresh without overwriting another branch or a
     ],
   };
   const [lunch, dinner, changed] = refreshTripDetails(day)["2027-01-01"];
-  assert.equal(lunch.place, 113);
+  assert.equal(lunch.place, undefined);
   assert.equal(lunch.note, undefined);
-  assert.equal(dinner.place, 112);
+  assert.equal(dinner.place, undefined);
+  assert.match(dinner.name, /Fei Da Chu/);
   assert.equal(dinner.personalNote, "Meet at 18:30");
   assert.equal(changed.place, 51);
 });

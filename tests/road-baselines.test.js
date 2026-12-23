@@ -11,7 +11,7 @@ import { onward } from "../src/onward.js";
 const place = (id) => PLACES.find((p) => p.id === id);
 const profiles = ["driving", "walking"];
 
-test("both independently profiled snapshots exist offline for every eligible published leg", () => {
+test("reviewed snapshots remain paired and new legs never borrow old estimates", () => {
   assert.deepEqual(ROAD_BASELINE_SOURCES, {
     driving: modes.driving.profile,
     walking: modes.walking.profile,
@@ -19,11 +19,15 @@ test("both independently profiled snapshots exist offline for every eligible pub
   assert.notEqual(ROAD_BASELINE_SOURCES.driving, ROAD_BASELINE_SOURCES.walking);
   const pairs = [...publishedPairs().values()];
   assert.deepEqual(pairs.map(({ from, to }) => [from.id, to.id]), [
-    [33, 103], [103, 102], [102, 104], [104, 34], [7, 92], [92, 32], [2, 42], [95, 52], [52, 100], [100, 51], [113, 112], [91, 0],
+    [103, 102], [102, 104], [7, 92], [92, 32], [32, 40], [2, 14], [14, 42], [95, 52], [52, 100], [100, 51], [91, 0],
   ]);
   for (const { from, to } of pairs) {
     for (const mode of profiles) {
       const sample = roadBaseline(from, to, mode);
+      if (["32/40", "2/14", "14/42"].includes(`${from.id}/${to.id}`)) {
+        assert.equal(sample, null);
+        continue;
+      }
       assert.ok(sample, `${from.id} → ${to.id} ${mode}`);
       assert.deepEqual(Object.keys(sample).sort(), ["asOf", "distance", "duration"]);
       assert.ok(Number.isFinite(sample.duration) && sample.duration > 0);
