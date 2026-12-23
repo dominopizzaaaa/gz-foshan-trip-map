@@ -14,9 +14,9 @@
 
 ## Crew Passport privacy
 
-Open the Passport from the overview or Trip Kit, or open a day's **Field mission** from the itinerary. In **Add your crew**, enter nicknames or load a local `.json` file with this format: `{"type":"lingnan-crew","version":1,"groups":[["Guest One"],["Guest Two"]]}`. The two lists allow up to twelve nicknames each. Manual save or a valid import replaces the local roster; blank both lists and save to remove it.
+Open the Passport from the overview or Trip Kit, or open a day's **Field mission** from the itinerary. The Tans and Kohs are preloaded; no import is needed. In **Edit crew**, enter nicknames or load a local `.json` file with this format: `{"type":"lingnan-crew","version":1,"groups":[["Guest One"],["Guest Two"]]}`. The two lists allow up to twelve entries each. Saving or importing changes only this browser’s roster. Save both lists blank to hide the roster in this browser.
 
-Crew nicknames, notes, stamps and role rotation are stored in this browser (`trip.passport.v1`), not in the public guide, itinerary export, share links or any server. Browser storage is not encrypted personal storage; avoid sensitive details and clear saved crew on shared devices. Clearing site data removes progress. The postcard contains only the public destination, photo credits and earned chapter stamps. Postcard artwork is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); photos are credited separately.
+The default names are public. Roster edits, notes, stamps and role rotation stay in this browser (`trip.passport.v1`), not in itinerary exports, share links or on a server. Browser storage is not encrypted; avoid sensitive details on shared devices. Clearing site data removes progress and restores the default roster. The postcard contains only the public destination, photo credits and earned chapter stamps. Postcard artwork is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); photos are credited separately.
 
 ## Master, personal edits and group sharing
 

@@ -18,7 +18,11 @@ import {
 } from "./passport-model.js";
 
 const number = (n) => String(n + 1).padStart(2, "0");
-const crewLabels = ["Family 01", "Family 02"];
+const crewLabels = ["The Tans", "The Kohs"];
+const defaultCrew = [
+  ["Adeline Koh", "Tan Chih Mien", "Jayden Tan", "Kayla Tan"],
+  ["Sharon Goh", "Alvin Koh", "Dominic Koh", "Donovan Koh", "Natalie Koh"],
+];
 const storageFallback =
   "Storage is unavailable. Changes last for this visit only.";
 const action = (cmd, label, style = "secondary", attrs = "") =>
@@ -68,7 +72,8 @@ function crewBoard(state, chapter, draft, status) {
     <div class="passport-crew-summary"><p class="eyebrow">Two families · one expedition</p><h2 id="passport-crew-title" tabindex="-1">The crew room<span class="period">.</span></h2>
       <p>Deal three roles to share the navigating, ordering and photo-taking.</p>
       <div class="actions">${action("roster", `${icon("edit")} ${editing ? "Close crew editor" : lineup.length ? "Edit crew" : "Add your crew"}`, "secondary", `aria-expanded="${editing}" aria-controls="passport-roster"`)}${action("rotate", `${icon("spark")} Rotate roles`, "secondary", lineup.length < 2 ? "disabled" : "")}</div>
-      <p class="fine-print">Crew nicknames and notes stay in this browser. Postcards leave them out.${status ? ` ${esc(status)}` : ""}</p>
+      ${!editing ? state.groups.map((group, i) => group.length ? `<p class="fine-print"><strong>${crewLabels[i]}:</strong> ${group.map(esc).join(" · ")}</p>` : "").join("") : ""}
+      <p class="fine-print">The default roster is public. Your edits and notes stay in this browser. Postcards omit the roster and notes.${status ? ` ${esc(status)}` : ""}</p>
     </div>
     <div class="passport-roles">${
       lineup.length
@@ -94,7 +99,11 @@ export function createPassport({
   exportCard = createPostcard,
   saveFile = download,
 }) {
-  let state = normalizePassport(storage.get(PASSPORT_KEY, null));
+  const saved = storage.get(PASSPORT_KEY, null);
+  let state = normalizePassport(saved);
+  // Backfill older passports that saved progress but never set up a crew.
+  if (!state.groups.some((group) => group.length) && saved?.rosterInitialized !== true)
+    state.groups = cleanGroups(defaultCrew);
   let chapter,
     exporting = false,
     writeFailed = false,
@@ -108,7 +117,7 @@ export function createPassport({
   }
   function save(next, message, focus) {
     state = next;
-    writeFailed = !storage.set(PASSPORT_KEY, state);
+    writeFailed = !storage.set(PASSPORT_KEY, { ...state, rosterInitialized: true });
     render(focus);
     announce(writeFailed ? `${message} ${storageFallback}` : message, true);
   }
